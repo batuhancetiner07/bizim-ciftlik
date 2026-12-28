@@ -374,15 +374,15 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-    // KENDİ FIREBASE BİLGİLERİNİZİ BURAYA YAPIŞTIRIN
     const firebaseConfig = {
-        apiKey: "API_KEY_BURAYA",
-        authDomain: "PROJE_ADI.firebaseapp.com",
-        databaseURL: "https://PROJE_ADI-default-rtdb.europe-west1.firebasedatabase.app",
-        projectId: "PROJE_ADI",
-        storageBucket: "PROJE_ADI.appspot.com",
-        messagingSenderId: "ID",
-        appId: "APP_ID"
+        apiKey: "AIzaSyArM2hpvF1n9uxIAaPt98hYuEU8gW_NIto",
+        authDomain: "bizim-ciftlik-703b5.firebaseapp.com",
+        databaseURL: "https://bizim-ciftlik-703b5-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "bizim-ciftlik-703b5",
+        storageBucket: "bizim-ciftlik-703b5.firebasestorage.app",
+        messagingSenderId: "497001336752",
+        appId: "1:497001336752:web:4d7f3fea7274f8e5005075",
+        measurementId: "G-KM0TLY0FG1"
     };
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth(), db = firebase.database();
@@ -579,7 +579,8 @@
         localStorage.setItem(`farmChar_${myRole}`, JSON.stringify(draftChar));
         const cleaned = (document.getElementById('roomCodeInput').value || 'BATU-HUSNA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
         roomCode = cleaned.length >= 3 ? cleaned : 'BATU-HUSNA';
-        if (roomCode === 'BATU-HUSNA' && !ALLOWED_UIDS.includes(currentUser.uid)) {
+        const hasRealUidConfig = !ALLOWED_UIDS.includes("BATU_UID") && !ALLOWED_UIDS.includes("HUSNA_UID");
+        if (roomCode === 'BATU-HUSNA' && hasRealUidConfig && !ALLOWED_UIDS.includes(currentUser.uid)) {
             return alert("Bu oda yalnızca Batuhan ve Hüsna'nın Google hesaplarına kilitli.");
         }
         if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
