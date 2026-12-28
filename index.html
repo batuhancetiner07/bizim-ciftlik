@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1b4317">
+    <link rel="manifest" href="./manifest.json">
+    <title>Bizim Çiftlik - Hüsna & Batuhan</title>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            margin: 0; padding: 0; width: 100%; min-height: 100dvh;
+            background: linear-gradient(135deg, #1b4317, #0f2b10);
+            color: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overscroll-behavior: none;
+        }
+        body { display: flex; flex-direction: column; align-items: center; padding: 6px; touch-action: manipulation; }
+
+        body.pseudo-fullscreen { padding: env(safe-area-inset-top, 4px) 4px env(safe-area-inset-bottom, 4px); }
+        body.pseudo-fullscreen #subBar, body.pseudo-fullscreen #seedBar, body.pseudo-fullscreen .status-badges { display: none; }
+        body.pseudo-fullscreen #gameContainer { max-width: 100vw; height: calc(100dvh - 8px); justify-content: space-between; }
+        body.pseudo-fullscreen canvas { max-height: 52dvh; width: auto; max-width: 100%; }
+
+        :fullscreen #gameContainer, :-webkit-full-screen #gameContainer { max-width: 100vw; height: 100dvh; justify-content: space-between; padding: 6px; }
+        :fullscreen canvas, :-webkit-full-screen canvas { max-height: 54dvh; width: auto; max-width: 100%; }
+
+        #loginScreen {
+            margin-top: 20px; text-align: center; background: rgba(25, 45, 22, 0.96);
+            padding: 22px; border-radius: 20px; border: 4px solid #f39c12;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.6); width: 95%; max-width: 470px;
+        }
+        input.room-input, input.memory-input {
+            width: 100%; padding: 9px 12px; border-radius: 10px; border: 2px solid #f39c12;
+            background: #fff; color: #222; font-size: 14px; font-weight: bold;
+        }
+        input.room-input { font-size: 16px; text-align: center; text-transform: uppercase; margin: 8px 0 10px; }
+
+        button {
+            padding: 8px 11px; font-size: 12.5px; margin: 2px; border: none; border-radius: 10px;
+            cursor: pointer; font-weight: bold; transition: transform 0.08s, box-shadow 0.08s;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.3); user-select: none;
+        }
+        button:active { transform: translateY(2px) scale(0.96); box-shadow: none; }
+        .btn-google { background: #fff; color: #222; font-size: 15px; padding: 11px 20px; width: 100%; margin-bottom: 10px; }
+        .btn-p1 { background: #3498db; color: white; font-size: 15px; padding: 11px 20px; }
+        .btn-p2 { background: #ff6b9d; color: white; font-size: 15px; padding: 11px 20px; }
+        .btn-shop { background: #f39c12; color: #fff; }
+        .btn-gift { background: #e84393; color: #fff; }
+        .btn-prank { background: #9b59b6; color: #fff; }
+        .btn-notes { background: #ff85a2; color: #fff; }
+        .btn-fs { background: #16a085; color: #fff; }
+        .btn-settings { background: #7f8c8d; color: #fff; }
+        .btn-seed { background: #27ae60; color: white; border: 2px solid transparent; }
+        .btn-seed.active { border-color: #ffeaa7; background: #1e8449; box-shadow: 0 0 10px rgba(255, 234, 167, 0.9); }
+
+        #roleSelect, #charCreator { display: none; }
+        #authStatus { font-size: 13px; color: #ffeaa7; margin-bottom: 8px; min-height: 18px; }
+        .cc-box { margin-top: 10px; padding: 12px; border-radius: 14px; background: rgba(255,255,255,0.08); text-align: left; }
+        .cc-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 6px 0; }
+        .cc-opt { background: rgba(255,255,255,0.16); color: #fff; border: 2px solid transparent; }
+        .cc-opt.selected { border-color: #ffeaa7; background: rgba(46, 204, 113, 0.35); }
+
+        #gameContainer { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 780px; }
+        #ui, #subBar, #orderBar, #questStrip, #tutorialBanner, #eventBar, #conflictBar {
+            width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            gap: 6px; margin-bottom: 4px; border-radius: 12px; padding: 6px 10px;
+        }
+        #ui { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); font-size: 13px; }
+        #subBar { background: rgba(0,0,0,0.35); font-size: 12px; }
+        #orderBar { background: rgba(243, 156, 18, 0.22); border: 2px solid rgba(241, 196, 15, 0.65); font-size: 12px; }
+        #questStrip { cursor: pointer; background: rgba(46,204,113,0.16); border: 1px solid rgba(46,204,113,0.6); font-size: 12px; }
+        #tutorialBanner { display: none; background: rgba(46,204,113,0.22); border: 2px solid #2ecc71; font-size: 12px; }
+        #eventBar { background: rgba(231, 76, 60, 0.25); border: 2px solid #e74c3c; font-size: 12px; display: none; }
+        #conflictBar { background: rgba(255, 193, 7, 0.22); border: 2px solid #ffc107; font-size: 12px; display: none; }
+
+        #orderProgressWrap { width: 92px; height: 10px; background: rgba(0,0,0,0.45); border-radius: 6px; overflow: hidden; }
+        #orderProgressFill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffeaa7, #f1c40f); transition: width 0.2s ease; }
+        #seedBar { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-bottom: 4px; }
+
+        canvas {
+            border: 5px solid #795548; border-radius: 14px; background-color: #7ec850;
+            max-width: 100%; height: auto; box-shadow: 0 12px 30px rgba(0,0,0,0.5); touch-action: none;
+        }
+
+        #chatBar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+            gap: 4px; width: 100%; margin-top: 6px; background: rgba(0,0,0,0.4); padding: 6px; border-radius: 12px;
+        }
+        #chatInput { flex: 1; min-width: 120px; padding: 7px 10px; border-radius: 10px; border: none; outline: none; font-size: 14px; }
+        .emoji-btn { background: rgba(255,255,255,0.18); font-size: 16px; padding: 4px 7px; }
+
+        .modal {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #233320; border: 4px solid #f39c12; border-radius: 18px; padding: 16px;
+            width: 92%; max-width: 500px; max-height: 85vh; overflow-y: auto; z-index: 200;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.85);
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .shop-section { margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 6px; }
+        .shop-item, .setting-row {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255,255,255,0.08); padding: 7px 11px; border-radius: 10px; margin: 5px 0; gap: 8px;
+        }
+        .buy-btn { background: #2ecc71; color: #111; white-space: nowrap; }
+        .buy-btn:disabled { background: #7f8c8d; color: #ddd; cursor: not-allowed; }
+        .love-letter-box {
+            background: #fff7f9; color: #4a1c2b; border: 2px dashed #ff6b9d;
+            border-radius: 14px; padding: 14px; font-size: 14px; line-height: 1.5; margin: 8px 0;
+        }
+
+        #controlsWrap { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 440px; margin-top: 8px; gap: 14px; }
+        #mobileControls { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 58px); gap: 6px; }
+        .ctrl-btn { background: rgba(255,255,255,0.24); color: white; font-size: 22px; border-radius: 14px; margin: 0; padding: 0; touch-action: none; }
+        .ctrl-btn.pressed { background: rgba(255,255,255,0.48); transform: scale(0.95); }
+        #actionBtn {
+            background: linear-gradient(145deg, #ffeaa7, #f1c40f); color: #2c3e50;
+            height: 112px; width: 112px; border-radius: 50%; font-size: 13px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none; flex-shrink: 0;
+        }
+        .status-badges { font-size: 11px; color: #dfe6e9; margin-top: 3px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <h1 style="margin:0 0 4px; font-size: 23px;">🌻 Batuhan & Hüsna'nın Çiftliği</h1>
+        <p style="color:#d4e6c3; margin:0 0 10px; font-size:13px;">Google ile bağlan, karakterini kur ve kaldığın yerden devam et:</p>
+        <div id="authStatus">Oturum bekleniyor...</div>
+        <button id="googleLoginBtn" class="btn-google" onclick="signInGoogle()">🔐 Google ile Giriş Yap</button>
+        <input id="roomCodeInput" class="room-input" value="BATU-HUSNA" maxlength="20" placeholder="ODA KODU">
+
+        <div id="roleSelect">
+            <button class="btn-p1" onclick="openCharCreator('batuhan')">👨‍🌾 Batuhan</button>
+            <button class="btn-p2" onclick="openCharCreator('husna')">👩‍🌾 Hüsna</button>
+        </div>
+
+        <div id="charCreator" class="cc-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong id="ccTitle">Karakter Oluştur</strong>
+                <span id="ccPreview" style="font-size:32px;">👩‍🌾</span>
+            </div>
+            <div class="cc-row" id="ccAvatars">
+                <button type="button" class="cc-opt" data-av="👨‍🌾" onclick="pickAvatar('👨‍🌾')">👨‍🌾</button>
+                <button type="button" class="cc-opt" data-av="👩‍🌾" onclick="pickAvatar('👩‍🌾')">👩‍🌾</button>
+                <button type="button" class="cc-opt" data-av="🧑‍🌾" onclick="pickAvatar('🧑‍🌾')">🧑‍🌾</button>
+                <button type="button" class="cc-opt" data-av="🤠" onclick="pickAvatar('🤠')">🤠</button>
+                <button type="button" class="cc-opt" data-av="🦊" onclick="pickAvatar('🦊')">🦊</button>
+                <button type="button" class="cc-opt" data-av="🧚‍♀️" onclick="pickAvatar('🧚‍♀️')">🧚‍♀️</button>
+            </div>
+            <div class="cc-row" id="ccCostumes">
+                <button type="button" class="cc-opt" data-cs="" onclick="pickCostume('')">Şapkasız</button>
+                <button type="button" class="cc-opt" data-cs="👒" onclick="pickCostume('👒')">👒</button>
+                <button type="button" class="cc-opt" data-cs="🧢" onclick="pickCostume('🧢')">🧢</button>
+                <button type="button" class="cc-opt" data-cs="🌸" onclick="pickCostume('🌸')">🌸</button>
+                <button type="button" class="cc-opt" data-cs="👑" onclick="pickCostume('👑')">👑</button>
+            </div>
+            <div class="cc-row" id="ccColors">
+                <button type="button" class="cc-opt" data-col="#3498db" onclick="pickColor('#3498db')">Mavi</button>
+                <button type="button" class="cc-opt" data-col="#ff6b9d" onclick="pickColor('#ff6b9d')">Pembe</button>
+                <button type="button" class="cc-opt" data-col="#f39c12" onclick="pickColor('#f39c12')">Altın</button>
+                <button type="button" class="cc-opt" data-col="#9b59b6" onclick="pickColor('#9b59b6')">Mor</button>
+            </div>
+            <div class="cc-row">
+                <select id="ccTitleSelect" style="flex:1; padding:7px; border-radius:8px;">
+                    <option value="Çiftçi">Unvan: Çiftçi</option>
+                    <option value="Hüsna'nın Gözdesi">Unvan: Hüsna'nın Gözdesi</option>
+                    <option value="Batuhan'ın Gözdesi">Unvan: Batuhan'ın Gözdesi</option>
+                    <option value="Tarla Kralı">Unvan: Tarla Kralı</option>
+                    <option value="Not Avcısı">Unvan: Not Avcısı</option>
+                </select>
+            </div>
+            <button type="button" onclick="saveAndEnterRoom()" style="background:#2ecc71; color:#111; width:100%; margin-top:6px;">Çiftliğe Gir</button>
+        </div>
+    </div>
+
+    <div id="gameContainer">
+        <div id="ui">
+            <div>
+                <span id="connBadge">🟢 Bağlı</span> &nbsp;|&nbsp;
+                💰 <strong id="gold">100</strong> &nbsp;|&nbsp;
+                📦 <span id="harvest">0</span> &nbsp;|&nbsp;
+                ⭐ Sv.<strong id="level">1</strong>
+            </div>
+            <div>
+                <button class="btn-fs" id="fsBtn" onclick="toggleFullscreen()" title="Tam Ekran">⛶</button>
+                <button class="btn-shop" onclick="toggleModal('questsModal')" title="Görevler">🎯 (<span id="questBadge">0/5</span>)</button>
+                <button class="btn-shop" onclick="toggleModal('shopModal')">🛒 Market</button>
+                <button class="btn-gift" onclick="toggleModal('giftModal')">🎁 Hediye</button>
+                <button class="btn-prank" onclick="toggleModal('prankModal')">🃏 Şaka</button>
+                <button class="btn-notes" onclick="toggleModal('notesModal')">💌 (<span id="savedNotesCount">0</span>)</button>
+                <button class="btn-settings" onclick="toggleModal('tutorialModal')" title="Öğretici">❓</button>
+                <button class="btn-settings" onclick="toggleModal('settingsModal')">⚙️</button>
+            </div>
+        </div>
+
+        <div id="conflictBar"><div id="conflictText">⚠️ Rol çakışması</div></div>
+
+        <div id="subBar">
+            <div id="worldBadge">🏠 BATU-HUSNA • 🌸 İlkbahar • ☀️ Güneşli</div>
+            <div id="collectionBadge">✨ Koleksiyon: 0/2</div>
+            <div id="scoreBadge">👑 Lider: -</div>
+        </div>
+
+        <div id="eventBar"><div id="eventText">🚨 ETKİNLİK</div></div>
+
+        <div id="orderBar">
+            <div id="orderText">📋 Sipariş yükleniyor...</div>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <div id="orderProgressWrap"><div id="orderProgressFill"></div></div>
+                <strong id="orderCount">0/0</strong>
+            </div>
+        </div>
+
+        <div id="questStrip" onclick="toggleModal('questsModal')">
+            <span id="questStripText">🎯 Görevler yükleniyor...</span>
+            <strong id="questStripProg">0/0</strong>
+        </div>
+
+        <div id="tutorialBanner">
+            <span id="tutorialStepText"></span>
+            <div>
+                <button onclick="nextTutorialStep()" style="background:#2ecc71; color:#111; padding:4px 9px;">Sonraki</button>
+                <button onclick="dismissTutorial()" style="background:rgba(255,255,255,0.2); color:#fff; padding:4px 9px;">Kapat</button>
+            </div>
+        </div>
+
+        <div id="seedBar">
+            <button class="btn-seed active" id="seed-wheat" onclick="selectSeed('wheat')">🌾 Buğday (0💰)</button>
+            <button class="btn-seed" id="seed-tomato" onclick="selectSeed('tomato')">🍅 Domates (15💰)</button>
+            <button class="btn-seed" id="seed-strawberry" onclick="selectSeed('strawberry')">🍓 Çilek (35💰)</button>
+            <button class="btn-seed" id="seed-watermelon" onclick="selectSeed('watermelon')">🍉 Karpuz (80💰)</button>
+            <button class="btn-seed" id="seed-pumpkin" onclick="selectSeed('pumpkin')">🎃 Kabak (110💰)</button>
+        </div>
+
+        <canvas id="gameCanvas" width="640" height="448"></canvas>
+        <div class="status-badges" id="machineStatus">Yükleniyor...</div>
+
+        <div id="chatBar">
+            <input type="text" id="chatInput" placeholder="Mesaj yaz..." maxlength="32" onkeydown="if(event.key==='Enter') sendChat()">
+            <button onclick="sendChat()" style="background:#3498db; color:white;">Gönder</button>
+            <button class="emoji-btn" onclick="sendChat('❤️')">❤️</button>
+            <button class="emoji-btn" onclick="sendChat('😂')">😂</button>
+            <button class="emoji-btn" onclick="sendChat('🏃‍♂️')">🏃‍♂️</button>
+            <button class="emoji-btn" onclick="sendChat('👑')">👑</button>
+            <button class="emoji-btn" onclick="sendChat('💌')">💌</button>
+        </div>
+
+        <div id="controlsWrap">
+            <div id="mobileControls">
+                <div></div><button class="ctrl-btn" data-dir="0,-1">⬆️</button><div></div>
+                <button class="ctrl-btn" data-dir="-1,0">⬅️</button>
+                <button class="ctrl-btn" data-dir="0,1">⬇️</button>
+                <button class="ctrl-btn" data-dir="1,0">➡️</button>
+            </div>
+            <button id="actionBtn" onpointerdown="handleActionPress(event)">
+                <span style="font-size:26px;">⚡</span>
+                <span>Etkileşim</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Öğretici Modalı -->
+    <div id="tutorialModal" class="modal" style="border-color:#2ecc71;">
+        <div class="modal-header">
+            <h2 style="margin:0;">📖 Bizim Çiftlik Öğretici</h2>
+            <button onclick="toggleModal('tutorialModal')" style="background:#e74c3c; color:white;">Kapat</button>
+        </div>
+        <div class="shop-item"><span>🌱 <strong>Tarla:</strong> Tohum seç → ek → sula → olgunlaşınca hasat et.</span></div>
+        <div class="shop-item"><span>🐮 <strong>Ahır:</strong> Hayvan al, hazır olunca ürününü topla.</span></div>
+        <div class="shop-item"><span>📋 <strong>Siparişler & Görevler:</strong> Ortak hedefleri tamamla, ödül al.</span></div>
+        <div class="shop-item"><span>☕ <strong>Mola Köşesi:</strong> (0,6) alanında 4 sn durup hız bonusu al.</span></div>
+        <div class="shop-item"><span>💌 <strong>Gizli Notlar:</strong> Hüsna ara sıra zarf bulur; 3 notla rozet açılır.</span></div>
+        <div class="shop-item"><span>🎮 <strong>Kontroller:</strong> PC'de WASD/Ok + Space; mobilde basılı tutarak yürü.</span></div>
+        <button onclick="restartGuidedTour()" style="background:#2ecc71; color:#111; width:100%; margin-top:8px;">✨ Adım Adım İpucunu Tekrar Başlat</button>
+    </div>
+
+    <!-- Görevler Modalı -->
+    <div id="questsModal" class="modal" style="border-color:#2ecc71;">
+        <div class="modal-header">
+            <h2 style="margin:0;">🎯 Çiftlik Görevleri</h2>
+            <button onclick="toggleModal('questsModal')" style="background:#e74c3c; color:white;">Kapat</button>
+        </div>
+        <div id="questsList"></div>
+    </div>
+
+    <!-- Gizli Sevgi Notu -->
+    <div id="letterModal" class="modal" style="border-color:#ff6b9d;">
+        <div class="modal-header">
+            <h2 style="margin:0;">💌 Batuhan'dan Gizli Not</h2>
+            <button onclick="toggleModal('letterModal')" style="background:#e74c3c; color:white;">Kapat</button>
+        </div>
+        <div id="letterBody" class="love-letter-box"></div>
+        <button onclick="saveCurrentLetter()" style="background:#ff6b9d; color:#fff; width:100%;">💖 Kalbine Sakla</button>
+    </div>
+
+    <!-- Notlar & Ortak Hatıra Defteri -->
+    <div id="notesModal" class="modal" style="border-color:#ff85a2;">
+        <div class="modal-header">
+            <h2 style="margin:0;">💖 Sevgi Notları & Hatıra Defteri</h2>
+            <button onclick="toggleModal('notesModal')" style="background:#e74c3c; color:white;">Kapat</button>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input id="memoryInput" class="memory-input" placeholder="Birlikte bir hatıra veya not yaz..." maxlength="90">
+            <button onclick="addMemoryNote()" style="background:#2ecc71; color:#111; white-space:nowrap;">Ekle</button>
+        </div>
+        <div id="savedNotesList"></div>
+    </div>
+
+    <!-- Market -->
+    <div id="shopModal" class="modal">
+        <div class="modal-header">
+            <h2 style="margin:0;">🛒 Market & Kostümler</h2>
+            <button onclick="toggleModal('shopModal')" style="background:#e74c3c; color:white;">Kapat</button>
+        </div>
+        <div class="shop-section">
+            <h3>🎭 Kostüm Dolabı</h3>
+            <div class="shop-item"><span>🐰 Tavşan Şapkası</span><button class="buy-btn" onclick="buyCostume('🐰', 150)">150 💰</button></div>
+            <div class="shop-item"><span>🐻 Ayı Kostümü</span><button class="buy-btn" onclick="buyCostume('🐻', 300)">300 💰</button></div>
+            <div class="shop-item"><span>👑 Altın Taç</span><button class="buy-btn" onclick="buyCostume('👑', 600)">600 💰</button></div>
+        </div>
+        <div class="shop-section">
+            <h3>🐮 Hayvanlar</h3>
+            <div class="shop-item"><span>🐔 Tavuk (+15💰)</span><button class="buy-btn" onclick="buyAnimal('chicken', 100)">100 💰</button></div>
+            <div class="shop-item"><span>🐮 İnek (+40💰)</span><button class="buy-btn" onclick="buyAnimal('cow', 250)">250 💰</button></div>
+            <div class="shop-item"><span>🐑 Koyun (+70💰)</span><button class="buy-btn" onclick="buyAnimal('sheep', 450)">450 💰</button></div>
+        </div>
+        <div class="shop-section" style="border:none;">
+            <h3>⚙️ Otomasyon & Genişletme</h3>
+            <div class="shop-item"><span>💧 Oto-Sulama</span><button class="buy-btn" id="buy-sprinkler" onclick="buyMachine('sprinkler', 300)">300 💰</button></div>
+            <div class="shop-item"><span>🚜 Traktör (2x Gelir)</span><button class="buy-btn" id="buy-tractor" onclick="buyMachine('tractor', 600)">600 💰</button></div>
+            <div class="shop-item"><span>🏭 Değirmen (+50💰)</span><button class="buy-btn" id="buy-mill" onclick="buyMachine('mill', 900)">900 💰</button></div>
+            <div class="shop-item"><span>🏡 2. Ahır Katı</span><button class="buy-btn" id="exp-barn2" onclick="buyExpansion('barn2', 400)">400 💰</button></div>
+        </div>
+    </div>
+
+    <!-- Hediye -->
+    <div id="giftModal" class="modal" style="border-color:#ff6b9d;">
+        <div class="modal-header">
+            <h2 style="margin:0;">🎁 Hediye & Sürpriz</h2>
+            <button onclick="toggleModal('giftModal')" style="background:#e74c3c; color:white;">Kapat</button>
+        </div>
+        <div class="shop-item"><span>💌 Partnerine +50 Altın Gönder</span><button class="buy-btn" onclick="sendGiftGold(50)">Gönder</button></div>
+        <div class="shop-item"><span>🌱 Dev Gübre: Tüm Tarlayı Olgunlaştır</span><button class="buy-btn" onclick="fertilizeAll(120)">120 💰</button></div>
+    </div>
+
+    <!-- Şaka -->
+    <div id="prankModal" class="modal" style="border-color:#9b59b6;">
+        <div class="modal-header">
+            <h2 style="margin:0;">🃏 Komik Şakalar</h2>
+            <button onclick="toggleModal('prankModal')" style="background:#e74c3c; color:white;">Kapat</button>
+        </div>
+        <div class="shop-item"><span>💩 Çamur Topu (Yavaşlatır)</span><button class="buy-btn" onclick="applyPrank('mud', 40)">40 💰</button></div>
+        <div class="shop-item"><span>🎵 Dans Müziği</span><button class="buy-btn" onclick="applyPrank('dance', 60)">60 💰</button></div>
+        <div class="shop-item"><span>🐔 Tavuk Kostümü</span><button class="buy-btn" onclick="applyPrank('chicken_costume', 75)">75 💰</button></div>
+    </div>
+
+    <!-- Ayarlar -->
+    <div id="settingsModal" class="modal" style="border-color:#95a5a6;">
+        <div class="modal-header">
+            <h2 style="margin:0;">⚙️ Ayarlar</h2>
+            <button onclick="toggleModal('settingsModal')" style="background:#e74c3c; color:white;">Kapat</button>
+        </div>
+        <div class="setting-row"><span>⛶ Tam Ekran</span><button onclick="toggleFullscreen()" style="background:#16a085;color:#fff;">Aç / Kapat</button></div>
+        <div class="setting-row"><span>🔊 Ses</span><input type="checkbox" checked onchange="settings.soundEnabled=this.checked"></div>
+        <div class="setting-row"><span>🎚️ Ses Seviyesi</span><input type="range" min="0" max="1" step="0.05" value="0.4" oninput="settings.volume=parseFloat(this.value)"></div>
+        <div class="setting-row"><span>✨ Grafik</span><select onchange="settings.graphics=this.value"><option value="high">Yüksek</option><option value="low">Performans</option></select></div>
+        <div class="setting-row"><span>🌤️ Tema</span><select onchange="settings.theme=this.value"><option value="day">Gündüz</option><option value="sunset">Gün Batımı</option><option value="night">Gece</option></select></div>
+        <div class="setting-row"><span>🗑️ Sıfırla</span><button onclick="resetRoom()" style="background:#e74c3c;color:#fff;">Odayı Sıfırla</button></div>
+        <div class="setting-row"><span>🚪 Çıkış</span><button onclick="signOutGoogle()" style="background:#34495e;color:#fff;">Oturumu Kapat</button></div>
+    </div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+    // KENDİ FIREBASE BİLGİLERİNİZİ BURAYA YAPIŞTIRIN
+    const firebaseConfig = {
+        apiKey: "API_KEY_BURAYA",
+        authDomain: "PROJE_ADI.firebaseapp.com",
+        databaseURL: "https://PROJE_ADI-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "PROJE_ADI",
+        storageBucket: "PROJE_ADI.appspot.com",
+        messagingSenderId: "ID",
+        appId: "APP_ID"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth(), db = firebase.database();
+    const ALLOWED_UIDS = ["BATU_UID", "HUSNA_UID"];
+
+    const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+    const TILE = 64, COLS = 10, ROWS = 7;
+    const settings = { soundEnabled: true, volume: 0.4, graphics: 'high', theme: 'day' };
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+        if (!settings.soundEnabled) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        const v = settings.volume;
+        const freqs = { step: [160, 90, 0.05], plant: [260, 420, 0.12], water: [480, 750, 0.15], chat: [587, 880, 0.12], harvest: [523, 784, 0.25], prank: [330, 110, 0.3], event: [440, 880, 0.5], note: [659, 987, 0.35] };
+        const [f1, f2, dur] = freqs[type] || [523, 1046, 0.35];
+        osc.type = type === 'step' ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(f1, now); osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
+        gain.gain.setValueAtTime(v * 0.3, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.start(now); osc.stop(now + dur);
+    }
+
+    function isRealFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    async function toggleFullscreen() {
+        const target = document.getElementById('gameContainer') || document.documentElement;
+        try {
+            if (isRealFullscreen()) {
+                if (document.exitFullscreen) await document.exitFullscreen();
+                else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+                document.body.classList.remove('pseudo-fullscreen');
+            } else if (target.requestFullscreen) {
+                await target.requestFullscreen({ navigationUI: 'hide' }).catch(() => target.requestFullscreen());
+                document.body.classList.remove('pseudo-fullscreen');
+            } else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+            else document.body.classList.toggle('pseudo-fullscreen');
+        } catch { document.body.classList.toggle('pseudo-fullscreen'); }
+        updateFullscreenBtn();
+    }
+    function updateFullscreenBtn() { const b = document.getElementById('fsBtn'); if (b) b.textContent = (isRealFullscreen() || document.body.classList.contains('pseudo-fullscreen')) ? '🗗' : '⛶'; }
+    document.addEventListener('fullscreenchange', updateFullscreenBtn);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+
+    const LOVE_NOTES = [
+        "Hüsna'm, tarladaki en güzel hasat hâlâ senin gülüşün. İyi ki varsın.",
+        "Bu çiftliği büyütürken aklımdan geçen tek şey, seninle kuracağımız o gerçek hayat.",
+        "Bir buğdayı sulamak kolay; ama senin kalbini her gün biraz daha sevmek en güzel işim.",
+        "İster birlikte oynayalım ister tek başına gir, bu çiftliğin her köşesinde sana sakladığım bir 'seni seviyorum' var.",
+        "Yorulduğunda bir karpuz kesip gölgede otur; ben her zaman yanındayım, Hüsna'm."
+    ];
+    const CROPS = {
+        wheat:      { name: "Buğday",    emoji: "🌾", seedCost: 0,   sellPrice: 20,  growMs: 4000,  season: 'spring' },
+        tomato:     { name: "Domates",   emoji: "🍅", seedCost: 15,  sellPrice: 55,  growMs: 6000,  season: 'summer' },
+        strawberry: { name: "Çilek",     emoji: "🍓", seedCost: 35,  sellPrice: 120, growMs: 8000,  season: 'spring' },
+        watermelon: { name: "Karpuz",    emoji: "🍉", seedCost: 80,  sellPrice: 280, growMs: 10000, season: 'summer' },
+        pumpkin:    { name: "Kabak",     emoji: "🎃", seedCost: 110, sellPrice: 380, growMs: 11000, season: 'autumn' }
+    };
+    const ANIMALS = {
+        chicken: { name: "Tavuk", emoji: "🐔", prodEmoji: "🥚", income: 15, cycleMs: 6000 },
+        cow:     { name: "İnek",  emoji: "🐮", prodEmoji: "🥛", income: 40, cycleMs: 8000 },
+        sheep:   { name: "Koyun", emoji: "🐑", prodEmoji: "🧶", income: 70, cycleMs: 10000 }
+    };
+    const SEASONS = [
+        { id: 'spring', label: '🌸 İlkbahar', tint: 'rgba(120,255,160,0.06)' },
+        { id: 'summer', label: '☀️ Yaz',       tint: 'rgba(255,230,110,0.08)' },
+        { id: 'autumn', label: '🍂 Sonbahar',  tint: 'rgba(235,140,60,0.14)' },
+        { id: 'winter', label: '❄️ Kış',       tint: 'rgba(190,235,255,0.18)' }
+    ];
+    const WEATHERS = ['sunny', 'rainy', 'windy'];
+    const ORDERS = [
+        { crop: 'wheat', target: 4, reward: 120 },
+        { crop: 'tomato', target: 3, reward: 220 },
+        { crop: 'strawberry', target: 3, reward: 380 },
+        { crop: 'watermelon', target: 2, reward: 550 },
+        { crop: 'pumpkin', target: 2, reward: 700 }
+    ];
+    const QUEST_TEMPLATES = [
+        { id: 'harvest10',  title: '10 Hasat veya Ürün Topla',           target: 10, reward: 180 },
+        { id: 'prank2',     title: '2 Komik Şaka Yap',                   target: 2,  reward: 140 },
+        { id: 'note1',      title: '1 Gizli Notu Kalbine Sakla',          target: 1,  reward: 220 },
+        { id: 'picnic1',    title: 'Çay Köşesinde Mola Ver',             target: 1,  reward: 120 },
+        { id: 'husnaNote3', title: 'Hüsna Rozeti: 3 Gizli Not Sakla',    target: 3,  reward: 350, onlyRole: 'husna' }
+    ];
+    const TUTORIAL_STEPS = [
+        "1/4: Alttan tohum seç, tarlada (1,2–8,5) kareye git ve ⚡ ile ek.",
+        "2/4: Ektiğini sula; olgunlaşınca hasat edip sipariş barını doldur.",
+        "3/4: Sol alttaki ☕ Çay/Piknik köşesinde 4 sn bekle; yan yana gelince kalp yağmuru başlar.",
+        "4/4: Hüsna ara sıra 💌 not bulur; 🛒 Marketten kostüm, hayvan veya değirmen alabilirsin."
+    ];
+
+    const clientSessionId = Math.random().toString(36).slice(2, 10);
+    let currentUser = null, roomCode = 'BATU-HUSNA', myRole = null, selectedSeed = 'wheat';
+    let bounceTimer = 0, lastMoveAt = 0, lastSyncAt = 0, pendingSyncTimer = null, picnicStartedAt = 0, lastPairHeartAt = 0, tutorialStep = 0;
+    let loopStarted = false, tickStarted = false, activeLetterText = '', activeRef = null;
+    const heldKeys = new Set(); let heldTouchDir = null;
+    const floatingTexts = [], particles = [], hearts = [];
+    const raindrops = Array.from({ length: 45 }, () => ({ x: Math.random() * 640, y: Math.random() * 448 }));
+    const renderPos = { batuhan: { x: 1, y: 2 }, husna: { x: 8, y: 5 } };
+    let draftChar = { emoji: '👩‍🌾', costume: '', color: '#ff6b9d', title: 'Çiftçi' };
+
+    function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function defaultQuestsState() {
+        const progress = {}, claimed = {};
+        QUEST_TEMPLATES.forEach(q => { progress[q.id] = 0; claimed[q.id] = false; });
+        return { dayKey: todayKey(), progress, claimed };
+    }
+
+    let state = {
+        stats: { gold: 100, harvest: 0, scores: { batuhan: 0, husna: 0 }, collection: { goldenVeg: false, crystalEgg: false } },
+        players: {
+            batuhan: { x: 1, y: 2, emoji: "👨‍🌾", costume: "", color: "#3498db", title: "Çiftçi", name: "Batuhan", chat: "", chatAt: 0, prank: "", prankUntil: 0, boostUntil: 0, sessionId: "", lastSeen: 0 },
+            husna:   { x: 8, y: 5, emoji: "👩‍🌾", costume: "", color: "#ff6b9d", title: "Çiftçi", name: "Hüsna",   chat: "", chatAt: 0, prank: "", prankUntil: 0, boostUntil: 0, sessionId: "", lastSeen: 0 }
+        },
+        farm: {}, animals: {},
+        machines: { sprinkler: false, tractor: false, mill: false },
+        expansions: { barn2: false },
+        world: { seasonIndex: 0, weather: 'sunny', lastTickAt: 0 },
+        order: { crop: 'wheat', target: 4, progress: 0, reward: 120 },
+        quests: defaultQuestsState(),
+        entities: { mole: { x: -1, y: -1, active: false }, chest: { x: -1, y: -1, active: false }, loveNote: { x: -1, y: -1, active: false, text: '', lastSpawnAt: 0 } },
+        savedNotes: [],
+        memories: []
+    };
+
+    function spawnBurst(cx, cy, color, count = 10) {
+        if (settings.graphics !== 'high') return;
+        for (let i = 0; i < count; i++) {
+            const a = (Math.PI * 2 * i) / count + Math.random() * 0.4, sp = 1.2 + Math.random() * 2.2;
+            particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.8, life: 24 + Math.random() * 12, color });
+        }
+    }
+    function spawnHeartRain(count = 16) {
+        for (let i = 0; i < count; i++) hearts.push({ x: Math.random() * canvas.width, y: -10 - Math.random() * 80, vy: 1.4 + Math.random() * 1.8, life: 110 });
+    }
+
+    function mergeState(incoming) {
+        if (!incoming) return;
+        const prevMine = myRole ? state.players[myRole] : null;
+        const defQ = defaultQuestsState();
+        state = {
+            ...state, ...incoming,
+            stats: { ...state.stats, ...(incoming.stats || {}), scores: { ...(state.stats?.scores || {}), ...(incoming.stats?.scores || {}) }, collection: { ...(state.stats?.collection || {}), ...(incoming.stats?.collection || {}) } },
+            players: { batuhan: { ...state.players.batuhan, ...(incoming.players?.batuhan || {}) }, husna: { ...state.players.husna, ...(incoming.players?.husna || {}) } },
+            machines: { ...state.machines, ...(incoming.machines || {}) },
+            expansions: { ...state.expansions, ...(incoming.expansions || {}) },
+            world: { ...state.world, ...(incoming.world || {}) },
+            order: { ...state.order, ...(incoming.order || {}) },
+            quests: { ...defQ, ...(incoming.quests || {}), progress: { ...defQ.progress, ...(incoming.quests?.progress || {}) }, claimed: { ...defQ.claimed, ...(incoming.quests?.claimed || {}) } },
+            entities: { mole: { ...state.entities.mole, ...(incoming.entities?.mole || {}) }, chest: { ...state.entities.chest, ...(incoming.entities?.chest || {}) }, loveNote: { ...state.entities.loveNote, ...(incoming.entities?.loveNote || {}) } },
+            savedNotes: Array.isArray(incoming.savedNotes) ? incoming.savedNotes : (state.savedNotes || []),
+            memories: Array.isArray(incoming.memories) ? incoming.memories : (state.memories || [])
+        };
+        if (myRole && prevMine && (Date.now() - lastMoveAt < 260)) { state.players[myRole].x = prevMine.x; state.players[myRole].y = prevMine.y; }
+    }
+
+    const roomRef = () => db.ref(`farmRooms/${roomCode}`);
+
+    function signInGoogle() { auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch((e) => alert("Giriş hatası: " + e.message)); }
+    function signOutGoogle() { if (activeRef) activeRef.off(); auth.signOut().then(() => location.reload()); }
+
+    auth.onAuthStateChanged((user) => {
+        currentUser = user;
+        const st = document.getElementById('authStatus'), btn = document.getElementById('googleLoginBtn'), rs = document.getElementById('roleSelect');
+        if (user) { st.textContent = `Giriş yapıldı: ${user.displayName || user.email}`; btn.style.display = 'none'; rs.style.display = 'block'; }
+        else { st.textContent = 'Oturum bekleniyor...'; btn.style.display = 'block'; rs.style.display = 'none'; document.getElementById('charCreator').style.display = 'none'; }
+    });
+
+    function openCharCreator(role) {
+        if (!currentUser) return alert("Önce Google ile giriş yapın.");
+        myRole = role;
+        const saved = JSON.parse(localStorage.getItem(`farmChar_${role}`) || 'null');
+        draftChar = saved || { emoji: role === 'batuhan' ? '👨‍🌾' : '👩‍🌾', costume: '', color: role === 'batuhan' ? '#3498db' : '#ff6b9d', title: 'Çiftçi' };
+        document.getElementById('ccTitle').textContent = role === 'batuhan' ? 'Batuhan Karakteri' : 'Hüsna Karakteri';
+        document.getElementById('ccTitleSelect').value = draftChar.title || 'Çiftçi';
+        syncCreatorUI();
+        document.getElementById('charCreator').style.display = 'block';
+    }
+    function syncCreatorUI() {
+        document.getElementById('ccPreview').textContent = draftChar.costume || draftChar.emoji;
+        document.querySelectorAll('#ccAvatars .cc-opt').forEach(b => b.classList.toggle('selected', b.dataset.av === draftChar.emoji));
+        document.querySelectorAll('#ccCostumes .cc-opt').forEach(b => b.classList.toggle('selected', b.dataset.cs === draftChar.costume));
+        document.querySelectorAll('#ccColors .cc-opt').forEach(b => b.classList.toggle('selected', b.dataset.col === draftChar.color));
+    }
+    function pickAvatar(av) { draftChar.emoji = av; syncCreatorUI(); }
+    function pickCostume(cs) { draftChar.costume = cs; syncCreatorUI(); }
+    function pickColor(col) { draftChar.color = col; syncCreatorUI(); }
+
+    function saveAndEnterRoom() {
+        draftChar.title = document.getElementById('ccTitleSelect').value;
+        localStorage.setItem(`farmChar_${myRole}`, JSON.stringify(draftChar));
+        const cleaned = (document.getElementById('roomCodeInput').value || 'BATU-HUSNA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        roomCode = cleaned.length >= 3 ? cleaned : 'BATU-HUSNA';
+        if (roomCode === 'BATU-HUSNA' && !ALLOWED_UIDS.includes(currentUser.uid)) {
+            return alert("Bu oda yalnızca Batuhan ve Hüsna'nın Google hesaplarına kilitli.");
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('gameContainer').style.display = 'flex';
+        playSound('harvest');
+
+        const ref = roomRef();
+        activeRef = ref;
+        ref.once('value', (snap) => {
+            if (!snap.exists()) ref.set(state);
+            else mergeState(snap.val());
+            ref.child(`players/${myRole}`).update({ emoji: draftChar.emoji, costume: draftChar.costume, color: draftChar.color, title: draftChar.title, sessionId: clientSessionId, lastSeen: Date.now() });
+            renderPos.batuhan = { x: state.players.batuhan.x, y: state.players.batuhan.y };
+            renderPos.husna = { x: state.players.husna.x, y: state.players.husna.y };
+            initTutorial();
+            updateUI();
+        }).catch((e) => alert("Erişim reddedildi: " + e.message));
+
+        ref.off();
+        ref.on('value', (snap) => { mergeState(snap.val()); updateUI(); });
+
+        db.ref('.info/connected').on('value', (snap) => {
+            document.getElementById('connBadge').textContent = snap.val() ? '🟢 Bağlı' : '🔴 Bağlanıyor...';
+        });
+
+        if (!loopStarted) { loopStarted = true; requestAnimationFrame(gameLoop); }
+        if (!tickStarted) {
+            tickStarted = true;
+            setInterval(worldTick, 25000);
+            setInterval(() => { if (myRole) roomRef().child(`players/${myRole}`).update({ sessionId: clientSessionId, lastSeen: Date.now() }); }, 15000);
+        }
+    }
+
+    function initTutorial() { if (localStorage.getItem('farmTutorialDone') !== '1') { tutorialStep = 0; renderTutorialBanner(); } }
+    function renderTutorialBanner() { const el = document.getElementById('tutorialBanner'); if (el) { el.style.display = 'flex'; document.getElementById('tutorialStepText').textContent = TUTORIAL_STEPS[tutorialStep]; } }
+    function nextTutorialStep() { if (tutorialStep < TUTORIAL_STEPS.length - 1) { tutorialStep++; renderTutorialBanner(); } else dismissTutorial(); }
+    function dismissTutorial() { localStorage.setItem('farmTutorialDone', '1'); const el = document.getElementById('tutorialBanner'); if (el) el.style.display = 'none'; }
+    function restartGuidedTour() { localStorage.removeItem('farmTutorialDone'); toggleModal('tutorialModal'); initTutorial(); }
+
+    function ensureDailyQuests() {
+        if (!myRole) return;
+        const key = todayKey();
+        if (state.quests?.dayKey !== key) {
+            const fresh = defaultQuestsState();
+            state.quests = fresh;
+            roomRef().child('quests').set(fresh);
+        }
+    }
+    function bumpQuest(id, amount = 1) {
+        if (!myRole) return;
+        ensureDailyQuests();
+        const tpl = QUEST_TEMPLATES.find(q => q.id === id);
+        if (!tpl) return;
+        roomRef().child(`quests/progress/${id}`).transaction(cur => Math.min(tpl.target, (cur || 0) + amount));
+    }
+    function claimQuest(id) {
+        const tpl = QUEST_TEMPLATES.find(q => q.id === id);
+        if (!tpl) return;
+        const prog = state.quests?.progress?.[id] || 0;
+        if (prog < tpl.target || state.quests?.claimed?.[id]) return;
+        roomRef().child(`quests/claimed/${id}`).transaction(cur => {
+            if (cur) return cur;
+            addGoldTx(tpl.reward); playSound('harvest'); return true;
+        });
+    }
+    function renderQuestsUI() {
+        const q = state.quests || defaultQuestsState();
+        let doneCount = 0, activeLine = null;
+        const html = QUEST_TEMPLATES.map(tpl => {
+            const p = Math.min(tpl.target, q.progress?.[tpl.id] || 0);
+            const claimed = !!q.claimed?.[tpl.id], ready = p >= tpl.target && !claimed;
+            if (claimed) doneCount++;
+            if (!activeLine && !claimed) activeLine = { tpl, p, ready };
+            const pct = Math.round((p / tpl.target) * 100);
+            const roleTag = tpl.onlyRole === 'husna' ? ' <small style="color:#ff85a2;">(Hüsna Rozeti)</small>' : '';
+            const btn = claimed ? `<button class="buy-btn" disabled>Alındı ✓</button>` : `<button class="buy-btn" ${ready ? '' : 'disabled'} onclick="claimQuest('${tpl.id}')">+${tpl.reward}💰 Al</button>`;
+            return `<div class="shop-item" style="flex-direction:column;align-items:stretch;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>${tpl.title}${roleTag}</span>${btn}</div><div style="display:flex;align-items:center;gap:8px;margin-top:6px;"><div style="flex:1;height:8px;background:rgba(0,0,0,0.4);border-radius:6px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:#2ecc71;"></div></div><small>${p}/${tpl.target}</small></div></div>`;
+        }).join('');
+        document.getElementById('questBadge').textContent = `${doneCount}/${QUEST_TEMPLATES.length}`;
+        document.getElementById('questsList').innerHTML = html;
+        if (activeLine) {
+            document.getElementById('questStripText').textContent = `🎯 ${activeLine.tpl.title}${activeLine.ready ? ' (Ödül hazır!)' : ''}`;
+            document.getElementById('questStripProg').textContent = `${activeLine.p}/${activeLine.tpl.target}`;
+        } else {
+            document.getElementById('questStripText').textContent = '🎉 Bugünkü tüm görevler tamamlandı!';
+            document.getElementById('questStripProg').textContent = `${QUEST_TEMPLATES.length}/${QUEST_TEMPLATES.length}`;
+        }
+    }
+
+    function isEveningMarket() { const h = new Date().getHours(); return h >= 18 && h <= 22; }
+
+    function updateUI() {
+        const st = state.stats || { gold: 100, harvest: 0, scores: { batuhan: 0, husna: 0 }, collection: {} };
+        document.getElementById('gold').textContent = st.gold || 0;
+        document.getElementById('harvest').textContent = st.harvest || 0;
+        document.getElementById('level').textContent = Math.floor((st.harvest || 0) / 10) + 1;
+
+        const colCount = (st.collection?.goldenVeg ? 1 : 0) + (st.collection?.crystalEgg ? 1 : 0);
+        document.getElementById('collectionBadge').textContent = `✨ Koleksiyon: ${colCount}/2`;
+
+        const mine = state.players?.[myRole];
+        const conflict = mine && mine.sessionId && mine.sessionId !== clientSessionId && (Date.now() - (mine.lastSeen || 0) < 35000);
+        const cBar = document.getElementById('conflictBar');
+        cBar.style.display = conflict ? 'flex' : 'none';
+        if (conflict) document.getElementById('conflictText').textContent = `⚠️ ${mine.name} rolü başka bir cihazda da aktif görünüyor.`;
+
+        const notes = state.savedNotes || [], mems = state.memories || [];
+        document.getElementById('savedNotesCount').textContent = notes.length + mems.length;
+        const notesHtml = notes.map((n, i) => `<div class="love-letter-box" style="margin:5px 0;font-size:13px;">💌 <strong>Not #${i + 1}</strong> — ${n}</div>`).join('');
+        const memsHtml = mems.map((m, i) => `<div class="love-letter-box" style="background:#f3fff6;border-color:#2ecc71;color:#1b4317;margin:5px 0;font-size:13px;">🌿 <strong>Anı #${i + 1}</strong> — ${m}</div>`).join('');
+        document.getElementById('savedNotesList').innerHTML = (notesHtml + memsHtml) || '<p style="color:#d4e6c3;">Henüz not veya anı yok.</p>';
+
+        const s = SEASONS[(state.world?.seasonIndex || 0) % 4], w = state.world?.weather || 'sunny';
+        const wLabel = w === 'rainy' ? '🌧️ Yağmurlu' : w === 'windy' ? '💨 Rüzgarlı' : '☀️ Güneşli';
+        const mkt = isEveningMarket() ? ' • 🌙 Akşam Pazarı 1.5x' : '';
+        document.getElementById('worldBadge').textContent = `🏠 ${roomCode} • ${s.label} • ${wLabel}${mkt}`;
+
+        const sc = st.scores || {};
+        const leader = (sc.batuhan || 0) === (sc.husna || 0) ? 'Berabere 🤝' : (sc.batuhan || 0) > (sc.husna || 0) ? '👑 Batuhan' : '👑 Hüsna';
+        document.getElementById('scoreBadge').textContent = `Lider: ${leader}`;
+
+        const ord = state.order || ORDERS[0], crop = CROPS[ord.crop] || CROPS.wheat;
+        document.getElementById('orderText').textContent = `📋 ${ord.target} ${crop.emoji} ${crop.name} → +${ord.reward}💰`;
+        document.getElementById('orderCount').textContent = `${ord.progress || 0}/${ord.target}`;
+        document.getElementById('orderProgressFill').style.width = Math.min(100, Math.round(((ord.progress || 0) / ord.target) * 100)) + '%';
+
+        const exp = state.expansions || {}, m = state.machines || {};
+        ['sprinkler', 'tractor', 'mill'].forEach((k) => { document.getElementById(`buy-${k}`).disabled = !!m[k]; });
+        document.getElementById('exp-barn2').disabled = !!exp.barn2;
+
+        const ent = state.entities || {}, evBar = document.getElementById('eventBar');
+        if (ent.loveNote?.active) { evBar.style.display = 'flex'; document.getElementById('eventText').textContent = "💌 Hüsna için Batuhan'dan gizli sevgi notu düştü!"; }
+        else if (ent.mole?.active) { evBar.style.display = 'flex'; document.getElementById('eventText').textContent = "🚨 YARAMAZ KÖSTEBEK BELİRDİ! 🐹 Kovala!"; }
+        else if (ent.chest?.active) { evBar.style.display = 'flex'; document.getElementById('eventText').textContent = "🎁 GİZEMLİ HAZİNE SANDIĞI ÇIKTI! Aç!"; }
+        else evBar.style.display = 'none';
+
+        const badges = [];
+        if (m.sprinkler) badges.push("💧 Oto-Sulama");
+        if (m.tractor) badges.push("🚜 2x Traktör");
+        if (m.mill) badges.push("🏭 Değirmen");
+        if (exp.barn2) badges.push("🏡 2. Ahır");
+        badges.push("☕ Çay/Piknik Köşesi (0,6)");
+        document.getElementById('machineStatus').textContent = badges.join(" • ");
+
+        ensureDailyQuests();
+        renderQuestsUI();
+    }
+
+    function addGoldTx(delta) { roomRef().child('stats/gold').transaction((cur) => Math.max(0, Math.min(1000000000, (cur || 0) + delta))); }
+    function selectSeed(k) { selectedSeed = k; playSound('step'); document.querySelectorAll('.btn-seed').forEach(b => b.classList.remove('active')); document.getElementById(`seed-${k}`).classList.add('active'); }
+    function toggleModal(id) { const el = document.getElementById(id), open = el.style.display === 'block'; document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); if (!open) { el.style.display = 'block'; playSound('step'); } }
+
+    function sendChat(q) {
+        const inp = document.getElementById('chatInput'), txt = (q || inp.value).trim();
+        if (!txt || !myRole) return;
+        if (!q) inp.value = '';
+        playSound('chat');
+        roomRef().child(`players/${myRole}`).update({ chat: txt.slice(0, 36), chatAt: Date.now() });
+        if (txt === '❤️') {
+            const partner = state.players?.[myRole === 'batuhan' ? 'husna' : 'batuhan'];
+            if (partner && Date.now() - (partner.chatAt || 0) < 4000 && partner.chat === '❤️') spawnHeartRain(22);
+        }
+    }
+
+    function saveCurrentLetter() {
+        if (!activeLetterText) return;
+        roomRef().child('savedNotes').transaction((cur) => { const arr = Array.isArray(cur) ? cur : []; if (!arr.includes(activeLetterText)) arr.unshift(activeLetterText); return arr.slice(0, 30); });
+        bumpQuest('note1', 1);
+        if (myRole === 'husna') bumpQuest('husnaNote3', 1);
+        playSound('note'); toggleModal('letterModal');
+    }
+    function addMemoryNote() {
+        const inp = document.getElementById('memoryInput'), txt = inp.value.trim();
+        if (!txt || !myRole) return;
+        inp.value = '';
+        roomRef().child('memories').transaction((cur) => { const arr = Array.isArray(cur) ? cur : []; arr.unshift(`${state.players[myRole].name}: ${txt}`); return arr.slice(0, 30); });
+        playSound('note');
+    }
+
+    function buyCostume(cos, cost) { if ((state.stats.gold || 0) < cost) return alert("Yeterli altın yok!"); addGoldTx(-cost); roomRef().child(`players/${myRole}/costume`).set(cos); playSound('harvest'); toggleModal('shopModal'); }
+    function applyPrank(type, cost) {
+        if ((state.stats.gold || 0) < cost) return alert("Yeterli altın yok!");
+        const target = myRole === 'batuhan' ? 'husna' : 'batuhan';
+        addGoldTx(-cost);
+        roomRef().child(`players/${target}`).update({ prank: type, prankUntil: Date.now() + 6000, chat: type === 'mud' ? "💩 ÇAMUR YEDİM!" : type === 'dance' ? "🎵 DANS!" : "🐔 GIK GIK!", chatAt: Date.now() });
+        bumpQuest('prank2', 1);
+        playSound('prank'); toggleModal('prankModal');
+    }
+    function buyAnimal(type, cost) {
+        if ((state.stats.gold || 0) < cost) return alert("Yeterli altın yok!");
+        const maxRow = state.expansions?.barn2 ? 1 : 0;
+        for (let r = 0; r <= maxRow; r++) for (let c = 1; c <= 8; c++) {
+            const k = `${c}_${r}`;
+            if (!state.animals?.[k]) { addGoldTx(-cost); roomRef().child(`animals/${k}`).set({ type, readyAt: Date.now() + ANIMALS[type].cycleMs }); playSound('harvest'); return; }
+        }
+        alert("Ahır dolu!");
+    }
+    function buyMachine(k, cost) { if ((state.stats.gold || 0) < cost) return alert("Yeterli altın yok!"); addGoldTx(-cost); roomRef().child(`machines/${k}`).set(true); playSound('harvest'); }
+    function buyExpansion(k, cost) { if ((state.stats.gold || 0) < cost) return alert("Yeterli altın yok!"); addGoldTx(-cost); roomRef().child(`expansions/${k}`).set(true); playSound('harvest'); }
+    function sendGiftGold(amt) { if ((state.stats.gold || 0) < amt) return alert("Yeterli altın yok!"); const partner = myRole === 'batuhan' ? 'husna' : 'batuhan'; addGoldTx(-amt); roomRef().child(`players/${partner}`).update({ chat: `🎁 +${amt} Altın!`, chatAt: Date.now() }); playSound('harvest'); toggleModal('giftModal'); }
+    function fertilizeAll(cost) { if ((state.stats.gold || 0) < cost) return alert("Yeterli altın yok!"); addGoldTx(-cost); Object.entries(state.farm || {}).forEach(([k, tile]) => { if (tile && tile.state > 0) roomRef().child(`farm/${k}`).update({ state: 2, plantedAt: 0 }); }); playSound('harvest'); toggleModal('giftModal'); }
+    function resetRoom() { if (!confirm("Bu odadaki tüm ilerleme sıfırlansın mı?")) return; roomRef().set({ ...state, stats: { gold: 100, harvest: 0, scores: { batuhan: 0, husna: 0 }, collection: { goldenVeg: false, crystalEgg: false } }, farm: {}, animals: {}, machines: { sprinkler: false, tractor: false, mill: false }, expansions: { barn2: false }, order: ORDERS[0], quests: defaultQuestsState(), entities: { mole: { x: -1, y: -1, active: false }, chest: { x: -1, y: -1, active: false }, loveNote: { x: -1, y: -1, active: false, text: '', lastSpawnAt: state.entities?.loveNote?.lastSpawnAt || 0 } } }); }
+
+    window.addEventListener('keydown', (e) => {
+        if (!myRole || document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') return;
+        const key = e.key.toLowerCase();
+        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) e.preventDefault();
+        if (key === ' ' || key === 'enter') { if (!e.repeat) interact(); return; }
+        heldKeys.add(key);
+    });
+    window.addEventListener('keyup', (e) => heldKeys.delete(e.key.toLowerCase()));
+    window.addEventListener('blur', () => { heldKeys.clear(); heldTouchDir = null; });
+
+    document.querySelectorAll('#mobileControls .ctrl-btn').forEach((btn) => {
+        const [dx, dy] = btn.dataset.dir.split(',').map(Number);
+        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); heldTouchDir = { dx, dy }; btn.classList.add('pressed'); move(dx, dy, true); });
+        const rel = () => { if (heldTouchDir && heldTouchDir.dx === dx && heldTouchDir.dy === dy) heldTouchDir = null; btn.classList.remove('pressed'); };
+        btn.addEventListener('pointerup', rel); btn.addEventListener('pointercancel', rel); btn.addEventListener('pointerleave', rel);
+    });
+    function handleActionPress(e) { e.preventDefault(); interact(); }
+
+    function schedulePlayerSync(x, y) {
+        const now = Date.now(), elapsed = now - lastSyncAt;
+        if (elapsed >= 95) { lastSyncAt = now; roomRef().child(`players/${myRole}`).update({ x, y, lastSeen: now }); }
+        else if (!pendingSyncTimer) {
+            pendingSyncTimer = setTimeout(() => { pendingSyncTimer = null; lastSyncAt = Date.now(); const p = state.players[myRole]; if (p) roomRef().child(`players/${myRole}`).update({ x: p.x, y: p.y, lastSeen: Date.now() }); }, 95 - elapsed);
+        }
+    }
+
+    function move(dx, dy, force = false) {
+        if (!myRole) return;
+        const p = state.players[myRole], now = Date.now();
+        if (p.prank === 'dance' && now < p.prankUntil) return;
+        const boosted = now < (p.boostUntil || 0), slow = p.prank === 'mud' && now < p.prankUntil;
+        const cooldown = boosted ? 75 : slow ? 220 : 115;
+        if (!force && now - lastMoveAt < cooldown) return;
+        const nx = Math.max(0, Math.min(COLS - 1, p.x + dx)), ny = Math.max(0, Math.min(ROWS - 1, p.y + dy));
+        if (nx === p.x && ny === p.y) return;
+        lastMoveAt = now; p.x = nx; p.y = ny; bounceTimer = 7; playSound('step'); schedulePlayerSync(nx, ny);
+    }
+
+    function processHeldInputs() {
+        if (!myRole || document.activeElement.tagName === 'INPUT') return;
+        if (heldTouchDir) { move(heldTouchDir.dx, heldTouchDir.dy); return; }
+        let dx = 0, dy = 0;
+        if (heldKeys.has('arrowup') || heldKeys.has('w')) dy -= 1;
+        if (heldKeys.has('arrowdown') || heldKeys.has('s')) dy += 1;
+        if (heldKeys.has('arrowleft') || heldKeys.has('a')) dx -= 1;
+        if (heldKeys.has('arrowright') || heldKeys.has('d')) dx += 1;
+        if (dx !== 0 || dy !== 0) move(dx, dy);
+    }
+
+    function interact() {
+        if (!myRole) return;
+        const p = state.players[myRole], key = `${p.x}_${p.y}`, cx = p.x * TILE + 32, cy = p.y * TILE + 32, ent = state.entities || {};
+
+        if (ent.loveNote?.active && ent.loveNote.x === p.x && ent.loveNote.y === p.y) {
+            if (myRole !== 'husna') { floatingTexts.push({ x: cx, y: cy - 10, text: "💌 Hüsna için!", color: '#ff85a2', life: 55 }); return; }
+            activeLetterText = ent.loveNote.text || LOVE_NOTES[0];
+            roomRef().child('entities/loveNote').update({ active: false, x: -1, y: -1 });
+            playSound('note'); spawnBurst(cx, cy, '#ff6b9d', 16);
+            document.getElementById('letterBody').textContent = activeLetterText; toggleModal('letterModal'); return;
+        }
+        if (ent.mole?.active && ent.mole.x === p.x && ent.mole.y === p.y) {
+            roomRef().child('entities/mole').set({ x: -1, y: -1, active: false }); addGoldTx(150); playSound('harvest'); spawnBurst(cx, cy, '#f1c40f', 16);
+            floatingTexts.push({ x: cx, y: cy - 10, text: "🐹 +150💰", color: '#f1c40f', life: 60 }); return;
+        }
+        if (ent.chest?.active && ent.chest.x === p.x && ent.chest.y === p.y) {
+            roomRef().child('entities/chest').set({ x: -1, y: -1, active: false }); const prize = Math.random() > 0.5 ? 200 : 350;
+            addGoldTx(prize); playSound('harvest'); spawnBurst(cx, cy, '#ffeaa7', 18);
+            floatingTexts.push({ x: cx, y: cy - 10, text: `🎁 +${prize}💰`, color: '#ffeaa7', life: 60 }); return;
+        }
+
+        const maxBarnRow = state.expansions?.barn2 ? 1 : 0;
+        if (p.y <= maxBarnRow && state.animals?.[key]) {
+            const a = state.animals[key], info = ANIMALS[a.type];
+            if (Date.now() >= a.readyAt) {
+                roomRef().child(`animals/${key}/readyAt`).set(Date.now() + info.cycleMs);
+                const rare = Math.random() < 0.08;
+                if (rare) roomRef().child('stats/collection/crystalEgg').set(true);
+                addGoldTx(info.income + (rare ? 90 : 0));
+                roomRef().child('stats/harvest').transaction((v) => (v || 0) + 1);
+                roomRef().child(`stats/scores/${myRole}`).transaction((v) => (v || 0) + 1);
+                bumpQuest('harvest10', 1);
+                playSound('harvest'); spawnBurst(cx, cy, '#ffeaa7', 10);
+                floatingTexts.push({ x: cx, y: cy - 8, text: rare ? `💎 +${info.income + 90}💰` : `+${info.income}💰`, color: '#ffeaa7', life: 55 });
+            }
+            return;
+        }
+
+        if (p.x >= 1 && p.x <= 8 && p.y >= 2 && p.y <= 5) {
+            const tile = state.farm?.[key] || { state: 0, crop: 'wheat', plantedAt: 0 };
+            if (tile.state === 0) {
+                const cInfo = CROPS[selectedSeed]; if ((state.stats.gold || 0) < cInfo.seedCost) return alert("Yeterli altın yok!");
+                const autoWater = (state.machines?.sprinkler || state.world?.weather === 'rainy') ? 2 : 1;
+                addGoldTx(-cInfo.seedCost); roomRef().child(`farm/${key}`).set({ state: autoWater, crop: selectedSeed, plantedAt: Date.now() });
+                playSound(autoWater === 2 ? 'water' : 'plant'); spawnBurst(cx, cy, autoWater === 2 ? '#74b9ff' : '#a1887f', 8);
+            } else if (tile.state === 1) { roomRef().child(`farm/${key}`).update({ state: 2, plantedAt: Date.now() }); playSound('water'); spawnBurst(cx, cy, '#0984e3', 10); }
+            else if (tile.state === 2) {
+                const cKey = tile.crop || 'wheat', cInfo = CROPS[cKey];
+                if (Date.now() - tile.plantedAt >= cInfo.growMs * (state.machines?.tractor ? 0.5 : 1)) {
+                    const seasonId = SEASONS[(state.world?.seasonIndex || 0) % 4].id;
+                    let mult = (state.machines?.tractor ? 2 : 1) * (isEveningMarket() ? 1.5 : 1);
+                    if (cInfo.season === seasonId) mult *= 1.3;
+                    const rare = Math.random() < 0.08;
+                    if (rare) roomRef().child('stats/collection/goldenVeg').set(true);
+                    const earned = Math.round(cInfo.sellPrice * mult) + (rare ? 100 : 0);
+                    let orderBonus = 0; const ord = state.order;
+                    if (ord && ord.crop === cKey) {
+                        if ((ord.progress || 0) + 1 >= ord.target) { orderBonus = ord.reward; roomRef().child('order').set(ORDERS[Math.floor(Math.random() * ORDERS.length)]); }
+                        else roomRef().child('order/progress').transaction((v) => (v || 0) + 1);
+                    }
+                    roomRef().child(`farm/${key}`).set({ state: 0, crop: 'wheat', plantedAt: 0 });
+                    addGoldTx(earned + orderBonus);
+                    roomRef().child('stats/harvest').transaction((v) => (v || 0) + 1);
+                    roomRef().child(`stats/scores/${myRole}`).transaction((v) => (v || 0) + 1);
+                    bumpQuest('harvest10', 1);
+                    playSound('harvest'); spawnBurst(cx, cy, '#55efc4', 12);
+                    floatingTexts.push({ x: cx, y: cy - 8, text: rare ? `🌟 +${earned + orderBonus}💰` : `+${earned + orderBonus}💰`, color: '#55efc4', life: 55 });
+                }
+            }
+        }
+    }
+
+    function gameLoop(t) {
+        processHeldInputs();
+        if (bounceTimer > 0) bounceTimer--;
+
+        const mine = state.players?.[myRole];
+        if (mine && mine.x === 0 && mine.y === 6) {
+            if (!picnicStartedAt) picnicStartedAt = Date.now();
+            if (Date.now() - picnicStartedAt >= 4000) {
+                picnicStartedAt = Date.now() + 20000;
+                roomRef().child(`players/${myRole}`).update({ boostUntil: Date.now() + 12000, chat: '☕ Mola bonusu!', chatAt: Date.now() });
+                bumpQuest('picnic1', 1);
+                spawnHeartRain(10);
+            }
+        } else picnicStartedAt = 0;
+
+        const b = state.players?.batuhan, h = state.players?.husna;
+        if (b && h && b.x === h.x && b.y === h.y && Date.now() - lastPairHeartAt > 18000) {
+            lastPairHeartAt = Date.now();
+            spawnHeartRain(18);
+            floatingTexts.push({ x: b.x * TILE + 32, y: b.y * TILE + 12, text: '💞 Bizim Çiftlik!', color: '#ff85a2', life: 65 });
+        }
+
+        ['batuhan', 'husna'].forEach((r) => {
+            const target = state.players?.[r];
+            if (!target) return;
+            const factor = r === myRole ? 0.55 : 0.28;
+            renderPos[r].x += (target.x - renderPos[r].x) * factor;
+            renderPos[r].y += (target.y - renderPos[r].y) * factor;
+        });
+
+        draw(t || 0);
+        requestAnimationFrame(gameLoop);
+    }
+
+    function draw(t) {
+        const now = Date.now();
+        ctx.fillStyle = settings.theme === 'night' ? '#1c3123' : settings.theme === 'sunset' ? '#a3984c' : '#82cc58';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = 'rgba(255, 243, 205, 0.55)';
+        ctx.beginPath(); ctx.roundRect(4, ROWS * TILE - TILE + 4, TILE - 8, TILE - 8, 10); ctx.fill();
+        ctx.font = '26px serif'; ctx.textAlign = 'center'; ctx.fillText('☕', 32, ROWS * TILE - 22);
+
+        ctx.fillStyle = '#a67c52'; ctx.fillRect(TILE, 4, TILE * 8, TILE - 8);
+        if (state.expansions?.barn2) { ctx.fillStyle = '#8d6e63'; ctx.fillRect(TILE, TILE + 2, TILE * 8, TILE - 6); }
+        Object.entries(state.animals || {}).forEach(([k, a]) => {
+            const [c, r] = k.split('_').map(Number), info = ANIMALS[a.type];
+            ctx.font = '32px serif'; ctx.textAlign = 'center'; ctx.fillText(info.emoji, c * TILE + 32, r * TILE + 44);
+            if (now >= a.readyAt) { ctx.font = '18px serif'; ctx.fillText(info.prodEmoji, c * TILE + 50, r * TILE + 20); }
+        });
+
+        for (let r = 2; r <= 5; r++) for (let c = 1; c <= 8; c++) {
+            const k = `${c}_${r}`, tile = state.farm?.[k] || { state: 0 };
+            ctx.fillStyle = tile.state === 2 ? '#4e342e' : '#8d6e63';
+            ctx.beginPath(); ctx.roundRect(c * TILE + 3, r * TILE + 3, TILE - 6, TILE - 6, 8); ctx.fill();
+            if (tile.state === 1) { ctx.font = '20px serif'; ctx.textAlign = 'center'; ctx.fillText('🌰', c * TILE + 32, r * TILE + 40); }
+            else if (tile.state === 2) {
+                const cKey = tile.crop || 'wheat', ready = now - tile.plantedAt >= (CROPS[cKey].growMs * (state.machines?.tractor ? 0.5 : 1));
+                ctx.font = ready ? '32px serif' : '22px serif'; ctx.textAlign = 'center'; ctx.fillText(ready ? CROPS[cKey].emoji : '🌱', c * TILE + 32, r * TILE + 42);
+            }
+        }
+
+        const ent = state.entities || {};
+        if (ent.loveNote?.active) { ctx.font = '34px serif'; ctx.textAlign = 'center'; ctx.fillText('💌', ent.loveNote.x * TILE + 32, ent.loveNote.y * TILE + 42 + Math.sin(t * 0.006) * 5); }
+        if (ent.mole?.active) { ctx.font = '36px serif'; ctx.textAlign = 'center'; ctx.fillText('🐹', ent.mole.x * TILE + 32, ent.mole.y * TILE + 44 + Math.sin(t * 0.008) * 4); }
+        if (ent.chest?.active) { ctx.font = '34px serif'; ctx.textAlign = 'center'; ctx.fillText('🎁', ent.chest.x * TILE + 32, ent.chest.y * TILE + 42 + Math.abs(Math.sin(t * 0.005)) * 6); }
+
+        const sc = state.stats?.scores || {}, leaderRole = (sc.batuhan || 0) > (sc.husna || 0) ? 'batuhan' : (sc.husna || 0) > (sc.batuhan || 0) ? 'husna' : null;
+        Object.entries(state.players || {}).forEach(([role, p]) => {
+            const rp = renderPos[role] || { x: p.x, y: p.y }, isPranked = p.prank && now < p.prankUntil;
+            let jump = (role === myRole && bounceTimer > 0) ? Math.sin(bounceTimer * 0.45) * 7 : 0;
+            if (isPranked && p.prank === 'dance') jump = Math.abs(Math.sin(t * 0.015)) * 12;
+
+            const px = rp.x * TILE + 32, py = rp.y * TILE + 44 - jump;
+            ctx.font = '34px serif'; ctx.textAlign = 'center';
+            let av = p.costume || p.emoji || '👨‍🌾';
+            if (isPranked && p.prank === 'chicken_costume') av = '🐔';
+            ctx.fillText(av, px, py);
+            if (role === leaderRole) { ctx.font = '16px serif'; ctx.fillText('👑', px, py - 34); }
+            ctx.fillStyle = p.color || '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.fillText(`${p.name} • ${p.title || 'Çiftçi'}`, px, py - 24);
+            if (isPranked && p.prank === 'mud') { ctx.font = '22px serif'; ctx.fillText('💩', px, py - 12); }
+            if (p.chat && now - (p.chatAt || 0) < 5000) {
+                ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.beginPath(); ctx.roundRect(px - 52, py - 62, 104, 24, 9); ctx.fill();
+                ctx.fillStyle = '#222'; ctx.font = 'bold 11px sans-serif'; ctx.fillText(p.chat, px, py - 46);
+            }
+        });
+
+        for (let i = hearts.length - 1; i >= 0; i--) {
+            const h = hearts[i]; h.y += h.vy; h.x += Math.sin(h.life * 0.1) * 0.7; h.life--;
+            ctx.font = '20px serif'; ctx.textAlign = 'center'; ctx.fillText('💖', h.x, h.y);
+            if (h.life <= 0) hearts.splice(i, 1);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.08; pt.life--;
+            ctx.globalAlpha = Math.max(0, pt.life / 36); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+            if (pt.life <= 0) particles.splice(i, 1);
+        }
+        if (state.world?.weather === 'rainy' && settings.graphics === 'high') {
+            ctx.strokeStyle = 'rgba(170,225,255,0.65)'; ctx.lineWidth = 2;
+            raindrops.forEach(d => { d.y += 8; d.x -= 2; if (d.y > canvas.height) { d.y = -10; d.x = Math.random() * canvas.width; } ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 3, d.y + 10); ctx.stroke(); });
+        }
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+            const ft = floatingTexts[i]; ft.y -= 0.8; ft.life--;
+            ctx.fillStyle = ft.color; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(ft.text, ft.x, ft.y);
+            if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+        ctx.fillStyle = SEASONS[(state.world?.seasonIndex || 0) % 4].tint; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function worldTick() {
+        if (!myRole) return;
+        const now = Date.now();
+        roomRef().child('world/lastTickAt').transaction((prev) => { if (prev && now - prev < 23000) return; return now; }, (err, committed) => {
+            if (err || !committed) return;
+            if (state.machines?.mill) addGoldTx(50);
+            roomRef().child('world').update({ seasonIndex: ((state.world?.seasonIndex || 0) + 1) % 4, weather: WEATHERS[Math.floor(Math.random() * WEATHERS.length)], lastTickAt: now });
+            const note = state.entities?.loveNote || {};
+            if (!note.active && (now - (note.lastSpawnAt || 0) > 210000) && Math.random() < 0.14) {
+                roomRef().child('entities/loveNote').set({ x: Math.floor(Math.random() * 8) + 1, y: Math.floor(Math.random() * 4) + 2, active: true, text: LOVE_NOTES[Math.floor(Math.random() * LOVE_NOTES.length)], lastSpawnAt: now });
+                playSound('note'); return;
+            }
+            const roll = Math.random();
+            if (roll < 0.35 && !state.entities?.mole?.active) { roomRef().child('entities/mole').set({ x: Math.floor(Math.random() * 8) + 1, y: Math.floor(Math.random() * 4) + 2, active: true }); playSound('event'); }
+            else if (roll < 0.65 && !state.entities?.chest?.active) { roomRef().child('entities/chest').set({ x: Math.floor(Math.random() * 8) + 1, y: Math.floor(Math.random() * 4) + 2, active: true }); playSound('event'); }
+        });
+    }
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+    }
+</script>
+</body>
+</html>
