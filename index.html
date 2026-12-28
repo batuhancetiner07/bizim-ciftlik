@@ -142,6 +142,37 @@
 .extra-tools{top:100px;left:10px}.feature-panel{display:none;position:fixed;z-index:46;top:145px;left:10px;width:min(310px,88vw);max-height:68vh;overflow:auto;padding:12px;border:2px solid #86efac;border-radius:15px;background:rgba(18,42,25,.97);box-shadow:0 14px 38px #0006}.panel-head{display:flex;align-items:center;justify-content:space-between;color:#fef3c7;margin-bottom:8px}.panel-head button{background:#b91c1c;color:white}.feature-panel p{font-size:11px;line-height:1.5;color:#d1fae5}.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.feature-grid button{min-height:44px;color:white;background:#166534}.animal-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #ffffff22;font-size:11px}.animal-row button{background:#65a30d;color:#102a10}.room-tabs{display:flex;gap:5px;margin:8px 0}.room-tabs button{flex:1;background:#365314;color:#fff;padding:7px 4px;font-size:10px}.room-tabs button.active{background:#d97706}.wide-action{width:100%;margin-top:8px;background:#d97706;color:#fff}@media(max-width:600px){.extra-tools{top:100px;max-width:96vw;left:6px}.feature-panel{top:145px;left:6px}}
 
 </style>
+
+<style id="cozy-farm-redesign">
+:root{--cream:#fff8e9;--ink:#35463a;--sage:#78966a;--sage-dark:#47664e;--rose:#e99a91;--honey:#e9b85e;--wood:#9b704c;--line:#eadbc1}
+html,body{background:#dcebd3;color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
+button{border-radius:14px;padding:9px 13px;font-size:12px;letter-spacing:.1px;box-shadow:0 3px 0 rgba(70,75,51,.18);transition:filter .15s,transform .15s}
+button:hover{filter:brightness(1.06)}
+#loginScreen{background:radial-gradient(ellipse at 50% 5%,#fff2d7 0%,#d9ebd1 48%,#a9c99d 100%);padding:22px}
+.login-card{max-width:1060px;gap:24px;padding:22px;background:rgba(255,251,241,.97);border:2px solid #fff;border-radius:28px;box-shadow:0 24px 70px rgba(73,93,61,.22);color:var(--ink)}
+.login-card h2{color:#526d4e;text-shadow:none;font-size:clamp(25px,3vw,36px);margin:6px 0 8px}
+.brand-kicker{color:#c28b45;letter-spacing:2.5px}.farm-subtitle{color:#667a62;font-size:13px;line-height:1.65}
+.feature-strip span{background:#eef2df;color:#63755a;border:1px solid #e1e8d4;border-radius:12px;padding:9px 5px;font-size:11px}
+.lbl{color:#78856b;font-size:12px;font-weight:700;margin:9px 0 5px}
+.input-box{background:#fff;border:1.5px solid #d9dfc8;border-radius:13px;padding:12px;color:#465443}
+.chip{background:#edf0e4;color:#53664e;border-radius:12px;box-shadow:0 2px 0 #d9dfce}.chip.active,.role-btn.active{background:#dcebd4;border-color:#82a77a;color:#3f6847;box-shadow:0 0 0 2px #a9c89e}
+.role-btn{background:#e8eee0!important;color:#53664e!important}.role-btn#role-batuhan.active{background:#dce9f2!important}.role-btn#role-husna.active{background:#f7e0e3!important}
+.preview-box{min-height:390px;border:1px solid #fff;border-radius:22px;background:linear-gradient(180deg,#b9e3e8 0%,#e7f2d8 68%,#a9cc91 100%);box-shadow:inset 0 0 35px #fff8}
+#enterBtn,.enter-btn{background:#78a66e!important;color:#fff!important;border-radius:14px!important;box-shadow:0 4px 0 #547b4e!important;padding:13px!important;font-size:14px!important}
+#gameRoot{background:linear-gradient(#b7e0e8,#e7f1d7)}
+#sceneCanvas{background:linear-gradient(#b7e0e8,#e7f1d7)}
+.top-bar .pill{background:rgba(255,250,235,.92);color:#52664f;border:1px solid #fff;box-shadow:0 4px 18px #52664f20;backdrop-filter:blur(12px);font-weight:700}
+.game-tools{max-width:460px;gap:8px}.tool-btn{background:rgba(255,250,235,.94);color:#52664f;border:1px solid #fff;border-radius:13px;box-shadow:0 3px 0 #c9d7bf;padding:9px 12px}.tool-btn.active{background:#789d70;color:#fff;border-color:#dcebd4}
+.joy-wrap{background:rgba(255,250,235,.55);border:2px solid #fff;box-shadow:0 5px 18px #52664f20}.joy-knob{background:#fff;box-shadow:0 3px 10px #52664f35}
+.chat-mini{background:rgba(255,250,235,.94);border:1px solid #fff;box-shadow:0 4px 16px #52664f20}.chat-mini input{background:#fffdf8;color:#455643;border:1px solid #e7dfce}
+.big-act{background:#e8bd5e;color:#604d2c;box-shadow:0 4px 0 #c79b43}.jump-act{background:#8dbb7b;color:#fff;box-shadow:0 4px 0 #6f9b62}
+.modal,.feature-panel,.crop-panel{background:rgba(255,250,237,.98);color:#4b5e49;border:1.5px solid #fff;border-radius:20px;box-shadow:0 18px 55px #45583b30}
+.modal h2,.modal h3,.feature-panel h3,.crop-panel h3,.panel-head{color:#5b7654}.mrow{background:#edf1e5;color:#52644c;border:1px solid #e0e7d8;border-radius:12px}.feature-panel p,.tiny-note{color:#74836a}.feature-grid button,.crop-grid button{background:#86a77b;color:#fff;border-radius:12px;box-shadow:0 3px 0 #6d8e63}.room-tabs button{background:#e9eddf;color:#5b7055;border-radius:10px}.room-tabs button.active{background:#88aa7b;color:white}
+#toast{background:#fff5dc;color:#6b5731;border:1px solid #fff;box-shadow:0 5px 20px #0002;border-radius:14px}
+#prompt{background:#fff7df;color:#80612e;border:1px solid #fff;border-radius:14px}
+@media(max-width:760px){.login-card{padding:15px;gap:12px}.preview-box{min-height:250px}.feature-strip span{font-size:9px}.game-tools{max-width:94vw}}
+</style>
+
 </head>
 <body>
 
@@ -570,6 +601,9 @@
         }
     }
 
+    // İlk araziyi giriş ekranı açıkken hazırla; oyuna geçişte boş gökyüzü görünmesini önler.
+    try { updateChunksAround(-6, -6); } catch (err) { console.error('Arazi ilk yükleme hatası:', err); }
+
     // İstasyonlar (yüzey kotuna göre yerleşir)
     const STATIONS = [
         { id: 'shop',  label: '🛒 Market',   modal: 'shopModal',  x: -9,  z: -8,  color: 0xf59e0b },
@@ -720,6 +754,7 @@
         roomCode = (document.getElementById('roomCodeInput').value || 'BATU-HUSNA').trim().toUpperCase();
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('gameRoot').style.display = 'block';
+        requestAnimationFrame(() => { try { resize(); updateChunksAround(state.players?.[myRole]?.x ?? -6, state.players?.[myRole]?.z ?? -6); renderer.render(scene, camera); } catch (err) { console.error('Çiftlik sahnesi yüklenemedi:', err); toast('Çiftlik yüklenirken bir sorun oldu. Sayfayı yenileyip tekrar deneyin.'); } });
         const ref = roomRef(); refs.forEach(r => r.off()); refs = [];
         ref.once('value', s => { if (!s.exists()) ref.set({ ...state, dayStartMs: Date.now() });
             else { const v=s.val()||{}; if(!v.cropPlots) ref.child('cropPlots').set({});
@@ -858,10 +893,21 @@ const houseOrigin={x:-18,z:-15};let insideHouse=false,selectedBuild='wall',selec
 const buildCosts={wall:25,floor:15,roof:35,window:20,door:30,fence:10,tree:20,flower:5,raise:12,lower:12};
 const decoCosts={bed:80,sofa:65,table:45,plant:20,lamp:30,rug:25};
 const machineCosts={mill:180,cheese:240,oven:300,juicer:220};
-const hm={wood:new THREE.MeshStandardMaterial({color:0x92552a}),dark:new THREE.MeshStandardMaterial({color:0x58351c}),cream:new THREE.MeshStandardMaterial({color:0xffe7b4}),roof:new THREE.MeshStandardMaterial({color:0xb91c1c}),glass:new THREE.MeshStandardMaterial({color:0x7dd3fc,transparent:true,opacity:.62}),green:new THREE.MeshStandardMaterial({color:0x15803d}),gold:new THREE.MeshStandardMaterial({color:0xfbbf24}),stone:new THREE.MeshStandardMaterial({color:0x64748b})};
+const hm={wood:new THREE.MeshStandardMaterial({color:0xb8875b,roughness:1}),dark:new THREE.MeshStandardMaterial({color:0x72513a,roughness:1}),cream:new THREE.MeshStandardMaterial({color:0xffe7b4}),roof:new THREE.MeshStandardMaterial({color:0xc97962,roughness:.9}),glass:new THREE.MeshStandardMaterial({color:0x7dd3fc,transparent:true,opacity:.62}),green:new THREE.MeshStandardMaterial({color:0x15803d}),gold:new THREE.MeshStandardMaterial({color:0xfbbf24}),stone:new THREE.MeshStandardMaterial({color:0x64748b})};
 function hc(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o;}
-function makeTreeModel(){const g=new THREE.Group();hc(g,.5,2.1,.5,hm.dark,0,1,0);[[0,2.5,0,2.1],[.6,3,.1,1.5],[-.6,3,-.1,1.5],[0,3.6,0,1.2]].forEach((a,i)=>hc(g,a[3],a[3],a[3],new THREE.MeshStandardMaterial({color:[0x166534,0x16a34a,0x4ade80][i%3]}),a[0],a[1],a[2]));for(let i=0;i<5;i++)hc(g,.22,.22,.22,new THREE.MeshStandardMaterial({color:i%2?0xef4444:0xf97316}),Math.sin(i*1.3)*.8,2.7+(i%3)*.2,Math.cos(i*1.3)*.8);return g;}
-function makeFlowerModel(color=0xf472b6){const g=new THREE.Group(),f=new THREE.MeshStandardMaterial({color});hc(g,.08,.5,.08,hm.green,0,.25,0);for(let i=0;i<5;i++)hc(g,.18,.12,.18,f,Math.cos(i*1.256)*.18,.55,Math.sin(i*1.256)*.18);hc(g,.14,.14,.14,hm.gold,0,.58,0);return g;}
+function makeTreeModel(){
+ const g=new THREE.Group(),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.25,8),new THREE.MeshStandardMaterial({color:0x8b5a3c,roughness:1}));trunk.position.y=1.1;g.add(trunk);
+ const greens=[0x6f9d62,0x83ad70,0x9fbd7d,0x5f8d59];
+ [[0,2.55,0,1.35],[.72,2.85,.05,.95],[-.68,2.8,-.08,.98],[.08,3.45,.02,.88],[-.25,2.5,.62,.78]].forEach((a,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(a[3],12,10),new THREE.MeshStandardMaterial({color:greens[i%greens.length],roughness:.95}));m.position.set(a[0],a[1],a[2]);g.add(m)});
+ const fruitMat=[0xd96d58,0xe8b65e,0xc76f52];for(let i=0;i<7;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.13,8,7),new THREE.MeshStandardMaterial({color:fruitMat[i%3]}));f.position.set(Math.sin(i*2.4)*.88,2.45+(i%3)*.34,Math.cos(i*2.4)*.82);g.add(f)}return g;
+}
+function makeFlowerModel(color=0xe99a91){
+ const g=new THREE.Group(),stemMat=new THREE.MeshStandardMaterial({color:0x6e9864}),petalMat=new THREE.MeshStandardMaterial({color,roughness:.8}),centerMat=new THREE.MeshStandardMaterial({color:0xe9b85e});
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.55,7),stemMat);stem.position.y=.28;g.add(stem);
+ for(let i=0;i<6;i++){const petal=new THREE.Mesh(new THREE.SphereGeometry(.14,8,7),petalMat);petal.scale.set(1,.65,1);petal.position.set(Math.cos(i*Math.PI/3)*.17,.61,Math.sin(i*Math.PI/3)*.17);g.add(petal)}
+ const center=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),centerMat);center.position.y=.63;g.add(center);
+ const leaf=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),stemMat);leaf.scale.set(1.5,.35,.6);leaf.position.set(.13,.28,0);leaf.rotation.z=-.25;g.add(leaf);return g;
+}
 function buildHouse(){houseGroup.clear();const x=houseOrigin.x*VOX,z=houseOrigin.z*VOX,y=(getTerrainY(houseOrigin.x,houseOrigin.z)+1)*VOX;
 hc(houseGroup,7.2,.22,6.2,hm.dark,x,y,z);hc(houseGroup,7.2,2.8,.25,hm.wood,x,y+1.5,z-3);hc(houseGroup,7.2,2.8,.25,hm.wood,x,y+1.5,z+3);hc(houseGroup,.25,2.8,6.2,hm.wood,x-3.5,y+1.5,z);hc(houseGroup,.25,2.8,6.2,hm.wood,x+3.5,y+1.5,z);
 const a=hc(houseGroup,4.2,.22,7,hm.roof,x-1.25,y+3.05,z);a.rotation.z=-.48;const b=hc(houseGroup,4.2,.22,7,hm.roof,x+1.25,y+3.05,z);b.rotation.z=.48;hc(houseGroup,.9,2.1,.18,hm.dark,x,y+1.1,z+3.15);
@@ -954,7 +1000,8 @@ buildHouse();
     }
     window.addEventListener('resize', resize); resize();
 
-    let prev = performance.now(), lastCropVisual = 0;
+    let prev = performance.now(), lastCropVisual = 0, renderErrorShown = false;
+    window.addEventListener('error', e => { console.error('Oyun hatası:', e.error || e.message); if (!renderErrorShown && document.getElementById('gameRoot').style.display === 'block') { renderErrorShown = true; toast('Bir oyun bileşeni yüklenemedi; sayfayı yenileyip tekrar dene.'); } });
     function loop(now) {
         requestAnimationFrame(loop);
         const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
