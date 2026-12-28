@@ -1,1106 +1,422 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Bizim Çiftlik • Batuhan & Hüsna</title>
-    <meta name="theme-color" content="#1b4317">
-    <link rel="manifest" href="./manifest.json">
-    <style>
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        html, body {
-            margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
-            background: #0d1b12; color: #fff; font-family: 'Segoe UI', Tahoma, sans-serif;
-            user-select: none; touch-action: none;
-        }
-        button, input, select { font-family: inherit; }
-        button {
-            border: none; border-radius: 10px; padding: 7px 11px; font-size: 12px;
-            font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.35);
-        }
-        button:active { transform: translateY(2px); box-shadow: none; }
-        button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-        #loginScreen {
-            position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
-            padding: 14px; background: radial-gradient(circle at 50% 15%, #2f6f3b, #09140d 85%);
-            overflow-y: auto;
-        }
-        .login-card {
-            width: 100%; max-width: 920px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px;
-            background: rgba(18, 36, 21, 0.96); border: 2px solid #4ade80; border-radius: 20px; padding: 16px;
-        }
-        @media (max-width: 760px) { .login-card { grid-template-columns: 1fr; } }
-        .preview-box {
-            position: relative; min-height: 340px; border-radius: 14px; overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.2); background: linear-gradient(180deg, #7dd3fc, #bbf7d0 72%, #4ade80);
-        }
-        #ccCanvas { width: 100%; height: 100%; display: block; }
-        .input-box {
-            width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid #4ade80;
-            background: #f8fafc; color: #0f172a; font-weight: 700; font-size: 13px; margin-bottom: 8px;
-        }
-        .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
-        .lbl { font-size: 11px; color: #bbf7d0; margin: 6px 0 3px; }
-        .chips { display: flex; flex-wrap: wrap; gap: 5px; }
-        .chip { background: rgba(255,255,255,0.12); color: #fff; border: 2px solid transparent; }
-        .chip.active, .role-btn.active {
-            border-color: #22c55e; background: rgba(34, 197, 94, 0.35);
-            box-shadow: 0 0 12px rgba(34, 197, 94, 0.85); color: #ecfdf5;
-        }
-        .swatch { width: 26px; height: 26px; border-radius: 50%; padding: 0; border: 3px solid rgba(255,255,255,0.3); }
-        .swatch.active { border-color: #22c55e; box-shadow: 0 0 0 2px #fff, 0 0 12px #22c55e; transform: scale(1.15); }
-
-        #gameRoot { display: none; position: fixed; inset: 0; }
-        #sceneCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-        .top-bar {
-            position: fixed; top: 10px; left: 10px; right: 10px; z-index: 20;
-            display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none;
-        }
-        .pill {
-            pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-            background: rgba(15, 23, 42, 0.74); backdrop-filter: blur(6px);
-            border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 6px 12px; font-size: 12px;
-        }
-        #prompt {
-            position: fixed; bottom: 132px; left: 50%; transform: translateX(-50%); z-index: 22;
-            display: none; background: rgba(15, 23, 42, 0.88); border: 1.5px solid #fde047; color: #fef08a;
-            padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; pointer-events: none;
-        }
-        #toast {
-            position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 30;
-            display: none; background: rgba(236, 72, 153, 0.94); color: #fff;
-            padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
-        }
-        .bottom-bar {
-            position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 20;
-            display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; pointer-events: none;
-        }
-        .joy-wrap {
-            pointer-events: auto; width: 104px; height: 104px; border-radius: 50%; position: relative;
-            background: rgba(15, 23, 42, 0.55); border: 2px solid rgba(255,255,255,0.28);
-        }
-        .joy-knob {
-            width: 42px; height: 42px; border-radius: 50%; position: absolute; left: 31px; top: 31px;
-            background: rgba(255,255,255,0.85); box-shadow: 0 3px 10px rgba(0,0,0,0.4);
-        }
-        .chat-mini {
-            pointer-events: auto; display: flex; gap: 5px; width: min(320px, 44vw);
-            background: rgba(15, 23, 42, 0.72); padding: 5px; border-radius: 12px;
-        }
-        .chat-mini input { flex: 1; min-width: 0; border: none; border-radius: 8px; padding: 6px 8px; font-size: 12.5px; }
-        .btns-right { pointer-events: auto; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
-        .btns-row { display: flex; gap: 6px; }
-        .big-act { width: 62px; height: 62px; border-radius: 50%; font-size: 11px; background: #facc15; color: #0f172a; }
-        .jump-act { width: 54px; height: 54px; border-radius: 50%; font-size: 11px; background: #22c55e; color: #052e16; }
-
-        .modal {
-            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            z-index: 60; width: min(520px, 92vw); max-height: 78vh; overflow-y: auto;
-            background: #16261a; border: 2px solid #facc15; border-radius: 16px; padding: 14px;
-        }
-        .mhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .mrow {
-            display: flex; justify-content: space-between; align-items: center; gap: 8px;
-            background: rgba(255,255,255,0.08); padding: 8px 10px; border-radius: 10px; margin: 6px 0; font-size: 12px;
-        }
-        #romancePrompt {
-            display: none; position: fixed; top: 104px; left: 50%; transform: translateX(-50%); z-index: 55;
-            background: rgba(65, 16, 42, 0.96); border: 2px solid #f472b6; border-radius: 14px; padding: 12px 16px; text-align: center;
-        }
-    
-        .brand-kicker { color:#fde68a; font-size:11px; font-weight:900; letter-spacing:2px; text-transform:uppercase; }
-        .login-card { box-shadow:0 24px 80px rgba(0,0,0,.45); backdrop-filter:blur(12px); }
-        .login-card h2 { font-size:clamp(20px,3vw,30px); color:#fef3c7; text-shadow:0 3px 0 rgba(0,0,0,.2); }
-        .farm-subtitle { color:#bbf7d0; font-size:12px; line-height:1.5; margin:0 0 10px; }
-        .feature-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:8px 0 10px; }
-        .feature-strip span { padding:7px 5px; border-radius:9px; background:rgba(255,255,255,.08); text-align:center; font-size:10px; color:#dcfce7; }
-        .game-tools { position:fixed; top:62px; left:10px; z-index:21; display:flex; gap:6px; flex-wrap:wrap; max-width:min(420px,75vw); }
-        .tool-btn { color:#fff; background:rgba(15,23,42,.82); border:1px solid rgba(255,255,255,.2); padding:7px 10px; }
-        .tool-btn.active { background:#15803d; border-color:#bbf7d0; }
-        .crop-panel { display:none; position:fixed; right:10px; top:108px; z-index:45; width:min(260px,82vw); padding:12px; border-radius:14px; background:rgba(20,38,25,.96); border:2px solid #86efac; box-shadow:0 12px 35px rgba(0,0,0,.35); }
-        .crop-panel h3 { margin:0 0 8px; color:#fef3c7; }
-        .crop-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-        .crop-grid button { padding:9px 6px; background:#166534; color:#fff; }
-        .crop-grid button.active { outline:2px solid #fde047; background:#15803d; }
-        .tiny-note { color:#bbf7d0; font-size:10px; margin-top:8px; line-height:1.4; }
-        @media (max-width:600px) {
-            .top-bar { top:6px; left:6px; right:6px; }
-            .pill { font-size:10px; gap:5px; padding:5px 8px; }
-            .game-tools { top:54px; left:6px; max-width:70vw; }
-            .tool-btn { font-size:10px; padding:6px 8px; }
-            .bottom-bar { left:6px; right:6px; bottom:max(8px,env(safe-area-inset-bottom)); gap:5px; }
-            .joy-wrap { width:88px; height:88px; }
-            .joy-knob { left:24px; top:24px; }
-            .chat-mini { width:35vw; }
-            .chat-mini input { font-size:11px; }
-            .big-act { width:55px; height:55px; }
-            .jump-act { width:48px; height:48px; }
-            .preview-box { min-height:250px; }
-        }
-    
-.extra-tools{top:100px;left:10px}.feature-panel{display:none;position:fixed;z-index:46;top:145px;left:10px;width:min(310px,88vw);max-height:68vh;overflow:auto;padding:12px;border:2px solid #86efac;border-radius:15px;background:rgba(18,42,25,.97);box-shadow:0 14px 38px #0006}.panel-head{display:flex;align-items:center;justify-content:space-between;color:#fef3c7;margin-bottom:8px}.panel-head button{background:#b91c1c;color:white}.feature-panel p{font-size:11px;line-height:1.5;color:#d1fae5}.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.feature-grid button{min-height:44px;color:white;background:#166534}.animal-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #ffffff22;font-size:11px}.animal-row button{background:#65a30d;color:#102a10}.room-tabs{display:flex;gap:5px;margin:8px 0}.room-tabs button{flex:1;background:#365314;color:#fff;padding:7px 4px;font-size:10px}.room-tabs button.active{background:#d97706}.wide-action{width:100%;margin-top:8px;background:#d97706;color:#fff}@media(max-width:600px){.extra-tools{top:100px;max-width:96vw;left:6px}.feature-panel{top:145px;left:6px}}
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#728f68">
+<meta name="description" content="Dededen kalan çiftliği yeniden kur, ek, hasat et, üret ve büyüt.">
+<title>Bizim Çiftlik — Dededen Kalan Miras</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+:root{--cream:#fbf5e8;--paper:#fffaf0;--ink:#39463a;--muted:#78816e;--sage:#78966b;--sage2:#9bb38a;--sage-dark:#4e6b4b;--wood:#9c704b;--honey:#e6b85e;--rose:#df938c;--sky:#b9dfe2;--line:#e6dcc7;--shadow:0 12px 34px rgba(61,74,52,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d7e5cf;color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;user-select:none}button,input{font:inherit}button{border:0;cursor:pointer;color:var(--ink);background:#f1ead9;border-radius:13px;padding:10px 13px;font-weight:800;box-shadow:0 3px 0 rgba(92,92,63,.14);transition:transform .12s,filter .12s}button:hover{filter:brightness(1.035)}button:active{transform:translateY(2px);box-shadow:none}button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.5)}
+#app{position:fixed;inset:0;background:linear-gradient(#b9dfe2,#e8efdc 60%,#9fbd8c)}#gameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+/* Start screen */
+#startScreen{position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#fff3da 0,#dcebd4 52%,#a6c39b 100%);overflow:auto}
+.start-card{width:min(1080px,100%);display:grid;grid-template-columns:1.08fr .92fr;gap:24px;padding:24px;border:1px solid #fff;border-radius:30px;background:rgba(255,250,239,.96);box-shadow:0 30px 90px rgba(65,82,57,.24)}
+.eyebrow{font-size:11px;letter-spacing:2.4px;font-weight:1000;color:#b48750}.brand{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:8px 0;color:#526e4c}.intro{font-size:14px;line-height:1.65;color:#6c7965;max-width:580px}.story-note{padding:12px 14px;border-radius:15px;background:#f4ecd9;border:1px solid #e9ddc4;font-size:12px;line-height:1.5;color:#766346;margin:14px 0}
+.start-preview{min-height:360px;border-radius:22px;overflow:hidden;position:relative;background:linear-gradient(#b7dfe3 0%,#e4eed7 65%,#a5c28d 100%);border:1px solid white}.preview-scene{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center}.preview-hill{position:absolute;bottom:0;width:130%;height:38%;background:#87ae78;border-radius:50% 50% 0 0/32% 32% 0 0}.preview-house{position:absolute;bottom:20%;left:14%;width:35%;height:29%;background:#d8b98a;border:4px solid #f4e4c7;border-radius:7px;box-shadow:inset 0 -12px #bb956e}.preview-house:before{content:"";position:absolute;left:-9%;top:-34%;width:118%;height:45%;background:#a76558;clip-path:polygon(50% 0,100% 100%,0 100%)}.preview-house:after{content:"";position:absolute;bottom:0;left:43%;width:19%;height:47%;background:#805b43;border-radius:6px 6px 0 0}.preview-barn{position:absolute;bottom:18%;right:13%;width:27%;height:26%;background:#b86f60;border:3px solid #f0d8bd;border-radius:7px}.preview-barn:before{content:"";position:absolute;left:-7%;top:-31%;width:114%;height:39%;background:#765044;clip-path:polygon(50% 0,100% 100%,0 100%)}.preview-field{position:absolute;bottom:8%;left:36%;width:36%;height:17%;transform:skewY(-8deg);background:repeating-linear-gradient(0deg,#8d6749 0 5px,#ae8760 5px 10px);border:3px solid #d5b58b;border-radius:8px}.preview-sign{position:absolute;top:17px;left:18px;padding:8px 12px;background:#fff8e9dd;border:1px solid white;border-radius:999px;color:#697d5f;font-size:11px;font-weight:900}
+.character-config{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.config-label{font-size:11px;color:#849078;font-weight:900;margin:11px 0 5px}.swatch{width:30px;height:30px;border-radius:50%;padding:0;border:3px solid #fff;outline:1px solid #d7d3c3}.swatch.active{outline:3px solid #75986d}.seg{background:#eee9dc;color:#63705d}.seg.active{background:#d9e8d2;color:#466849;outline:2px solid #9dbb91}.text-field{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--ink);outline:none}.start-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.primary{background:#77a56f;color:white;box-shadow:0 4px 0 #5d8758}.secondary{background:#e9dfc9;color:#6c604a}.cloud-status{font-size:11px;color:#88917d;margin-top:9px;min-height:16px}
+/* HUD */
+#hud{display:none;position:absolute;inset:0;pointer-events:none}#hud button,#hud input,#hud .interactive{pointer-events:auto}.hud-top{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.hud-card{background:rgba(255,250,238,.92);border:1px solid #fff;border-radius:17px;padding:9px 12px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}.stats{display:flex;gap:11px;align-items:center;flex-wrap:wrap;font-size:12px;font-weight:900}.stats span{white-space:nowrap}.level-wrap{width:135px}.level-line{height:6px;background:#e8e3d4;border-radius:99px;overflow:hidden;margin-top:5px}.level-fill{height:100%;width:0;background:#8db57d;border-radius:99px;transition:width .25s}.right-top{display:flex;gap:7px;align-items:flex-start}.round-btn{width:40px;height:40px;padding:0;border-radius:50%;background:#fff9ea;font-size:17px}.weather-pill{font-size:11px;font-weight:900;color:#75836a}
+#questCard{position:absolute;top:78px;left:12px;width:min(270px,47vw);padding:12px 14px;border-radius:16px;background:rgba(255,250,238,.92);border:1px solid #fff;box-shadow:var(--shadow)}.quest-tag{font-size:9px;letter-spacing:1.5px;color:#b78a4e;font-weight:1000}.quest-title{font-size:13px;font-weight:1000;margin:4px 0}.quest-desc{font-size:11px;color:#78816e;line-height:1.4}.quest-progress{font-size:10px;font-weight:900;color:#698260;margin-top:7px}
+#toolPanel{position:absolute;top:78px;right:12px;width:190px;padding:10px;background:rgba(255,250,238,.94);border:1px solid white;border-radius:17px;box-shadow:var(--shadow)}.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tool{padding:9px 6px;font-size:11px;background:#eee9dc;color:#65735c}.tool.active{background:#d9e9d1;color:#3f6747;outline:2px solid #9ebc91}.tool-caption{font-size:10px;color:#89917e;line-height:1.4;margin-top:8px}
+#bottomHud{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.joystick{width:112px;height:112px;border-radius:50%;background:#fff8e966;border:2px solid #fff;box-shadow:0 5px 22px #4b634322;position:relative;pointer-events:auto;touch-action:none}.joy-knob{width:44px;height:44px;border-radius:50%;position:absolute;left:32px;top:32px;background:#fff;box-shadow:0 4px 12px #59694a38}.quickbar{display:flex;gap:6px;padding:7px;background:#fffaf0e8;border:1px solid white;border-radius:17px;box-shadow:var(--shadow);pointer-events:auto}.quick-slot{min-width:65px;text-align:center;padding:8px 7px;background:#f0eadc;font-size:10px;color:#65715d}.quick-slot strong{display:block;font-size:17px;margin-bottom:2px}.action-area{display:flex;gap:7px;align-items:flex-end;pointer-events:auto}.action-btn{width:66px;height:66px;border-radius:50%;background:#e9bb63;color:#66502d;font-size:11px}.jump-btn{width:55px;height:55px;border-radius:50%;background:#8dbb7e;color:#fff;font-size:11px}
+#interactionHint{position:absolute;bottom:145px;left:50%;transform:translateX(-50%);background:#fff8e9ee;border:1px solid #fff;border-radius:999px;padding:8px 14px;font-size:11px;font-weight:1000;color:#687b5d;box-shadow:var(--shadow);display:none;white-space:nowrap}
+#toast{position:absolute;top:132px;left:50%;transform:translateX(-50%);background:#fff8e9;border:1px solid white;border-radius:14px;padding:10px 15px;font-size:12px;font-weight:900;color:#637857;box-shadow:var(--shadow);display:none;max-width:90vw;text-align:center}
+/* Panels */
+.panel-backdrop{display:none;position:absolute;inset:0;background:#24332344;z-index:30;pointer-events:auto;align-items:center;justify-content:center;padding:14px}.panel{width:min(640px,100%);max-height:min(82vh,760px);overflow:auto;background:var(--paper);border:1px solid #fff;border-radius:23px;box-shadow:0 24px 80px #28372555;padding:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.panel-head h2{margin:0;font-size:19px;color:#526e4c}.close{width:34px;height:34px;padding:0;border-radius:50%;background:#f0e7d6}.home-room-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 14px}.home-room-tabs button{border:1px solid #d8dfcc;background:#edf2e7;color:#536b4d;border-radius:999px;padding:9px 13px;font-weight:900}.home-room-tabs button.active{background:#557b52;color:#fff;border-color:#557b52}
+.panel-intro{font-size:12px;line-height:1.5;color:#7b8671;margin:-3px 0 12px}.panel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.item-card{padding:11px;border:1px solid #e8dfcd;border-radius:15px;background:#fffdf7;display:flex;gap:9px;align-items:center;min-width:0}.item-icon{font-size:24px;width:35px;text-align:center;flex:none}.item-info{min-width:0;flex:1}.item-name{font-size:12px;font-weight:1000}.item-desc{font-size:10px;line-height:1.35;color:#849079;margin-top:3px}.item-action{padding:8px 10px;font-size:10px;background:#dce9d5;color:#4e704a;white-space:nowrap}.item-action.gold{background:#f5e5bf;color:#80602e}.item-action:disabled{opacity:.42}.section-title{margin:15px 0 7px;font-size:12px;font-weight:1000;color:#6a7d5e}.summary-row{display:flex;justify-content:space-between;gap:8px;padding:9px 11px;margin:5px 0;border-radius:12px;background:#f2eee3;font-size:11px}.notice{background:#f7eed9;border:1px solid #eee0c3;padding:10px 12px;border-radius:13px;color:#7b6847;font-size:11px;line-height:1.5;margin:8px 0}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tab{font-size:11px;padding:8px 11px;background:#eee9dc}.tab.active{background:#d9e9d1;color:#496a48}.progress-track{height:7px;background:#e9e4d7;border-radius:99px;overflow:hidden;margin-top:6px}.progress-track>i{display:block;height:100%;background:#8db77c;width:0%}
+#fallback{display:none;position:absolute;inset:0;z-index:100;background:#fbf5e8;align-items:center;justify-content:center;padding:24px}.fallback-card{max-width:560px;background:white;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+@media(max-width:760px){#bottomHud{left:7px;right:7px;bottom:max(7px,env(safe-area-inset-bottom));gap:5px}.start-card{grid-template-columns:1fr;padding:16px;gap:12px}.start-preview{min-height:210px;order:-1}.start-card .intro{font-size:12px}.brand{font-size:30px}#questCard{top:68px;width:175px;padding:9px 10px}.quest-desc{font-size:10px}#toolPanel{top:68px;right:8px;width:148px;padding:8px}.tool-grid{gap:4px}.tool{font-size:10px;padding:8px 3px}.tool-caption{font-size:9px}.hud-top{left:7px;right:7px;top:7px}.hud-card{padding:8px 9px}.stats{gap:7px;font-size:10px}.level-wrap{width:95px}.right-top{gap:4px}.round-btn{width:35px;height:35px}.bottomHud{left:7px;right:7px;bottom:max(7px,env(safe-area-inset-bottom));gap:5px}.joystick{width:85px;height:85px}.joy-knob{left:19px;top:19px}.quickbar{gap:3px;padding:5px}.quick-slot{min-width:44px;padding:6px 4px;font-size:9px}.quick-slot strong{font-size:15px}.action-btn{width:57px;height:57px}.jump-btn{width:48px;height:48px}#interactionHint{bottom:108px;font-size:10px}.panel{padding:13px;border-radius:18px}.panel-grid{gap:6px}.item-card{padding:8px;gap:5px}.item-icon{width:26px;font-size:20px}.item-name{font-size:11px}.item-desc{font-size:9px}.item-action{padding:7px 8px;font-size:9px}}
+@media(max-width:390px){#questCard{width:155px}#toolPanel{width:138px}.quick-slot{min-width:38px}.stats span.hide-small{display:none}}
 </style>
-
-<style id="cozy-farm-redesign">
-:root{--cream:#fff8e9;--ink:#35463a;--sage:#78966a;--sage-dark:#47664e;--rose:#e99a91;--honey:#e9b85e;--wood:#9b704c;--line:#eadbc1}
-html,body{background:#dcebd3;color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
-button{border-radius:14px;padding:9px 13px;font-size:12px;letter-spacing:.1px;box-shadow:0 3px 0 rgba(70,75,51,.18);transition:filter .15s,transform .15s}
-button:hover{filter:brightness(1.06)}
-#loginScreen{background:radial-gradient(ellipse at 50% 5%,#fff2d7 0%,#d9ebd1 48%,#a9c99d 100%);padding:22px}
-.login-card{max-width:1060px;gap:24px;padding:22px;background:rgba(255,251,241,.97);border:2px solid #fff;border-radius:28px;box-shadow:0 24px 70px rgba(73,93,61,.22);color:var(--ink)}
-.login-card h2{color:#526d4e;text-shadow:none;font-size:clamp(25px,3vw,36px);margin:6px 0 8px}
-.brand-kicker{color:#c28b45;letter-spacing:2.5px}.farm-subtitle{color:#667a62;font-size:13px;line-height:1.65}
-.feature-strip span{background:#eef2df;color:#63755a;border:1px solid #e1e8d4;border-radius:12px;padding:9px 5px;font-size:11px}
-.lbl{color:#78856b;font-size:12px;font-weight:700;margin:9px 0 5px}
-.input-box{background:#fff;border:1.5px solid #d9dfc8;border-radius:13px;padding:12px;color:#465443}
-.chip{background:#edf0e4;color:#53664e;border-radius:12px;box-shadow:0 2px 0 #d9dfce}.chip.active,.role-btn.active{background:#dcebd4;border-color:#82a77a;color:#3f6847;box-shadow:0 0 0 2px #a9c89e}
-.role-btn{background:#e8eee0!important;color:#53664e!important}.role-btn#role-batuhan.active{background:#dce9f2!important}.role-btn#role-husna.active{background:#f7e0e3!important}
-.preview-box{min-height:390px;border:1px solid #fff;border-radius:22px;background:linear-gradient(180deg,#b9e3e8 0%,#e7f2d8 68%,#a9cc91 100%);box-shadow:inset 0 0 35px #fff8}
-#enterBtn,.enter-btn{background:#78a66e!important;color:#fff!important;border-radius:14px!important;box-shadow:0 4px 0 #547b4e!important;padding:13px!important;font-size:14px!important}
-#gameRoot{background:linear-gradient(#b7e0e8,#e7f1d7)}
-#sceneCanvas{background:linear-gradient(#b7e0e8,#e7f1d7)}
-.top-bar .pill{background:rgba(255,250,235,.92);color:#52664f;border:1px solid #fff;box-shadow:0 4px 18px #52664f20;backdrop-filter:blur(12px);font-weight:700}
-.game-tools{max-width:460px;gap:8px}.tool-btn{background:rgba(255,250,235,.94);color:#52664f;border:1px solid #fff;border-radius:13px;box-shadow:0 3px 0 #c9d7bf;padding:9px 12px}.tool-btn.active{background:#789d70;color:#fff;border-color:#dcebd4}
-.joy-wrap{background:rgba(255,250,235,.55);border:2px solid #fff;box-shadow:0 5px 18px #52664f20}.joy-knob{background:#fff;box-shadow:0 3px 10px #52664f35}
-.chat-mini{background:rgba(255,250,235,.94);border:1px solid #fff;box-shadow:0 4px 16px #52664f20}.chat-mini input{background:#fffdf8;color:#455643;border:1px solid #e7dfce}
-.big-act{background:#e8bd5e;color:#604d2c;box-shadow:0 4px 0 #c79b43}.jump-act{background:#8dbb7b;color:#fff;box-shadow:0 4px 0 #6f9b62}
-.modal,.feature-panel,.crop-panel{background:rgba(255,250,237,.98);color:#4b5e49;border:1.5px solid #fff;border-radius:20px;box-shadow:0 18px 55px #45583b30}
-.modal h2,.modal h3,.feature-panel h3,.crop-panel h3,.panel-head{color:#5b7654}.mrow{background:#edf1e5;color:#52644c;border:1px solid #e0e7d8;border-radius:12px}.feature-panel p,.tiny-note{color:#74836a}.feature-grid button,.crop-grid button{background:#86a77b;color:#fff;border-radius:12px;box-shadow:0 3px 0 #6d8e63}.room-tabs button{background:#e9eddf;color:#5b7055;border-radius:10px}.room-tabs button.active{background:#88aa7b;color:white}
-#toast{background:#fff5dc;color:#6b5731;border:1px solid #fff;box-shadow:0 5px 20px #0002;border-radius:14px}
-#prompt{background:#fff7df;color:#80612e;border:1px solid #fff;border-radius:14px}
-@media(max-width:760px){.login-card{padding:15px;gap:12px}.preview-box{min-height:250px}.feature-strip span{font-size:9px}.game-tools{max-width:94vw}}
-</style>
-
 </head>
 <body>
-
-<div id="loginScreen">
-    <div class="login-card">
-        <div>
-            
-            <div class="brand-kicker">Birlikte büyüyen bir dünya</div>
-            <h2 style="margin:0 0 4px;">🌻 Bizim Çiftlik</h2>
-            <p class="farm-subtitle">Batuhan & Hüsna'nın rengârenk dünyasına hoş geldiniz. Ekin ekin, hayvanları besleyin, evinizi kurun ve birlikte keşfedin.</p>
-            <div class="feature-strip"><span>🌱 Tarım</span><span>🐮 Hayvanlar</span><span>💕 2 kişilik</span></div>
-            <div id="authStatus" style="font-size:12px; color:#fde047; margin-bottom:6px;">Oturum bekleniyor...</div>
-            <button id="googleLoginBtn" onclick="signInGoogle()" style="background:#fff; color:#0f172a; width:100%; margin-bottom:8px;">Google ile Giriş Yap</button>
-            <input id="roomCodeInput" class="input-box" value="BATU-HUSNA" maxlength="20">
-
-            <div id="creatorPanel" style="display:none;">
-                <div class="row2">
-                    <button type="button" class="role-btn active" id="role-batuhan" onclick="selectRole('batuhan')" style="background:#2563eb; color:#fff;">Batuhan</button>
-                    <button type="button" class="role-btn" id="role-husna" onclick="selectRole('husna')" style="background:#ec4899; color:#fff;">Hüsna</button>
-                </div>
-                <div class="lbl">Vücut</div>
-                <div class="chips" id="bodyChips">
-                    <button type="button" class="chip" data-v="slim" onclick="setOpt('body','slim')">İnce</button>
-                    <button type="button" class="chip active" data-v="athletic" onclick="setOpt('body','athletic')">Normal</button>
-                    <button type="button" class="chip" data-v="chubby" onclick="setOpt('body','chubby')">Tombul</button>
-                </div>
-                <div class="lbl">Saç</div>
-                <div class="chips" id="hairChips">
-                    <button type="button" class="chip active" data-v="short" onclick="setOpt('hair','short')">Kısa</button>
-                    <button type="button" class="chip" data-v="long" onclick="setOpt('hair','long')">Uzun</button>
-                    <button type="button" class="chip" data-v="bangs" onclick="setOpt('hair','bangs')">Kâkül</button>
-                </div>
-                <div class="lbl">Şapka</div>
-                <div class="chips" id="hatChips">
-                    <button type="button" class="chip active" data-v="none" onclick="setOpt('hat','none')">Yok</button>
-                    <button type="button" class="chip" data-v="straw" onclick="setOpt('hat','straw')">Hasır</button>
-                    <button type="button" class="chip" data-v="cap" onclick="setOpt('hat','cap')">Kep</button>
-                    <button type="button" class="chip" data-v="flower" onclick="setOpt('hat','flower')">Çiçek</button>
-                    <button type="button" class="chip" data-v="crown" onclick="setOpt('hat','crown')">Taç</button>
-                </div>
-                <div class="lbl">Kıyafet Rengi</div>
-                <div class="chips" id="colorChips">
-                    <button type="button" class="swatch active" data-v="#2563eb" style="background:#2563eb;" onclick="setOpt('color','#2563eb')"></button>
-                    <button type="button" class="swatch" data-v="#ec4899" style="background:#ec4899;" onclick="setOpt('color','#ec4899')"></button>
-                    <button type="button" class="swatch" data-v="#16a34a" style="background:#16a34a;" onclick="setOpt('color','#16a34a')"></button>
-                    <button type="button" class="swatch" data-v="#d97706" style="background:#d97706;" onclick="setOpt('color','#d97706')"></button>
-                    <button type="button" class="swatch" data-v="#9333ea" style="background:#9333ea;" onclick="setOpt('color','#9333ea')"></button>
-                </div>
-                <button type="button" onclick="enterFarm()" style="background:#22c55e; color:#052e16; width:100%; font-size:14px; padding:10px; margin-top:10px;">500×500 Dünyaya Gir</button>
-            </div>
-        </div>
-        <div class="preview-box"><canvas id="ccCanvas"></canvas></div>
-    </div>
+<div id="app">
+<canvas id="gameCanvas" aria-label="Bizim Çiftlik oyun dünyası"></canvas>
+<div id="startScreen">
+ <div class="start-card">
+  <div>
+   <div class="eyebrow">DEDEDEN KALAN MİRAS</div>
+   <h1 class="brand">🌻 Bizim Çiftlik</h1>
+   <p class="intro">Bir zamanlar dedemizin emek verdiği bu çiftlik yıllardır sessiz. Eski ev, boş ambar ve bakımsız tarlalar bizi bekliyor. Ambarda bulduğumuz birkaç buğday tohumuyla başlayıp burayı yeniden yaşayan, bereketli bir çiftliğe dönüştürelim.</p>
+   <div class="story-note">📜 <b>İlk günün hedefi:</b> Ambarın köşesinde saklı 3 buğday tohumunu ek, fidelerini sula, hasat et ve ürünlerini satış sandığına bırak. Kazandığın parayla yeni tohumlar ve çiftlik onarımları aç.</div>
+   <div class="config-label">Çiftlikteki karakterin</div>
+   <div class="character-config">
+    <button class="seg active" data-role="batuhan" onclick="chooseRole('batuhan')">🧑‍🌾 Batuhan</button>
+    <button class="seg" data-role="husna" onclick="chooseRole('husna')">👩‍🌾 Hüsna</button>
+   </div>
+   <div class="config-label">Kıyafet rengi</div>
+   <div class="character-config" id="colorOptions">
+    <button class="swatch active" style="background:#6f91b5" data-color="#6f91b5" onclick="chooseColor('#6f91b5')" aria-label="Mavi"></button>
+    <button class="swatch" style="background:#d98b91" data-color="#d98b91" onclick="chooseColor('#d98b91')" aria-label="Pembe"></button>
+    <button class="swatch" style="background:#719b72" data-color="#719b72" onclick="chooseColor('#719b72')" aria-label="Yeşil"></button>
+    <button class="swatch" style="background:#c99b57" data-color="#c99b57" onclick="chooseColor('#c99b57')" aria-label="Hardal"></button>
+    <button class="swatch" style="background:#9a83b3" data-color="#9a83b3" onclick="chooseColor('#9a83b3')" aria-label="Lila"></button>
+   </div>
+   <div class="config-label">Saç stili</div>
+   <div class="character-config">
+    <button class="seg active" data-hair="soft" onclick="chooseHair('soft')">Kısa</button>
+    <button class="seg" data-hair="long" onclick="chooseHair('long')">Uzun</button>
+   </div>
+   <div class="config-label">Çiftlik oda kodu (isteğe bağlı ortak oyun)</div>
+   <input id="roomCode" class="text-field" value="BATU-HUSNA" maxlength="24" autocomplete="off">
+   <div class="start-actions">
+    <button class="primary" onclick="startGame()">🌱 Çiftliği yeniden kur</button>
+    <button class="secondary" onclick="googleConnect()">Google ile eşitle</button>
+   </div>
+   <div id="cloudStatus" class="cloud-status">Yerel kayıt hazır. Google bağlantısı olmadan da oynayabilirsin.</div>
+  </div>
+  <div class="start-preview"><div class="preview-sign">🌼 Dedemizin çiftliği</div><div class="preview-scene"><div class="preview-hill"></div><div class="preview-house"></div><div class="preview-barn"></div><div class="preview-field"></div></div></div>
+ </div>
 </div>
-
-<div id="gameRoot">
-    <canvas id="sceneCanvas"></canvas>
-    <div class="top-bar">
-        <div class="pill">
-            <span id="clockTxt">☀️ 30:00</span> |
-            <span id="posTxt">Y:36</span> |
-            <span>💰 <strong id="goldTxt">350</strong></span> |
-            <span>📦 <strong id="invTxt">0</strong></span> |
-            <span>🚪 <strong id="gateTxt">1/4</strong></span>
-        </div>
-        <div class="pill" style="padding:4px 8px;">
-            
-            <button onclick="toggleModal('settingsModal')" style="background:#475569; color:#fff; padding:5px 9px;">⚙️</button>
-        </div>
-    </div>
-    
-    <div class="game-tools">
-        <button class="tool-btn" id="seedTool" onclick="toggleCropPanel()">🌱 Tohumlar</button>
-        <button class="tool-btn" onclick="cycleBuildMode()" id="buildToggle">🧱 Gez</button>
-    </div>
-    <div class="crop-panel" id="cropPanel">
-        <h3>🌱 Tohum çantası</h3>
-        <div class="crop-grid">
-            <button onclick="selectSeed('wheat')">🌾 Buğday <small id="seed-wheat">3</small></button>
-            <button onclick="selectSeed('tomato')">🍅 Domates <small id="seed-tomato">2</small></button>
-            <button onclick="selectSeed('carrot')">🥕 Havuç <small id="seed-carrot">0</small></button>
-            <button onclick="selectSeed('strawberry')">🍓 Çilek <small id="seed-strawberry">0</small></button>
-        </div>
-        <div class="tiny-note">Bir tohum seçin, ardından dünyada toprağa dokunarak ekin. Olgunlaşınca hasat modunda toplayın.</div>
-    </div>
-
-<div class="game-tools extra-tools">
-<button class="tool-btn" onclick="openBuildPanel()">🏡 İnşa</button>
-<button class="tool-btn" onclick="openAnimalPanel()">🐮 Hayvanlar</button>
-<button class="tool-btn" onclick="openHomePanel()">🛋️ Evim</button>
-<button class="tool-btn" onclick="openMachinePanel()">⚙️ Makineler</button>
+<div id="hud">
+ <div class="hud-top">
+  <div class="hud-card">
+   <div class="stats"><span id="dayText">☀️ 1. Gün</span><span>💰 <b id="goldText">100</b></span><span>⭐ Lv. <b id="levelText">1</b></span><span class="hide-small">🎒 <b id="inventoryCount">0</b></span></div>
+   <div class="level-wrap"><div class="level-line"><div class="level-fill" id="xpFill"></div></div><div style="font-size:9px;color:#869079;margin-top:3px" id="xpText">0 / 200 XP</div></div>
+  </div>
+  <div class="right-top">
+   <div class="hud-card weather-pill" id="weatherText">☀️ Açık hava</div>
+   <button class="round-btn" onclick="openPanel('journalPanel')" title="Görevler">📖</button>
+   <button class="round-btn" onclick="openPanel('settingsPanel')" title="Ayarlar">⚙️</button>
+  </div>
+ </div>
+ <div id="questCard"><div class="quest-tag">ÇİFTLİK DEFTERİ · ANA GÖREV</div><div class="quest-title" id="questTitle">İlk Ekin</div><div class="quest-desc" id="questDesc">3 buğday tohumu ek.</div><div class="quest-progress" id="questProgress">0 / 3</div></div>
+ <div id="toolPanel"><div style="font-size:11px;font-weight:1000;margin:0 0 7px;color:#5e7655">🧺 Alet çantası</div><div class="tool-grid">
+  <button class="tool" data-tool="hoe" onclick="selectTool('hoe')">🪓 Çapa</button>
+  <button class="tool active" data-tool="seed" onclick="selectTool('seed')">🌱 Tohum</button>
+  <button class="tool" data-tool="water" onclick="selectTool('water')">💧 Sulama</button>
+  <button class="tool" data-tool="harvest" onclick="selectTool('harvest')">🧺 Hasat</button>
+  <button class="tool" data-tool="hand" onclick="selectTool('hand')">🤲 Etkileşim</button>
+  <button class="tool" data-tool="build" onclick="openPanel('buildPanel')">🏡 İnşa</button>
+ </div><div class="tool-caption" id="toolCaption">Çapalanmış yatağa yaklaş ve E tuşuna bas. Ambarında 3 buğday tohumu var.</div></div>
+ <div id="interactionHint">E · Etkileşim</div><div id="toast"></div>
+ <div id="bottomHud">
+  <div class="joystick" id="joystick"><div class="joy-knob" id="joyKnob"></div></div>
+  <div class="quickbar">
+   <button class="quick-slot" onclick="openPanel('inventoryPanel')"><strong>🎒</strong>Çanta</button>
+   <button class="quick-slot" onclick="openPanel('shopPanel')"><strong>🛒</strong>Market</button>
+   <button class="quick-slot" onclick="openPanel('animalPanel')"><strong>🐔</strong>Hayvan</button>
+   <button class="quick-slot" onclick="openPanel('machinePanel')"><strong>⚙️</strong>Atölye</button>
+  </div>
+  <div class="action-area"><button class="jump-btn" onclick="jump()">Zıpla</button><button class="action-btn" onclick="interact()">Etkileşim<br><b>(E)</b></button></div>
+ </div>
 </div>
-<div class="feature-panel" id="buildPanel"><div class="panel-head"><b>🏡 Çiftlik inşaatı</b><button onclick="closeFeaturePanels()">✕</button></div>
-<p>Yapı seçin, sonra dünyaya dokunarak yerleştirin.</p><div class="feature-grid">
-<button onclick="chooseBuild('wall')">🧱 Duvar · 25💰</button><button onclick="chooseBuild('floor')">🪵 Zemin · 15💰</button>
-<button onclick="chooseBuild('roof')">🏠 Çatı · 35💰</button><button onclick="chooseBuild('window')">🪟 Pencere · 20💰</button>
-<button onclick="chooseBuild('door')">🚪 Kapı · 30💰</button><button onclick="chooseBuild('fence')">🪴 Çit · 10💰</button>
-<button onclick="chooseBuild('tree')">🌳 Ağaç · 20💰</button><button onclick="chooseBuild('flower')">🌼 Çiçek · 5💰</button>
-<button onclick="chooseBuild('raise')">⛰️ Arazi + · 12💰</button><button onclick="chooseBuild('lower')">🕳️ Arazi − · 12💰</button></div></div>
-<div class="feature-panel" id="animalPanel"><div class="panel-head"><b>🐮 Hayvan çiftliği</b><button onclick="closeFeaturePanels()">✕</button></div><div id="animalList"></div><p class="tiny-note">Hayvanları besleyin. Aynı türden yetişkin ve beslenmiş iki hayvanı eşleştirerek yavru sahibi olabilirsiniz.</p></div>
-<div class="feature-panel" id="homePanel"><div class="panel-head"><b>🛋️ Ev dekorasyonu</b><button onclick="closeFeaturePanels()">✕</button></div><div class="room-tabs">
-<button onclick="selectHouseRoom('living')">🛋️ Salon</button>
-<button onclick="selectHouseRoom('bedroom')">🛏️ Yatak odası</button>
-<button onclick="selectHouseRoom('kitchen')">🍳 Mutfak</button>
+<div class="panel-backdrop" id="shopPanel"><section class="panel"><div class="panel-head"><h2>🛒 Çiftlik Marketi</h2><button class="close" onclick="closePanels()">✕</button></div><p class="panel-intro">Seviyen arttıkça yeni tohumlar, hayvanlar ve çiftlik malzemeleri satışa çıkar.</p><div id="shopContent"></div></section></div>
+<div class="panel-backdrop" id="inventoryPanel"><section class="panel"><div class="panel-head"><h2>🎒 Çiftlik çantası</h2><button class="close" onclick="closePanels()">✕</button></div><div id="inventoryContent"></div></section></div>
+<div class="panel-backdrop" id="buildPanel"><section class="panel"><div class="panel-head"><h2>🏡 Çiftliği geliştir</h2><button class="close" onclick="closePanels()">✕</button></div><p class="panel-intro">Önce temel üretimini kur, sonra dedemizin evini ve çiftlik binalarını adım adım yenile.</p><div id="buildContent"></div></section></div>
+<div class="panel-backdrop" id="animalPanel"><section class="panel"><div class="panel-head"><h2>🐾 Hayvan barınağı</h2><button class="close" onclick="closePanels()">✕</button></div><p class="panel-intro">Hayvanları satın al, yemle ve ürettikleri ürünleri topla. Her tür için uygun barınak gerekir.</p><div id="animalContent"></div></section></div>
+<div class="panel-backdrop" id="machinePanel"><section class="panel"><div class="panel-head"><h2>⚙️ Üretim atölyesi</h2><button class="close" onclick="closePanels()">✕</button></div><p class="panel-intro">Makineyi satın alıp kurduktan sonra tarifini başlat. Üretim zamanla tamamlanır.</p><div id="machineContent"></div></section></div>
+<div class="panel-backdrop" id="homePanel"><section class="panel"><div class="panel-head"><h2>🏡 Dedemizin evi</h2><button class="close" onclick="closePanels()">✕</button></div><p class="panel-intro">Salon, yatak odası ve mutfağı kendi tarzınla düzenle. Evin dekorasyonları ortak çiftlik kaydına eklenir.</p><div id="homeRoomTabs" class="home-room-tabs"></div><div id="homeDecorContent"></div><button class="primary" style="margin-top:12px" onclick="exitHouse()">🚪 Çiftliğe geri dön</button></section></div>
+<div class="panel-backdrop" id="journalPanel"><section class="panel"><div class="panel-head"><h2>📖 Dedemizin defteri</h2><button class="close" onclick="closePanels()">✕</button></div><div id="journalContent"></div></section></div>
+<div class="panel-backdrop" id="settingsPanel"><section class="panel"><div class="panel-head"><h2>⚙️ Oyun ayarları</h2><button class="close" onclick="closePanels()">✕</button></div><div class="notice">Kayıtların bu cihazda otomatik saklanır. Tarayıcı verilerini silersen yerel kayıt da silinebilir.</div><div class="summary-row"><span>Oda</span><b id="settingsRoom">Yerel oyun</b></div><div class="summary-row"><span>Grafik kalitesi</span><select id="qualitySelect" class="text-field" style="width:auto;padding:6px" onchange="setQuality(this.value)"><option value="high">Yüksek</option><option value="medium">Orta</option><option value="low">Düşük</option></select></div><div class="summary-row"><span>Kaydı dışa aktar</span><button class="item-action" onclick="exportSave()">JSON indir</button></div><div class="summary-row"><span>Kaydı içe aktar</span><button class="item-action" onclick="document.getElementById('importFile').click()">Dosya seç</button><input id="importFile" type="file" accept="application/json" hidden onchange="importSave(event)"></div><div class="summary-row"><span>Google eşitleme</span><button class="item-action" onclick="googleConnect()">Bağlan</button></div><div class="summary-row"><span>Yeni çiftlik</span><button class="item-action" style="background:#f4d9d3;color:#884d45" onclick="resetSave()">Sıfırdan başla</button></div></section></div>
+<div id="fallback"><div class="fallback-card"><h2>🌻 Çiftlik dünyası yüklenemedi</h2><p id="fallbackMessage">3D grafik bileşeni başlatılamadı.</p><p style="font-size:12px;color:#7b8671">Bu ekran boş mavi görüntü yerine sorunun ne olduğunu gösterir. Chrome veya Edge'in güncel sürümünü ve donanım hızlandırmayı kontrol et. İnternet bağlantısı gerekiyorsa Three.js kütüphanesinin yüklenmesine izin ver.</p><button class="primary" onclick="location.reload()">Yeniden dene</button></div></div>
 </div>
-<div id="roomHint" class="tiny-note">Dekorasyon seçili odaya yerleştirilir ve iki oyuncu tarafından görülür.</div>
-<div class="feature-grid">
-<button onclick="buyDecoration('bed')">🛏️ Yatak · 80💰</button><button onclick="buyDecoration('sofa')">🛋️ Koltuk · 65💰</button>
-<button onclick="buyDecoration('table')">🪑 Masa · 45💰</button><button onclick="buyDecoration('plant')">🪴 Saksı · 20💰</button>
-<button onclick="buyDecoration('lamp')">🏮 Abajur · 30💰</button><button onclick="buyDecoration('rug')">🧶 Halı · 25💰</button></div>
-<button class="wide-action" onclick="toggleHouseInterior()">🚪 Eve gir / dışarı çık</button><div id="homeDecorList" class="tiny-note"></div></div>
-<div class="feature-panel" id="machinePanel"><div class="panel-head"><b>⚙️ Ortak makineler</b><button onclick="closeFeaturePanels()">✕</button></div><div class="feature-grid">
-<button onclick="buyMachine('mill')">🌾 Değirmen · 180💰</button><button onclick="buyMachine('cheese')">🧀 Peynir · 240💰</button>
-<button onclick="buyMachine('oven')">🍞 Fırın · 300💰</button><button onclick="buyMachine('juicer')">🍹 Meyve sıkacağı · 220💰</button></div><div id="machineList"></div></div>
-
-    <div id="toast"></div>
-    <div id="prompt">Etkileşim için E</div>
-
-    <div id="romancePrompt">
-        <div id="romanceText" style="font-weight:700; margin-bottom:8px;">💌 İstek</div>
-        <button onclick="respondRomance(true)" style="background:#22c55e; color:#052e16;">Kabul</button>
-        <button onclick="respondRomance(false)" style="background:#ef4444; color:#fff;">Reddet</button>
-    </div>
-
-    <div class="bottom-bar">
-        <div class="joy-wrap" id="joyWrap"><div class="joy-knob" id="joyKnob"></div></div>
-        <div class="chat-mini">
-            <input id="chatInput" placeholder="Mesaj..." maxlength="28" onkeydown="if(event.key==='Enter') sendChat()">
-            <button onclick="sendChat()" style="background:#2563eb; color:#fff;">Gönder</button>
-        </div>
-        <div class="btns-right">
-            <div class="btns-row">
-                <button class="jump-act" onclick="jumpPlayer()">Zıpla</button>
-                <button class="big-act" id="actBtn" onclick="interactNearby()">Etkileş<br>(E)</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Yakınlık Modalları -->
-<div id="shopModal" class="modal">
-    <div class="mhead"><h3 style="margin:0;">🛒 Market</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
-    <div class="mrow"><span>📦 Depo Sandığı</span><button onclick="buyProp('chest',120)" style="background:#22c55e;color:#052e16;">120💰</button></div>
-    <div class="mrow"><span>🧀 Peynir Makinesi</span><button onclick="buyProp('cheese',240)" style="background:#22c55e;color:#052e16;">240💰</button></div>
-    <div class="mrow"><span>🍞 Çiftlik Fırını</span><button onclick="buyProp('oven',300)" style="background:#22c55e;color:#052e16;">300💰</button></div>
-    <div class="mrow"><span>🏮 Fener Koy (Yüzey)</span><button onclick="placeSurfaceBlock('lamp',60)" style="background:#22c55e;color:#052e16;">60💰</button></div>
-</div>
-<div id="chestModal" class="modal">
-    <div class="mhead"><h3 style="margin:0;">📦 Depo</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
-    <div id="chestBody"></div>
-</div>
-<div id="machineModal" class="modal">
-    <div class="mhead"><h3 style="margin:0;" id="machTitle">Makine</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
-    <div id="machBody"></div>
-</div>
-<div id="truckModal" class="modal">
-    <div class="mhead"><h3 style="margin:0;">🚚 Kamyonet</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
-    <div class="mrow"><span>🌾 Buğday x2 + 🍅 Domates x1</span><button onclick="deliverTruck()" style="background:#22c55e;color:#052e16;">+260💰</button></div>
-</div>
-<div id="gateModal" class="modal">
-    <div class="mhead"><h3 style="margin:0;">🚪 Kapılar</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
-    <div id="gateBody"></div>
-</div>
-<div id="romanceModal" class="modal">
-    <div class="mhead"><h3 style="margin:0;">💕 Partner</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
-    <div class="mrow"><span>🤗 Sarılma isteği</span><button onclick="reqRomance('hug')" style="background:#f472b6;color:#fff;">İste</button></div>
-    <div class="mrow"><span>💋 Öpücük isteği</span><button onclick="reqRomance('kiss')" style="background:#ec4899;color:#fff;">İste</button></div>
-</div>
-<div id="notesModal" class="modal">
-    <div class="mhead"><h3 style="margin:0;">📖 Anı Defteri</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
-    <div style="display:flex;gap:6px;margin-bottom:8px;"><input id="memInput" class="input-box" style="margin:0;" placeholder="Anı yaz..."><button onclick="addMem()" style="background:#22c55e;color:#052e16;">Ekle</button></div>
-    <div id="memList"></div>
-</div>
-<div id="settingsModal" class="modal">
-    <div class="mhead"><h3 style="margin:0;">⚙️ Ayarlar</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
-    <div class="mrow"><span>Odayı Sıfırla</span><button onclick="resetRoom()" style="background:#ef4444;color:#fff;">Sıfırla</button></div>
-    <div class="mrow"><span>Çıkış</span><button onclick="signOutGoogle()" style="background:#334155;color:#fff;">Çık</button></div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-    const firebaseConfig = {
-        apiKey: "AIzaSyArM2hpvF1n9uxIAaPt98hYuEU8gW_NIto",
-        authDomain: "bizim-ciftlik-703b5.firebaseapp.com",
-        databaseURL: "https://bizim-ciftlik-703b5-default-rtdb.europe-west1.firebasedatabase.app",
-        projectId: "bizim-ciftlik-703b5",
-        storageBucket: "bizim-ciftlik-703b5.firebasestorage.app",
-        messagingSenderId: "497001336752",
-        appId: "1:497001336752:web:4d7f3fea7274f8e5005075",
-        measurementId: "G-KM0TLY0FG1"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth(), db = firebase.database();
-
-    // 500x500 yatay, 0..100 dikey kot, 16x16 chunk
-    const WORLD_HALF = 250, MAX_Y = 100, WATER_Y = 28, CHUNK_SIZE = 16, VIEW_CHUNKS = 3, VOX = 1.4;
-    const DAY_CYCLE_MS = 40 * 60 * 1000, DAY_MS = 30 * 60 * 1000;
-
-    const ZONES = [
-        { id: 'core',     name: 'Merkez Vadi',   x: -10, z: -10, open: true,  cost: 0 },
-        { id: 'orchard',  name: 'Meyve Bahçesi', x: 18,  z: -10, open: false, cost: 400 },
-        { id: 'meadow',   name: 'Çiçek Yaylası', x: -10, z: 18,  open: false, cost: 600 },
-        { id: 'workshop', name: 'Atölye Avlusu', x: 18,  z: 18,  open: false, cost: 850 }
-    ];
-
-    let currentUser = null, roomCode = 'BATU-HUSNA', myRole = 'batuhan', buildMode = 'walk'; // walk | place | break
-    let draft = { role: 'batuhan', body: 'athletic', hair: 'short', hat: 'none', color: '#2563eb' };
-    let state = {
-        dayStartMs: Date.now(), gold: 350, harvest: 0,
-        zones: { core: true, orchard: false, meadow: false, workshop: false },
-        crops: { wheat: 3, tomato: 2, carrot: 0, strawberry: 0, apple: 0 }, cropPlots: {}, crafted: {},
-        builds: {}, houseDecor: {}, houseRooms: { living: true, bedroom: true, kitchen: true }, animals: {
-          cow1:{kind:'cow',name:'Benek',fedAt:0,bornAt:Date.now()-86400000,lastProductAt:0,level:1},
-          sheep1:{kind:'sheep',name:'Pamuk',fedAt:0,bornAt:Date.now()-86400000,lastProductAt:0,level:1},
-          chicken1:{kind:'chicken',name:'Pıtırcık',fedAt:0,bornAt:Date.now()-86400000,lastProductAt:0,level:1},
-          duck1:{kind:'duck',name:'Misket',fedAt:0,bornAt:Date.now()-86400000,lastProductAt:0,level:1}
-        },
-        items: { chest: 1, cheese: 0, oven: 0 },
-        placed: { chest1: { type: 'chest', x: -8, z: -8 }, oven1: { type: 'oven', x: -5, z: -8 } },
-        edits: {},
-        players: {
-            batuhan: { x: -6, y: 36, z: -6, yaw: 0, name: 'Batuhan', ...draft },
-            husna:   { x: -4, y: 36, z: -6, yaw: 0, name: 'Hüsna', body: 'slim', hair: 'long', hat: 'flower', color: '#ec4899' }
-        },
-        romance: { req: null, anim: null }, memories: []
-    };
-    let refs = [], lastSync = 0, lastPromptId = '', nearby = null, toastT = null;
-
-    function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 2400); }
-    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
-    const roomRef = () => db.ref(`farmRooms/${roomCode}`);
-
-    // Deterministik 500x500 yükseklik (0..100 kot)
-    function hash2(x, z) {
-        const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453123;
-        return s - Math.floor(s);
-    }
-    function valueNoise(x, z) {
-        const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi;
-        const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
-        const a = hash2(xi, zi), b = hash2(xi + 1, zi), c = hash2(xi, zi + 1), d = hash2(xi + 1, zi + 1);
-        return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
-    }
-    function fbm(x, z) {
-        let val = 0, amp = 0.5, freq = 1;
-        for (let i = 0; i < 4; i++) { val += valueNoise(x * freq, z * freq) * amp; freq *= 2.05; amp *= 0.5; }
-        return val;
-    }
-    function getTerrainY(x, z) {
-        const distCenter = Math.hypot(x + 6, z + 6);
-        const flatMask = Math.min(1, Math.max(0, (distCenter - 12) / 38));
-        const n = fbm(x * 0.018, z * 0.018);
-        const ridge = Math.abs(fbm(x * 0.008 + 50, z * 0.008 - 30) - 0.5) * 2;
-        const raw = 20 + n * 58 + ridge * 24 * flatMask;
-        const y = Math.round(35 * (1 - flatMask) + raw * flatMask);
-        return Math.max(4, Math.min(MAX_Y, y));
-    }
-    function chunkKey(cx, cz) { return `${cx}_${cz}`; }
-    function getBlockOverride(x, z) {
-        const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
-        return state.edits?.[chunkKey(cx, cz)]?.[`${x}_${z}`] ?? null;
-    }
-
-    // Minecraft Karakter & Hayvan Modelleri
-    function makeVoxelChar(cfg) {
-        const g = new THREE.Group();
-        const s = cfg.body === 'slim' ? 0.82 : cfg.body === 'chubby' ? 1.25 : 1;
-        const shirt = new THREE.MeshStandardMaterial({ color: cfg.color || '#2563eb', roughness: 0.7 });
-        const skin = new THREE.MeshStandardMaterial({ color: 0xf4c7a1, roughness: 0.8 });
-        const pants = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 });
-        const hair = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.9 });
-
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.76 * s, 0.95, 0.44 * s), shirt); torso.position.y = 1.25; g.add(torso);
-        const head = new THREE.Group(); head.position.y = 2.15;
-        head.add(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.76, 0.76), skin));
-        const eL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: 0x111827 })); eL.position.set(-0.18, 0.05, 0.39);
-        const eR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: 0x111827 })); eR.position.set(0.18, 0.05, 0.39);
-        const m = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.05), new THREE.MeshBasicMaterial({ color: 0x991b1b })); m.position.set(0, -0.18, 0.39);
-        head.add(eL, eR, m);
-        const hTop = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.24, 0.82), hair); hTop.position.y = 0.34; head.add(hTop);
-        if (cfg.hair === 'long') { const hB = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.95, 0.24), hair); hB.position.set(0, -0.35, -0.36); head.add(hB); }
-        if (cfg.hair === 'bun') { const bun=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.42),hair); bun.position.set(0,.62,-.12); head.add(bun); }
-        if (cfg.hair === 'curly') { for(let i=0;i<7;i++){const curl=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.22),hair);curl.position.set(Math.sin(i*2.4)*.34,.34+Math.cos(i*2.4)*.12,Math.cos(i*2.4)*.34);head.add(curl);} }
-        if (cfg.hair === 'bangs') { const hF = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.22, 0.16), hair); hF.position.set(0, 0.22, 0.36); head.add(hF); }
-        if (cfg.hat === 'straw') { const b = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 1.3), new THREE.MeshStandardMaterial({ color: 0xeab308 })); b.position.y = 0.48; head.add(b); }
-        if (cfg.hat === 'cap') { const c = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.25, 0.82), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })); c.position.y = 0.44; head.add(c); }
-        if (cfg.hat === 'flower') { const f = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 0.45), new THREE.MeshStandardMaterial({ color: 0xf472b6 })); f.position.set(0, 0.54, 0.1); head.add(f); }
-        if (cfg.hat === 'crown') { const cr = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.34, 0.66), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e })); cr.position.y = 0.62; head.add(cr); }
-        g.add(head);
-
-        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.88, 0.28), shirt); armL.position.set(-0.54 * s, 1.25, 0);
-        const armR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.88, 0.28), shirt); armR.position.set(0.54 * s, 1.25, 0);
-        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.78, 0.32), pants); legL.position.set(-0.2, 0.39, 0);
-        const legR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.78, 0.32), pants); legR.position.set(0.2, 0.39, 0);
-        const shoeMat = new THREE.MeshStandardMaterial({color:0x422006,roughness:.85});
-        const shoeL = new THREE.Mesh(new THREE.BoxGeometry(.36,.2,.48),shoeMat); shoeL.position.set(-.2,.1,.08);
-        const shoeR = new THREE.Mesh(new THREE.BoxGeometry(.36,.2,.48),shoeMat); shoeR.position.set(.2,.1,.08);
-        const nose = new THREE.Mesh(new THREE.BoxGeometry(.1,.12,.1),skin); nose.position.set(0,-.04,.42); head.add(nose);
-        g.add(armL, armR, legL, legR, shoeL, shoeR);
-        return { root: g, armL, armR, legL, legR };
-    }
-    function makeCow() {
-        const g = new THREE.Group();
-        const w = new THREE.MeshStandardMaterial({ color: 0xf8fafc }), b = new THREE.MeshStandardMaterial({ color: 0x1e293b });
-        const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 1.9), w); body.position.y = 1.05; g.add(body);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.82, 0.75), w); head.position.set(0, 1.55, 1.25); g.add(head);
-        const legs = [];
-        [[-0.4, 0.65], [0.4, 0.65], [-0.4, -0.65], [0.4, -0.65]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.62, 0.3), b); l.position.set(x, 0.31, z); g.add(l); legs.push(l); });
-        return { root: g, legs };
-    }
-    function makeChicken() {
-        const g = new THREE.Group();
-        const w = new THREE.MeshStandardMaterial({ color: 0xffffff }), r = new THREE.MeshStandardMaterial({ color: 0xef4444 });
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.55, 0.72), w); body.position.y = 0.55; g.add(body);
-        const comb = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.2), r); comb.position.set(0, 1.15, 0.25); g.add(comb);
-        const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.52), w); wingL.position.set(-0.36, 0.62, 0);
-        const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.52), w); wingR.position.set(0.36, 0.62, 0);
-        g.add(wingL, wingR);
-        return { root: g, wingL, wingR };
-    }
-    function makeKofi() {
-        const g = new THREE.Group();
-        const w = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
-        g.add(new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.9), w)).position.y = 0.4;
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.48, 0.46), w); head.position.set(0, 0.78, 0.45); g.add(head);
-        const eL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.06), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); eL.position.set(-0.15, 0.82, 0.69);
-        const eR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.06), new THREE.MeshBasicMaterial({ color: 0x2dd4bf })); eR.position.set(0.15, 0.82, 0.69);
-        const tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.65, 0.12), w); tail.position.set(0, 0.75, -0.5);
-        g.add(eL, eR, tail);
-        return { root: g, tail };
-    }
-
-    // Karakter Seçim Önizlemesi
-    const ccCanvas = document.getElementById('ccCanvas');
-    const ccRen = new THREE.WebGLRenderer({ canvas: ccCanvas, antialias: true, alpha: true });
-    ccRen.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    const ccScene = new THREE.Scene();
-    const ccCam = new THREE.PerspectiveCamera(40, 1, 0.1, 40); ccCam.position.set(0, 1.8, 4.5); ccCam.lookAt(0, 1.35, 0);
-    ccScene.add(new THREE.HemisphereLight(0xffffff, 0x3f6212, 1.2));
-    let ccChar = makeVoxelChar(draft); ccScene.add(ccChar.root);
-    let ccYaw = 0.35, ccDrag = false, ccX = 0;
-    ccCanvas.addEventListener('pointerdown', e => { ccDrag = true; ccX = e.clientX; });
-    window.addEventListener('pointerup', () => ccDrag = false);
-    window.addEventListener('pointermove', e => { if (!ccDrag) return; ccYaw += (e.clientX - ccX) * 0.012; ccX = e.clientX; });
-
-    function syncChips() {
-        document.getElementById('role-batuhan').classList.toggle('active', draft.role === 'batuhan');
-        document.getElementById('role-husna').classList.toggle('active', draft.role === 'husna');
-        document.querySelectorAll('#bodyChips .chip').forEach(b => b.classList.toggle('active', b.dataset.v === draft.body));
-        document.querySelectorAll('#hairChips .chip').forEach(b => b.classList.toggle('active', b.dataset.v === draft.hair));
-        document.querySelectorAll('#hatChips .chip').forEach(b => b.classList.toggle('active', b.dataset.v === draft.hat));
-        document.querySelectorAll('#colorChips .swatch').forEach(b => b.classList.toggle('active', b.dataset.v.toLowerCase() === draft.color.toLowerCase()));
-    }
-    function rebuildPreview() { syncChips(); ccScene.remove(ccChar.root); ccChar = makeVoxelChar(draft); ccScene.add(ccChar.root); }
-    function selectRole(r) { myRole = r; draft.role = r; draft.color = r === 'batuhan' ? '#2563eb' : '#ec4899'; draft.hat = r === 'batuhan' ? 'none' : 'flower'; rebuildPreview(); }
-    function setOpt(k, v) { draft[k] = v; rebuildPreview(); }
-    syncChips();
-
-    // Sahne & InstancedMesh Chunk Yöneticisi
-    const sceneCanvas = document.getElementById('sceneCanvas');
-    const renderer = new THREE.WebGLRenderer({ canvas: sceneCanvas, antialias: true, powerPreference:'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
-    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x7dd3fc); scene.fog = new THREE.FogExp2(0x93c5fd, 0.011);
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 260);
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x365314, 1.05); scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xfffbeb, 1.15); sun.position.set(40, 90, 40); scene.add(sun);
-
-    const boxGeo = new THREE.BoxGeometry(VOX, VOX, VOX);
-    const MATS = {
-        grass: new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.9 }),
-        sand:  new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.95 }),
-        rock:  new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.95 }),
-        snow:  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 }),
-        water: new THREE.MeshStandardMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.65, roughness: 0.15 }),
-        wood:  new THREE.MeshStandardMaterial({ color: 0x92400e }),
-        leaf:  new THREE.MeshStandardMaterial({ color: 0x15803d }),
-        lamp:  new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.5 })
-    };
-
-    const loadedChunks = new Map();
-    const dummy = new THREE.Object3D();
-
-    function buildChunk(cx, cz) {
-        const key = chunkKey(cx, cz);
-        if (loadedChunks.has(key)) return;
-        const buckets = { grass: [], sand: [], rock: [], snow: [], water: [], wood: [], leaf: [], lamp: [] };
-        const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
-        for (let dx = 0; dx < CHUNK_SIZE; dx++) for (let dz = 0; dz < CHUNK_SIZE; dz++) {
-            const wx = x0 + dx, wz = z0 + dz;
-            if (Math.abs(wx) > WORLD_HALF || Math.abs(wz) > WORLD_HALF) continue;
-            const ov = getBlockOverride(wx, wz);
-            let wy = getTerrainY(wx, wz);
-            let kind = wy < WATER_Y + 3 ? 'sand' : wy > 78 ? 'snow' : wy > 62 ? 'rock' : 'grass';
-            if (ov) { wy = ov.y; kind = ov.type; }
-            buckets[kind].push([wx, wy, wz]);
-            if (wy < WATER_Y) {
-                for (let sy = wy + 1; sy <= WATER_Y; sy += 2) buckets.water.push([wx, sy, wz]);
-            } else if (!ov && kind === 'grass' && ((wx * 31 + wz * 17) % 43 === 0)) {
-                buckets.wood.push([wx, wy + 1, wz]); buckets.wood.push([wx, wy + 2, wz]);
-                buckets.leaf.push([wx, wy + 3, wz]); buckets.leaf.push([wx + 1, wy + 3, wz]); buckets.leaf.push([wx - 1, wy + 3, wz]);
-            }
-        }
-        const group = new THREE.Group();
-        Object.entries(buckets).forEach(([k, arr]) => {
-            if (!arr.length) return;
-            const im = new THREE.InstancedMesh(boxGeo, MATS[k], arr.length);
-            arr.forEach(([wx, wy, wz], i) => { dummy.position.set(wx * VOX, wy * VOX, wz * VOX); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
-            im.instanceMatrix.needsUpdate = true;
-            group.add(im);
-        });
-        scene.add(group);
-        loadedChunks.set(key, group);
-    }
-
-    function updateChunksAround(wx, wz) {
-        const cx = Math.floor(wx / CHUNK_SIZE), cz = Math.floor(wz / CHUNK_SIZE);
-        const keep = new Set();
-        for (let dx = -VIEW_CHUNKS; dx <= VIEW_CHUNKS; dx++) for (let dz = -VIEW_CHUNKS; dz <= VIEW_CHUNKS; dz++) {
-            const k = chunkKey(cx + dx, cz + dz); keep.add(k); buildChunk(cx + dx, cz + dz);
-        }
-        for (const [k, g] of loadedChunks.entries()) {
-            if (!keep.has(k)) { scene.remove(g); loadedChunks.delete(k); }
-        }
-    }
-
-    // İlk araziyi giriş ekranı açıkken hazırla; oyuna geçişte boş gökyüzü görünmesini önler.
-    try { updateChunksAround(-6, -6); } catch (err) { console.error('Arazi ilk yükleme hatası:', err); }
-
-    // İstasyonlar (yüzey kotuna göre yerleşir)
-    const STATIONS = [
-        { id: 'shop',  label: '🛒 Market',   modal: 'shopModal',  x: -9,  z: -8,  color: 0xf59e0b },
-        { id: 'truck', label: '🚚 Kamyonet', modal: 'truckModal', x: -3,  z: -11, color: 0xef4444 },
-        { id: 'gates', label: '🚪 Kapılar',  modal: 'gateModal',  x: 1,   z: -8,  color: 0x10b981 },
-        { id: 'notes', label: '📖 Defter',   modal: 'notesModal', x: -11, z: -4,  color: 0xec4899 }
-    ];
-    const stationGroup = new THREE.Group(); scene.add(stationGroup);
-    STATIONS.forEach(st => {
-        const sy = getTerrainY(st.x, st.z);
-        const m = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.6, 2.0), new THREE.MeshStandardMaterial({ color: st.color }));
-        m.position.set(st.x * VOX, (sy + 1.2) * VOX, st.z * VOX);
-        stationGroup.add(m);
-    });
-
-    const placedGroup = new THREE.Group(); scene.add(placedGroup);
-    function rebuildPlaced() {
-        placedGroup.clear();
-        Object.entries(state.placed || {}).forEach(([id, p]) => {
-            const sy = getTerrainY(p.x, p.z);
-            const m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.3, 1.4), new THREE.MeshStandardMaterial({ color: p.type === 'chest' ? 0xb45309 : 0xdc2626 }));
-            m.position.set(p.x * VOX, (sy + 1.1) * VOX, p.z * VOX);
-            placedGroup.add(m);
-        });
-    }
-
-    const pRig = { batuhan: makeVoxelChar(state.players.batuhan), husna: makeVoxelChar(state.players.husna) };
-    scene.add(pRig.batuhan.root, pRig.husna.root);
-    const kofi = makeKofi(); scene.add(kofi.root);
-    const cows = [makeCow(), makeCow()]; cows.forEach(c => scene.add(c.root));
-    const chickens = [makeChicken(), makeChicken()]; chickens.forEach(c => scene.add(c.root));
-
-    // Kamera & Joystick
-    let camYaw = 0, camPitch = 0.45, camDist = 10, dragCam = false, lx = 0, ly = 0;
-    let velY = 0, grounded = true;
-    const keys = new Set(); let joyVec = { x: 0, y: 0 };
-
-    sceneCanvas.addEventListener('pointerdown', e => {
-        if (e.target !== sceneCanvas) return;
-        if (buildMode !== 'walk') {
-            const me = state.players[myRole]; if (!me) return;
-            const bx = Math.round(me.x + Math.sin(camYaw) * 2), bz = Math.round(me.z + Math.cos(camYaw) * 2);
-            const ck = chunkKey(Math.floor(bx / CHUNK_SIZE), Math.floor(bz / CHUNK_SIZE));
-            if (buildMode === 'build') { buildAtPlayer(selectedBuild); return; }
-            if (buildMode === 'plant') {
-                if ((state.crops?.[selectedSeed] || 0) < 1) return toast('Bu tohumdan kalmadı!');
-                const plotId = `${bx}_${bz}`;
-                if (state.cropPlots?.[plotId]) return toast('Burada zaten ekili bir ürün var.');
-                roomRef().child(`crops/${selectedSeed}`).transaction(v => Math.max(0,(v||0)-1));
-                roomRef().child(`cropPlots/${plotId}`).set({ kind:selectedSeed, x:bx, z:bz, plantedAt:Date.now() });
-                toast('🌱 Tohum ekildi!');
-            } else if (buildMode === 'harvest') {
-                const plotId = `${bx}_${bz}`, plot = state.cropPlots?.[plotId];
-                if (!plot) return toast('Burada hasat edilecek ürün yok.');
-                const ready = Date.now() - (plot.plantedAt || Date.now()) > 45000;
-                if (!ready) return toast('Biraz daha büyümesini bekle 🌿');
-                roomRef().child(`cropPlots/${plotId}`).remove();
-                roomRef().child(`crops/${plot.kind}`).transaction(v => (v||0)+2);
-                roomRef().child('harvest').transaction(v => (v||0)+1);
-                toast('🧺 Hasat edildi! +2 ürün');
-            } else if (buildMode === 'break') {
-                // Gerçek kırma: override'ı sil, böylece prosedürel zemin geri gelir.
-                roomRef().child(`edits/${ck}/${bx}_${bz}`).remove();
-                loadedChunks.delete(ck); updateChunksAround(me.x, me.z);
-                toast('⛏️ Blok kaldırıldı');
-            } else {
-                const by = getTerrainY(bx, bz) + 1;
-                roomRef().child(`edits/${ck}/${bx}_${bz}`).set({ y: Math.max(1, Math.min(MAX_Y, by)), type:'wood' });
-                loadedChunks.delete(ck); updateChunksAround(me.x, me.z);
-                toast('🧱 Blok koyuldu');
-            }
-            return;
-        }
-        dragCam = true; lx = e.clientX; ly = e.clientY;
-    });
-    window.addEventListener('pointerup', () => dragCam = false);
-    window.addEventListener('pointermove', e => {
-        if (!dragCam) return;
-        camYaw -= (e.clientX - lx) * 0.007;
-        camPitch = Math.max(0.12, Math.min(1.15, camPitch + (e.clientY - ly) * 0.006));
-        lx = e.clientX; ly = e.clientY;
-    });
-
-    const joyWrap = document.getElementById('joyWrap'), joyKnob = document.getElementById('joyKnob');
-    let joyOn = false;
-    joyWrap.addEventListener('pointerdown', () => joyOn = true);
-    window.addEventListener('pointerup', () => { joyOn = false; joyVec = { x: 0, y: 0 }; joyKnob.style.transform = 'translate(0,0)'; });
-    window.addEventListener('pointermove', e => {
-        if (!joyOn) return;
-        const r = joyWrap.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-        const len = Math.hypot(dx, dy), max = 34, nx = len > max ? dx / len * max : dx, ny = len > max ? dy / len * max : dy;
-        joyKnob.style.transform = `translate(${nx}px,${ny}px)`; joyVec = { x: nx / max, y: ny / max };
-    });
-
-    window.addEventListener('keydown', e => {
-        if (document.activeElement.tagName === 'INPUT') return;
-        const k = e.key.toLowerCase();
-        if (k === 'e') { interactNearby(); return; }
-        if (k === 'b') { cycleBuildMode(); return; }
-        if (k === 't') { toggleCropPanel(); return; }
-        if (k === 'h') { openHomePanel(); return; }
-        if (k === ' ') { e.preventDefault(); jumpPlayer(); return; }
-        keys.add(k);
-    });
-    window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
-
-    function jumpPlayer() { if (grounded) { velY = 12; grounded = false; } }
-    function cycleBuildMode() {
-        const modes = ['walk','plant','harvest','place','break','build'];
-        buildMode = modes[(modes.indexOf(buildMode) + 1) % modes.length];
-        const labels = {walk:'🧱 Gez',plant:'🌱 Ek',harvest:'🧺 Hasat',place:'🧱 Koy',break:'⛏️ Kır',build:'🏡 İnşa'};
-        const btn = document.getElementById('buildToggle');
-        btn.textContent = labels[buildMode];
-        btn.classList.toggle('active', buildMode !== 'walk');
-        if (buildMode === 'plant') document.getElementById('cropPanel').style.display = 'block';
-        else if (buildMode !== 'plant') document.getElementById('cropPanel').style.display = 'none';
-    }
-    let selectedSeed = 'wheat';
-    function toggleCropPanel() {
-        const panel = document.getElementById('cropPanel');
-        panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
-        if (panel.style.display === 'block') {
-            buildMode = 'plant';
-            document.getElementById('buildToggle').textContent = '🌱 Ek';
-            document.getElementById('buildToggle').classList.add('active');
-        }
-    }
-    function selectSeed(kind) {
-        selectedSeed = kind;
-        buildMode = 'plant';
-        document.getElementById('buildToggle').textContent = '🌱 Ek';
-        document.getElementById('cropPanel').style.display = 'none';
-        toast('Seçildi: ' + ({wheat:'🌾 Buğday',tomato:'🍅 Domates',carrot:'🥕 Havuç',strawberry:'🍓 Çilek'}[kind]));
-    }
-    function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
-    function toggleModal(id) { const open = document.getElementById(id).style.display === 'block'; closeModals(); if (!open) document.getElementById(id).style.display = 'block'; }
-
-    function signInGoogle() { auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => alert(e.message)); }
-    function signOutGoogle() { refs.forEach(r => r.off()); auth.signOut().then(() => location.reload()); }
-    auth.onAuthStateChanged(u => {
-        currentUser = u;
-        document.getElementById('authStatus').textContent = u ? `Giriş: ${u.displayName || u.email}` : 'Oturum bekleniyor...';
-        document.getElementById('googleLoginBtn').style.display = u ? 'none' : 'block';
-        document.getElementById('creatorPanel').style.display = u ? 'block' : 'none';
-    });
-
-    function enterFarm() {
-        roomCode = (document.getElementById('roomCodeInput').value || 'BATU-HUSNA').trim().toUpperCase();
-        document.getElementById('loginScreen').style.display = 'none';
-        document.getElementById('gameRoot').style.display = 'block';
-        requestAnimationFrame(() => { try { resize(); updateChunksAround(state.players?.[myRole]?.x ?? -6, state.players?.[myRole]?.z ?? -6); renderer.render(scene, camera); } catch (err) { console.error('Çiftlik sahnesi yüklenemedi:', err); toast('Çiftlik yüklenirken bir sorun oldu. Sayfayı yenileyip tekrar deneyin.'); } });
-        const ref = roomRef(); refs.forEach(r => r.off()); refs = [];
-        ref.once('value', s => { if (!s.exists()) ref.set({ ...state, dayStartMs: Date.now() });
-            else { const v=s.val()||{}; if(!v.cropPlots) ref.child('cropPlots').set({});
-            if(!v.crops) ref.child('crops').set({wheat:3,tomato:2,carrot:0,strawberry:0,apple:0});
-            if(!v.builds) ref.child('builds').set({});
-            if(!v.houseDecor) ref.child('houseDecor').set({});
-            if(!v.houseRooms) ref.child('houseRooms').set({living:true,bedroom:true,kitchen:true});
-            if(!v.animals) ref.child('animals').set(state.animals); } });
-        ['dayStartMs','gold','harvest','zones','crops','cropPlots','crafted','builds','houseDecor','houseRooms','animals','items','placed','edits','players','romance','memories'].forEach(p => {
-            const sub = ref.child(p); refs.push(sub);
-            sub.on('value', s => { if (s.exists()) state[p] = s.val(); syncHUD(); });
-        });
-        const me = state.players[myRole];
-        me.y = getTerrainY(me.x, me.z) + 1;
-        updateChunksAround(me.x, me.z);
-        ref.child(`players/${myRole}`).update({ ...draft, name: myRole === 'batuhan' ? 'Batuhan' : 'Hüsna' });
-    }
-
-    function syncHUD() {
-        ['wheat','tomato','carrot','strawberry','apple'].forEach(k => {
-            const el = document.getElementById('seed-' + k);
-            if (el) el.textContent = state.crops?.[k] || 0;
-        });
-        rebuildCropPlots();
-        document.getElementById('goldTxt').textContent = state.gold || 0;
-        const invSum = Object.values(state.crops || {}).reduce((a,b)=>a+b,0) + Object.values(state.crafted || {}).reduce((a,b)=>a+b,0);
-        document.getElementById('invTxt').textContent = invSum;
-        document.getElementById('gateTxt').textContent = `${ZONES.filter(z => z.open || state.zones?.[z.id]).length}/4`;
-        rebuildPlaced();
-        if (typeof syncFeatureVisuals === 'function') syncFeatureVisuals();
-        const req = state.romance?.req;
-        if (req && req.to === myRole && req.status === 'pending' && req.id !== lastPromptId) {
-            lastPromptId = req.id;
-            document.getElementById('romanceText').textContent = req.type === 'hug' ? '🤗 Sarılmak istiyor!' : '💋 Öpmek istiyor!';
-            document.getElementById('romancePrompt').style.display = 'block';
-        }
-        document.getElementById('gateBody').innerHTML = ZONES.filter(z => !z.open).map(z => {
-            const ok = !!(z.open || state.zones?.[z.id]);
-            return `<div class="mrow"><span>🚪 ${z.name} (${z.cost}💰)</span><button ${ok || (state.gold||0) < z.cost ? 'disabled' : ''} onclick="unlockGate('${z.id}',${z.cost})" style="background:#22c55e;color:#052e16;">${ok ? 'Açık' : 'Aç'}</button></div>`;
-        }).join('');
-        document.getElementById('memList').innerHTML = (state.memories || []).map(m => `<div class="mrow">${esc(m)}</div>`).join('');
-    }
-
-    function unlockGate(id, cost) { roomRef().child('gold').transaction(v => (v||0)-cost); roomRef().child(`zones/${id}`).set(true); toast('🚪 Kapı açıldı!'); closeModals(); }
-    function buyProp(type, cost) { if ((state.gold||0) < cost) return; roomRef().child('gold').transaction(v => (v||0)-cost); const p = state.players[myRole]; roomRef().child(`placed/${type}_${Date.now()}`).set({ type, x: Math.round(p.x + 1), z: Math.round(p.z) }); }
-    function placeSurfaceBlock(type, cost) { if ((state.gold||0) < cost) return; roomRef().child('gold').transaction(v => (v||0)-cost); const p = state.players[myRole], bx = Math.round(p.x), bz = Math.round(p.z + 1), ck = chunkKey(Math.floor(bx / CHUNK_SIZE), Math.floor(bz / CHUNK_SIZE)); roomRef().child(`edits/${ck}/${bx}_${bz}`).set({ y: getTerrainY(bx, bz) + 1, type }); loadedChunks.delete(ck); updateChunksAround(p.x, p.z); }
-    function deliverTruck() { if ((state.crops?.wheat||0) < 2 || (state.crops?.tomato||0) < 1) return toast('Eksik ürün!'); roomRef().child('crops/wheat').transaction(v=>v-2); roomRef().child('crops/tomato').transaction(v=>v-1); roomRef().child('gold').transaction(v=>(v||0)+260); toast('🚚 +260💰'); }
-    function sendChat() { const inp = document.getElementById('chatInput'), t = inp.value.trim(); if (!t) return; inp.value = ''; roomRef().child(`players/${myRole}`).update({ chat: t, chatAt: Date.now() }); }
-    function addMem() { const inp = document.getElementById('memInput'), t = inp.value.trim(); if (!t) return; inp.value = ''; roomRef().child('memories').transaction(a => [t, ...(a||[])].slice(0, 20)); }
-    function reqRomance(type) { const to = myRole === 'batuhan' ? 'husna' : 'batuhan'; roomRef().child('romance/req').set({ id: Date.now(), from: myRole, to, type, status: 'pending' }); closeModals(); toast('İstek gönderildi'); }
-    function respondRomance(ok) { document.getElementById('romancePrompt').style.display = 'none'; roomRef().child('romance/req/status').set(ok ? 'accepted' : 'declined'); if (ok) roomRef().child('romance/anim').set({ until: Date.now() + 4000 }); }
-    function resetRoom() { roomRef().set({ ...state, gold: 350, dayStartMs: Date.now() }); }
-
-    function findNearby() {
-        const me = state.players[myRole]; if (!me) return null;
-        const other = state.players[myRole === 'batuhan' ? 'husna' : 'batuhan'];
-        if (other && Math.hypot(me.x - other.x, me.z - other.z) < 3.0) return { label: '💕 Sarıl / Öp', fn: () => toggleModal('romanceModal') };
-        for (const st of STATIONS) if (Math.hypot(me.x - st.x, me.z - st.z) < 3.0) return { label: st.label, fn: () => toggleModal(st.modal) };
-        for (const [id, p] of Object.entries(state.placed || {})) {
-            if (Math.hypot(me.x - p.x, me.z - p.z) < 2.8) {
-                if (p.type === 'chest') return { label: '📦 Depo', fn: () => { document.getElementById('chestBody').innerHTML = `<div class="mrow"><span>Buğday: ${state.crops?.wheat||0} • Domates: ${state.crops?.tomato||0}</span></div>`; toggleModal('chestModal'); } };
-                return { label: '⚙️ Makine', fn: () => { document.getElementById('machTitle').textContent = p.type; document.getElementById('machBody').innerHTML = `<div class="mrow"><span>Ekmek/Peynir Üret</span><button onclick="roomRef().child('crafted/bread').transaction(v=>(v||0)+1);closeModals();toast('Üretildi!');" style="background:#22c55e;color:#052e16;">Üret</button></div>`; toggleModal('machineModal'); } };
-            }
-        }
-        if (Math.hypot(me.x - kofi.root.position.x / VOX, me.z - kofi.root.position.z / VOX) < 2.8) return { label: '🐱 Kofi’yi Sev', fn: () => toast('🐱 Kofi mırladı!') };
-        return null;
-    }
-    function interactNearby() { if (nearby) nearby.fn(); else toast('Yakında etkileşim nesnesi yok'); }
-
-
-    const cropGroup = new THREE.Group(); scene.add(cropGroup);
-    const cropMats = {
-        wheat: new THREE.MeshStandardMaterial({color:0xeab308}),
-        tomato: new THREE.MeshStandardMaterial({color:0xef4444}),
-        carrot: new THREE.MeshStandardMaterial({color:0xf97316}),
-        strawberry: new THREE.MeshStandardMaterial({color:0xfb7185}),
-        leaf: new THREE.MeshStandardMaterial({color:0x16a34a})
-    };
-    function rebuildCropPlots() {
-        if (!cropGroup) return;
-        cropGroup.clear();
-        Object.values(state.cropPlots || {}).forEach(plot => {
-            const age = Math.max(0, Date.now() - (plot.plantedAt || Date.now()));
-            const stage = Math.min(1, age / 45000);
-            const g = new THREE.Group();
-            const stem = new THREE.Mesh(new THREE.BoxGeometry(.12, .35 + stage*.65, .12), cropMats.leaf);
-            stem.position.y = .2 + stage*.32; g.add(stem);
-            const fruit = new THREE.Mesh(new THREE.BoxGeometry(.28 + stage*.18,.28 + stage*.18,.28 + stage*.18), cropMats[plot.kind] || cropMats.wheat);
-            fruit.position.set(.12,.48 + stage*.42,.04); g.add(fruit);
-            const leaf = new THREE.Mesh(new THREE.BoxGeometry(.34,.1,.18), cropMats.leaf);
-            leaf.position.set(-.18,.35 + stage*.25,0); g.add(leaf);
-            const y = getTerrainY(plot.x, plot.z);
-            g.position.set(plot.x*VOX,(y+1)*VOX,plot.z*VOX);
-            cropGroup.add(g);
-        });
-    }
-
-    function makeSheep() {
-        const g = new THREE.Group(), wool = new THREE.MeshStandardMaterial({color:0xf8fafc}), face = new THREE.MeshStandardMaterial({color:0x374151}), hoof = new THREE.MeshStandardMaterial({color:0x475569});
-        const body = new THREE.Mesh(new THREE.BoxGeometry(1.05,.95,1.5),wool); body.position.y=.95; g.add(body);
-        for(let i=0;i<4;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.22,.55,.22),hoof);l.position.set(i%2? .34:-.34,.28,i<2?.48:-.48);g.add(l);}
-        const head = new THREE.Mesh(new THREE.BoxGeometry(.55,.58,.55),face); head.position.set(0,1.25,.92);g.add(head);
-        for(let i=0;i<3;i++){const puff=new THREE.Mesh(new THREE.BoxGeometry(.42,.38,.42),wool);puff.position.set((i-1)*.34,1.35,.92);g.add(puff);}
-        return {root:g};
-    }
-    function makePig() {
-        const g=new THREE.Group(), pink=new THREE.MeshStandardMaterial({color:0xf9a8d4}), dark=new THREE.MeshStandardMaterial({color:0xbe185d});
-        const body=new THREE.Mesh(new THREE.BoxGeometry(1.05,.85,1.45),pink);body.position.y=.85;g.add(body);
-        const head=new THREE.Mesh(new THREE.BoxGeometry(.7,.65,.62),pink);head.position.set(0,1.05,.95);g.add(head);
-        const snout=new THREE.Mesh(new THREE.BoxGeometry(.4,.28,.16),dark);snout.position.set(0,.98,1.29);g.add(snout);
-        for(let i=0;i<4;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.22,.48,.22),pink);l.position.set(i%2?.34:-.34,.25,i<2?.48:-.48);g.add(l);}
-        return {root:g};
-    }
-    function makeDuck() {
-        const g=new THREE.Group(), white=new THREE.MeshStandardMaterial({color:0xfff7ed}), orange=new THREE.MeshStandardMaterial({color:0xfb923c});
-        const body=new THREE.Mesh(new THREE.BoxGeometry(.62,.48,.8),white);body.position.y=.52;g.add(body);
-        const head=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.42),white);head.position.set(0,.92,.36);g.add(head);
-        const beak=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.2),orange);beak.position.set(0,.84,.66);g.add(beak);
-        const feet=[];
-        for(let i=0;i<2;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(.24,.1,.32),orange);f.position.set(i?.18:-.18,.12,0);g.add(f);feet.push(f);}
-        return {root:g,feet};
-    }
-    const extraAnimals = [
-        {model:makeSheep(),x:10,z:4,phase:0},
-        {model:makePig(),x:13,z:2,phase:1.8},
-        {model:makeDuck(),x:-13,z:5,phase:3.1}
-    ];
-    extraAnimals.forEach(a=>scene.add(a.model.root));
-
-
-// --- Ev, dekorasyon, doğa, hayvan bakımı ve ortak makineler ---
-const buildGroup=new THREE.Group();scene.add(buildGroup);
-const houseGroup=new THREE.Group();scene.add(houseGroup);
-const natureGroup=new THREE.Group();scene.add(natureGroup);
-const houseOrigin={x:-18,z:-15};let insideHouse=false,selectedBuild='wall',selectedHouseRoom='living';
-const buildCosts={wall:25,floor:15,roof:35,window:20,door:30,fence:10,tree:20,flower:5,raise:12,lower:12};
-const decoCosts={bed:80,sofa:65,table:45,plant:20,lamp:30,rug:25};
-const machineCosts={mill:180,cheese:240,oven:300,juicer:220};
-const hm={wood:new THREE.MeshStandardMaterial({color:0xb8875b,roughness:1}),dark:new THREE.MeshStandardMaterial({color:0x72513a,roughness:1}),cream:new THREE.MeshStandardMaterial({color:0xffe7b4}),roof:new THREE.MeshStandardMaterial({color:0xc97962,roughness:.9}),glass:new THREE.MeshStandardMaterial({color:0x7dd3fc,transparent:true,opacity:.62}),green:new THREE.MeshStandardMaterial({color:0x15803d}),gold:new THREE.MeshStandardMaterial({color:0xfbbf24}),stone:new THREE.MeshStandardMaterial({color:0x64748b})};
-function hc(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o;}
-function makeTreeModel(){
- const g=new THREE.Group(),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.25,8),new THREE.MeshStandardMaterial({color:0x8b5a3c,roughness:1}));trunk.position.y=1.1;g.add(trunk);
- const greens=[0x6f9d62,0x83ad70,0x9fbd7d,0x5f8d59];
- [[0,2.55,0,1.35],[.72,2.85,.05,.95],[-.68,2.8,-.08,.98],[.08,3.45,.02,.88],[-.25,2.5,.62,.78]].forEach((a,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(a[3],12,10),new THREE.MeshStandardMaterial({color:greens[i%greens.length],roughness:.95}));m.position.set(a[0],a[1],a[2]);g.add(m)});
- const fruitMat=[0xd96d58,0xe8b65e,0xc76f52];for(let i=0;i<7;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.13,8,7),new THREE.MeshStandardMaterial({color:fruitMat[i%3]}));f.position.set(Math.sin(i*2.4)*.88,2.45+(i%3)*.34,Math.cos(i*2.4)*.82);g.add(f)}return g;
+'use strict';
+const SAVE_KEY='bizim-ciftlik-save-v3';
+const LEGACY_SAVE_KEY='bizim-ciftlik-save-v2';
+const CLOUD_CONFIG={apiKey:'AIzaSyArM2hpvF1n9uxIAaPt98hYuEU8gW_NIto',authDomain:'bizim-ciftlik-703b5.firebaseapp.com',databaseURL:'https://bizim-ciftlik-703b5-default-rtdb.europe-west1.firebasedatabase.app',projectId:'bizim-ciftlik-703b5',storageBucket:'bizim-ciftlik-703b5.firebasestorage.app',messagingSenderId:'497001336752',appId:'1:497001336752:web:4d7f3fea7274f8e5005075'};
+const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), clone=o=>JSON.parse(JSON.stringify(o));
+const CROP_BOOK={wheat:{name:'Buğday',icon:'🌾',seedPrice:14,value:16,xp:14,grow:105,level:1,yield:3,color:0xe7c96f},carrot:{name:'Havuç',icon:'🥕',seedPrice:22,value:28,xp:18,grow:145,level:2,yield:3,color:0xe98c48},potato:{name:'Patates',icon:'🥔',seedPrice:30,value:36,xp:20,grow:175,level:3,yield:3,color:0xc9a46b},tomato:{name:'Domates',icon:'🍅',seedPrice:42,value:48,xp:24,grow:210,level:4,yield:4,color:0xd96858},strawberry:{name:'Çilek',icon:'🍓',seedPrice:58,value:64,xp:30,grow:245,level:6,yield:4,color:0xd96b83},pumpkin:{name:'Balkabağı',icon:'🎃',seedPrice:80,value:92,xp:38,grow:300,level:8,yield:2,color:0xe99a45}};
+const PRODUCT_BOOK={wheat:{name:'Buğday',icon:'🌾',value:16},carrot:{name:'Havuç',icon:'🥕',value:28},potato:{name:'Patates',icon:'🥔',value:36},tomato:{name:'Domates',icon:'🍅',value:48},strawberry:{name:'Çilek',icon:'🍓',value:64},pumpkin:{name:'Balkabağı',icon:'🎃',value:92},egg:{name:'Yumurta',icon:'🥚',value:34},milk:{name:'Süt',icon:'🥛',value:58},wool:{name:'Yün',icon:'🧶',value:62},flour:{name:'Un',icon:'🥣',value:54},bread:{name:'Ekmek',icon:'🍞',value:95},cheese:{name:'Peynir',icon:'🧀',value:120}};
+const MATERIAL_BOOK={wood:{name:'Ahşap',icon:'🪵'},stone:{name:'Taş',icon:'🪨'},feed:{name:'Hayvan yemi',icon:'🌾'}};
+const LEVELS=[
+ {level:1,title:'Mirasın İlk Günü',unlocks:['Buğday','Temel tarla']},
+ {level:2,title:'Bahçıvan',unlocks:['Havuç tohumu','Sulama kuyusu']},
+ {level:3,title:'Küçük Üretici',unlocks:['Patates','Çit onarımı']},
+ {level:4,title:'Çiftlik Canlanıyor',unlocks:['Domates','Tavuk kümesi','Tavuk']},
+ {level:5,title:'Hayvancı',unlocks:['İnek ahırı','İnek','Süt']},
+ {level:6,title:'Bahçe Sahibi',unlocks:['Çilek','Meyve fidanı','Bahçe alanı']},
+ {level:7,title:'Usta Çiftçi',unlocks:['Değirmen','Koyun','Yün']},
+ {level:8,title:'Makineli Tarım',unlocks:['Balkabağı','Traktör garajı','Peynir makinesi']},
+ {level:9,title:'Ürün Ustası',unlocks:['Fırın','Ekmek üretimi','Sera']},
+ {level:10,title:'Büyük Çiftlik',unlocks:['Çiftlik evi yenilemesi','Geniş tarla','Altın çiftçi rozeti']}
+];
+const QUESTS=[
+ {id:'plant3',title:'İlk Ekin',desc:'Ambarın bulduğun 3 buğday tohumunu toprağa ek.',metric:'plantedWheat',goal:3,reward:45,xp:35},
+ {id:'harvest3',title:'İlk Hasat',desc:'Olgunlaşan 3 buğday tarlasını hasat et.',metric:'harvestedWheat',goal:3,reward:70,xp:55},
+ {id:'sell3',title:'İlk Kazanç',desc:'En az 3 buğdayını satış sandığında sat.',metric:'soldWheat',goal:3,reward:90,xp:65},
+ {id:'repair',title:'Dedemizin Evi',desc:'Çiftlik evinin çatısını ve ön verandasını onar.',metric:'houseRepair',goal:1,reward:120,xp:90},
+ {id:'level4',title:'Çiftlikte Hayat Var',desc:'Seviye 4 ol ve tavuk kümesini aç.',metric:'level',goal:4,reward:140,xp:100},
+ {id:'eggs',title:'İlk Yumurtalar',desc:'Tavuklarından 5 yumurta topla.',metric:'eggsCollected',goal:5,reward:160,xp:110},
+ {id:'machine',title:'Üretime Geç',desc:'Değirmen kur ve ilk ununu üret.',metric:'flourMade',goal:1,reward:220,xp:140}
+];
+function defaultFarm(){return {version:3,createdAt:Date.now(),day:1,gold:100,level:1,xp:0,inventory:{seeds:{wheat:0},produce:{},crafted:{},materials:{wood:8,stone:4,feed:0}},foundLegacySeeds:false,tilled:{p0:true,p1:true,p2:true},plots:{},animals:{},machines:{},jobs:[],buildings:{house:0,fence:0,coop:0,barn:0,greenhouse:0,orchard:0,garage:0,stonePath:0},decor:[],houseDecor:{living:[],bedroom:[],kitchen:[]},questIndex:0,questStats:{plantedWheat:0,harvestedWheat:0,soldWheat:0,houseRepair:0,eggsCollected:0,flourMade:0},water:{capacity:8,amount:8},settings:{quality:'high'},unlocked:{},lastPlayedAt:Date.now()};}
+function normalizeFarm(raw){
+ const d=defaultFarm();if(!raw||typeof raw!=='object')return d;const n={...d,...raw};n.foundLegacySeeds=typeof raw.foundLegacySeeds==='boolean'?raw.foundLegacySeeds:(Number(raw.inventory?.seeds?.wheat)||0)>0;
+ const bucket=(base,source)=>Object.fromEntries(Object.entries({...base,...(source||{})}).map(([k,v])=>[k,Math.max(0,Math.floor(Number(v)||0))]));
+ n.inventory={seeds:bucket(d.inventory.seeds,raw.inventory?.seeds),produce:bucket({},raw.inventory?.produce),crafted:bucket({},raw.inventory?.crafted),materials:bucket(d.inventory.materials,raw.inventory?.materials)};
+ n.tilled=raw.tilled&&typeof raw.tilled==='object'?raw.tilled:{p0:true,p1:true,p2:true};
+ n.plots=raw.plots&&typeof raw.plots==='object'?raw.plots:{};n.animals=raw.animals&&typeof raw.animals==='object'?raw.animals:{};for(const a of Object.values(n.animals)){if(a&&typeof a==='object'){a.bornAt=Number(a.bornAt)||Date.now()-24*60*60*1000;a.fedUntil=Number(a.fedUntil)||0;a.fedAt=Number(a.fedAt)||0;a.lastProductAt=Number(a.lastProductAt)||0;a.breedReadyAt=Number(a.breedReadyAt)||0;}}n.machines=Object.fromEntries(Object.entries(raw.machines&&typeof raw.machines==='object'?raw.machines:{}).filter(([k,v])=>['mill','cheese','oven'].includes(k)&&v===true));
+ n.jobs=Array.isArray(raw.jobs)?raw.jobs.filter(j=>j&&['mill','cheese','oven'].includes(j.machine)&&Number.isFinite(Number(j.startedAt))&&Number(j.duration)>0):[];
+ n.buildings={...d.buildings,...(raw.buildings||{})};for(const k of Object.keys(n.buildings))n.buildings[k]=n.buildings[k]?1:0;n.decor=Array.isArray(raw.decor)?raw.decor.filter(x=>x&&typeof x.id==='string'):[];n.houseDecor={living:Array.isArray(raw.houseDecor?.living)?raw.houseDecor.living.filter(x=>x&&typeof x.id==='string'):[],bedroom:Array.isArray(raw.houseDecor?.bedroom)?raw.houseDecor.bedroom.filter(x=>x&&typeof x.id==='string'):[],kitchen:Array.isArray(raw.houseDecor?.kitchen)?raw.houseDecor.kitchen.filter(x=>x&&typeof x.id==='string'):[]};
+ n.questStats={...d.questStats,...(raw.questStats||{})};for(const k of Object.keys(n.questStats))n.questStats[k]=Math.max(0,Math.floor(Number(n.questStats[k])||0));n.water={...d.water,...(raw.water||{})};n.water.capacity=Math.max(1,Math.floor(Number(n.water.capacity)||8));n.water.amount=clamp(Math.floor(Number(n.water.amount)||0),0,n.water.capacity);
+ n.settings={...d.settings,...(raw.settings||{})};n.level=clamp(Math.floor(Number(n.level)||1),1,10);n.gold=Math.max(0,Math.floor(Number(n.gold)||0));n.xp=Math.max(0,Number(n.xp)||0);n.questIndex=clamp(Math.floor(Number(n.questIndex)||0),0,QUESTS.length);
+ n.createdAt=Number(n.createdAt)||Date.now();n.day=Math.max(1,Math.floor(Number(n.day)||1));
+ for(const [id,crop] of Object.entries(n.plots)){if(!crop||!CROP_BOOK[crop.kind]||!Number.isFinite(Number(crop.plantedAt))){delete n.plots[id];continue;}crop.plantedAt=Number(crop.plantedAt);crop.x=Number(crop.x)||0;crop.z=Number(crop.z)||0;crop.growthSeconds=Math.max(0,Number(crop.growthSeconds)||0);crop.lastGrowthAt=Number(crop.lastGrowthAt)||crop.plantedAt;crop.wateredUntil=Number(crop.wateredUntil)||(crop.watered?crop.plantedAt+60000:0);}
+ return n;
 }
-function makeFlowerModel(color=0xe99a91){
- const g=new THREE.Group(),stemMat=new THREE.MeshStandardMaterial({color:0x6e9864}),petalMat=new THREE.MeshStandardMaterial({color,roughness:.8}),centerMat=new THREE.MeshStandardMaterial({color:0xe9b85e});
- const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.55,7),stemMat);stem.position.y=.28;g.add(stem);
- for(let i=0;i<6;i++){const petal=new THREE.Mesh(new THREE.SphereGeometry(.14,8,7),petalMat);petal.scale.set(1,.65,1);petal.position.set(Math.cos(i*Math.PI/3)*.17,.61,Math.sin(i*Math.PI/3)*.17);g.add(petal)}
- const center=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),centerMat);center.position.y=.63;g.add(center);
- const leaf=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),stemMat);leaf.scale.set(1.5,.35,.6);leaf.position.set(.13,.28,0);leaf.rotation.z=-.25;g.add(leaf);return g;
+let farm=(()=>{try{return normalizeFarm(JSON.parse(localStorage.getItem(SAVE_KEY)||localStorage.getItem(LEGACY_SAVE_KEY)||'null'));}catch(e){return defaultFarm();}})();
+let myRole='batuhan',avatar={color:'#6f91b5',hair:'soft',hat:'none'},activeTool='seed',selectedSeed='wheat',roomCode='BATU-HUSNA',cloudRef=null,cloudRoot=null,cloudUser=null,cloudConnected=false,cloudListener=null;
+let player={x:-1.4,y:0,z:-1.2,yaw:0,vy:0,grounded:true},remotePlayers={},remoteRigs={};let toastTimer=null,saveTimer=null,lastGameSecond=0,clockStart=Date.now(),gameStarted=false;
+function persist(){farm.lastPlayedAt=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(farm));}catch(e){console.warn('Yerel kayıt yapılamadı',e);}syncHUD();}
+function toast(message){const el=$('toast');el.textContent=message;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2500);}
+function xpNeed(level=farm.level){return 120+level*80;}
+function currentQuest(){return QUESTS[farm.questIndex]||null;}
+function chooseSeed(kind){const def=CROP_BOOK[kind];if(!def||farm.level<def.level)return toast(`Bu tohum seviye ${def?.level||1} ile açılır.`);if((farm.inventory.seeds[kind]||0)<1)return toast('Bu tohumdan çantanda yok. Marketten satın al.');selectedSeed=kind;selectTool('seed');toast(`${def.icon} ${def.name} ekim için seçildi.`);}
+function selectTool(tool){activeTool=tool;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));const names={hoe:'Çapalanmamış toprağı hazırla.',seed:`Seçili tohum: ${CROP_BOOK[selectedSeed]?.name||'Buğday'}. Boş yatağa yaklaş ve E tuşuna bas.`,water:'Ekili yatağı sula. Sulama kabında su olmalı.',harvest:'Tam olgunlaşan ürünü hasat et.',hand:'Yakındaki ambar, satış sandığı, kuyu veya binayla etkileş.'};$('toolCaption').textContent=names[tool]||'Bir işlem seç.';updateHeldTool();}
+function chooseRole(role){myRole=role;document.querySelectorAll('[data-role]').forEach(b=>b.classList.toggle('active',b.dataset.role===role));if(role==='husna'){avatar.color='#d98b91';avatar.hair='long';avatar.hat='flower';}else{avatar.color='#6f91b5';avatar.hair='soft';avatar.hat='none';}document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('active',b.dataset.color===avatar.color));if(playerRig)rebuildPlayer();}
+function chooseColor(color){avatar.color=color;document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('active',b.dataset.color===color));if(playerRig)rebuildPlayer();}
+function chooseHair(style){avatar.hair=style;document.querySelectorAll('[data-hair]').forEach(b=>b.classList.toggle('active',b.dataset.hair===style));if(playerRig)rebuildPlayer();}
+function openPanel(id){document.querySelectorAll('.panel-backdrop').forEach(p=>p.style.display='none');const el=$(id);if(!el)return;el.style.display='flex';if(id==='shopPanel')renderShop();if(id==='inventoryPanel')renderInventory();if(id==='buildPanel')renderBuild();if(id==='animalPanel')renderAnimals();if(id==='machinePanel')renderMachines();if(id==='journalPanel')renderJournal();if(id==='homePanel')renderHomePanel();if(id==='settingsPanel')$('settingsRoom').textContent=cloudConnected?roomCode:'Yerel oyun';}
+function closePanels(){document.querySelectorAll('.panel-backdrop').forEach(p=>p.style.display='none');}
+function buySeed(kind){const c=CROP_BOOK[kind];if(!c||farm.level<c.level)return toast(`Bu tohum seviye ${c?.level||1} ile açılır.`);if(farm.gold<c.seedPrice)return toast('Yeterli altının yok.');mutateFarm(d=>{if(d.level<c.level||d.gold<c.seedPrice)return false;d.gold-=c.seedPrice;d.inventory.seeds[kind]=(d.inventory.seeds[kind]||0)+1;return true;},`${c.icon} ${c.name} tohumu alındı.`);renderShop();}
+function startGame(){if(!worldReady){showFallback('Çiftlik dünyası henüz hazır değil. 3D grafik kütüphanesi yüklenemedi veya tarayıcı WebGL başlatamadı. Sayfayı yenileyip tekrar dene.');return;}roomCode=($('roomCode').value||'BATU-HUSNA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,24)||'BATU-HUSNA';$('startScreen').style.display='none';$('hud').style.display='block';gameStarted=true;clockStart=Date.now();if(!farm.plots||!Object.keys(farm.plots).length)seedInitialPlots();if(worldReady){resizeRenderer();rebuildFarmVisuals();updateCharacterPosition();}persist();updateQuestUI();if(cloudUser)connectCloudRoom();toast('🌻 Hoş geldin! WASD ile yürü · Shift koş · Fareyi sürükle ve kamerayı çevir · E etkileşim');}
+function seedInitialPlots(){/* Ekim alanı fiziksel yataklardan oluşur; ürün ekilene kadar boş ve sürülebilir. */}
+function syncHUD(){if(!$('hud'))return;$('goldText').textContent=farm.gold;$('levelText').textContent=farm.level;const need=xpNeed();$('xpFill').style.width=`${Math.min(100,farm.xp/need*100)}%`;$('xpText').textContent=`${farm.xp} / ${need} XP`;$('dayText').textContent=`☀️ ${farm.day}. Gün`;const inv=Object.values(farm.inventory.seeds).reduce((a,b)=>a+b,0)+Object.values(farm.inventory.produce).reduce((a,b)=>a+b,0)+Object.values(farm.inventory.crafted).reduce((a,b)=>a+b,0)+Object.values(farm.inventory.materials).reduce((a,b)=>a+b,0);$('inventoryCount').textContent=inv;updateQuestUI();}
+function updateQuestUI(){const q=currentQuest();if(!q){$('questTitle').textContent='Çiftliğin artık senin';$('questDesc').textContent='Yeni hedefler için seviyeni yükselt, makineler kur ve çiftliğini büyüt.';$('questProgress').textContent='Ana hikâye tamamlandı';return;}$('questTitle').textContent=q.title;$('questDesc').textContent=q.desc;const v=q.metric==='level'?farm.level:(farm.questStats[q.metric]||0);$('questProgress').textContent=`${Math.min(v,q.goal)} / ${q.goal} · Ödül ${q.reward}💰 + ${q.xp} XP`;}
+function renderInventory(){const groups=[['Tohumlar',farm.inventory.seeds],['Hasat ürünleri',farm.inventory.produce],['İşlenmiş ürünler',farm.inventory.crafted],['Malzemeler',farm.inventory.materials]];$('inventoryContent').innerHTML=groups.map(([title,items],index)=>`<div class=\"section-title\">${title}</div>${Object.entries(items).filter(([,v])=>v>0).map(([k,v])=>`<div class=\"summary-row\"><span>${CROP_BOOK[k]?.icon||PRODUCT_BOOK[k]?.icon||MATERIAL_BOOK[k]?.icon||'📦'} ${CROP_BOOK[k]?.name||PRODUCT_BOOK[k]?.name||MATERIAL_BOOK[k]?.name||k}</span><span><b>×${v}</b>${index===0?` <button class=\"item-action\" onclick=\"chooseSeed('${k}')\">Ekim için seç</button>`:''}</span></div>`).join('')||'<div class=\"notice\">Henüz bir şey yok.</div>'}`).join('')+`<div class=\"notice\">Hasat ürünleri tohumlardan ayrıdır. Ürünlerini çiftliğin önündeki satış tezgâhına götürüp etkileşim kurarak paraya çevirebilirsin. Tohum satılmaz.</div>`;}
+function renderShop(){let html='<div class="section-title">🌱 Tohum tezgâhı</div><div class="panel-grid">';for(const [k,c] of Object.entries(CROP_BOOK)){const locked=farm.level<c.level;html+=`<div class="item-card"><div class="item-icon">${c.icon}</div><div class="item-info"><div class="item-name">${c.name} tohumu</div><div class="item-desc">Seviye ${c.level} · ${c.grow} sn büyüme · Çantada ${farm.inventory.seeds[k]||0}</div></div><button class="item-action" ${locked||(farm.inventory.seeds[k]||0)<1?'disabled':''} onclick="chooseSeed('${k}')">Seç</button><button class="item-action gold" ${locked?'disabled':''} onclick="buySeed('${k}')">${locked?`Lv.${c.level}`:`${c.seedPrice}💰`}</button></div>`;}html+='</div><div class="section-title">🧰 Çiftlik malzemeleri</div><div class="panel-grid">';const goods=[['wood','🪵','Ahşap',18,1],['stone','🪨','Taş',24,1],['feed','🌾','Hayvan yemi',20,4]];for(const [id,icon,name,price,level] of goods){html+=`<div class="item-card"><div class="item-icon">${icon}</div><div class="item-info"><div class="item-name">${name}</div><div class="item-desc">Mevcut: ${id==='feed'?(farm.inventory.materials.feed||0):(farm.inventory.materials[id]||0)}</div></div><button class="item-action gold" onclick="buyMaterial('${id}',${price})">${price}💰</button></div>`;}html+='</div><div class="notice">Tohumların kilidi seviye atladıkça açılır. İlk üç buğday tohumun dedenin ambarından kaldı; onları yeniden satın almak zorunda değilsin.</div>';$('shopContent').innerHTML=html;}
+function buyMaterial(id,price){const allowed=['wood','stone','feed'];if(!allowed.includes(id)||!Number.isFinite(price)||price<1)return toast('Bu malzeme şu anda satın alınamıyor.');mutateFarm(d=>{if(d.gold<price)return false;d.gold-=price;d.inventory.materials[id]=(d.inventory.materials[id]||0)+(id==='feed'?4:1);return true;},'Malzeme satın alındı.');renderShop();}
+function renderBuild(){const entries=[
+ ['houseRepair','🏡','Evin çatısını onar',150,1,'wood',4,'Dededen kalan evin ilk büyük onarımı.'],
+ ['stonePath','🪨','Taş döşeme yol yap',120,2,'stone',6,'Ambar ile satış tezgâhı arasına daha düzenli bir yol döşe.'],
+ ['fence','🪵','Ön çitleri yenile',180,3,'wood',5,'Tarlanın çevresini güvenli hâle getir.'],
+ ['coop','🐔','Tavuk kümesi kur',260,4,'wood',6,'Tavuk satın alıp yumurta toplamayı açar.'],
+ ['barn','🐄','Hayvan ahırını onar',420,5,'wood',10,'İnek ve koyun yetiştiriciliğinin ön koşulu.'],
+ ['orchard','🍎','Meyve bahçesi aç',460,6,'wood',8,'İleride elma ve meyve ürünleri için alan.'],
+ ['garage','🚜','Traktör garajı kur',700,8,'wood',12,'Büyük tarlaların bakımını kolaylaştırır.'],
+ ['greenhouse','🌿','Sera inşa et',850,9,'wood',14,'İleri seviye ürün yetiştirme alanı.']];
+ $('buildContent').innerHTML='<div class="section-title">🏠 Büyük çiftlik geliştirmeleri</div><div class="panel-grid">'+entries.map(([id,icon,name,cost,lv,mat,qty,desc])=>{const done=id==='houseRepair'?farm.buildings.house>0:!!farm.buildings[id];const locked=farm.level<lv;return `<div class="item-card"><div class="item-icon">${icon}</div><div class="item-info"><div class="item-name">${name}</div><div class="item-desc">${desc}<br>Seviye ${lv} · ${cost}💰 · ${qty}🪵</div></div><button class="item-action gold" ${done||locked?'disabled':''} onclick="buyBuilding('${id}',${cost},${lv},'${mat}',${qty})">${done?'Tamam':locked?`Lv.${lv}`:'Kur'}</button></div>`;}).join('')+'</div><div class="notice">Binalar yalnızca satın alındıktan sonra çiftliğe eklenir. Seviye şartını ve malzeme miktarını karşılamadan satın alma yapılamaz.</div><div class="section-title">🪴 Ev dekorasyonu</div><div class="panel-grid">'+[['bench','🪑','Ahşap bank',65,2],['flowerbed','🌷','Çiçeklik',45,2],['lamp','🏮','Bahçe feneri',85,4],['table','🍯','Mutfak masası',110,5]].map(([id,ic,n,c,l])=>`<div class="item-card"><div class="item-icon">${ic}</div><div class="item-info"><div class="item-name">${n}</div><div class="item-desc">Seviye ${l} · ${c}💰</div></div><button class="item-action gold" ${farm.level<l?'disabled':''} onclick="buyDecor('${id}',${c})">Al</button></div>`).join('')+'</div>';}
+function buyBuilding(id,cost,level,material,qty){if(farm.level<level)return toast(`Bu geliştirme seviye ${level} ile açılır.`);if(id==='houseRepair'&&farm.buildings.house>0||id!=='houseRepair'&&farm.buildings[id])return toast('Bu yapı zaten tamamlanmış.');mutateFarm(d=>{if(d.level<level||(id==='houseRepair'?d.buildings.house>0:!!d.buildings[id])||d.gold<cost||(d.inventory.materials[material]||0)<qty)return false;d.gold-=cost;d.inventory.materials[material]-=qty;if(id==='houseRepair'){d.buildings.house=1;updateQuest(d,'houseRepair',1);giveXP(d,55);}else{d.buildings[id]=1;giveXP(d,35);}return true;},'🏗️ Çiftlik geliştirmesi tamamlandı!');renderBuild();if(worldReady)rebuildFarmVisuals();}
+function buyDecor(id,cost){const levels={bench:2,flowerbed:2,lamp:4,table:5};if(!(id in levels))return;if(farm.level<levels[id])return toast(`Bu dekorasyon seviye ${levels[id]} ile açılır.`);mutateFarm(d=>{if(d.level<levels[id]||d.gold<cost)return false;d.gold-=cost;d.decor.push({id,at:Date.now()});return true;},'🌼 Dekorasyon çiftliğe eklendi.');renderBuild();if(worldReady)rebuildFarmVisuals();}
+const ANIMAL_BOOK={chicken:{name:'Tavuk',icon:'🐔',price:130,level:4,building:'coop',product:'egg',cooldown:105000,adultAfter:8*60*1000,breedPrice:90},cow:{name:'İnek',icon:'🐄',price:360,level:5,building:'barn',product:'milk',cooldown:190000,adultAfter:12*60*1000,breedPrice:150},sheep:{name:'Koyun',icon:'🐑',price:290,level:7,building:'barn',product:'wool',cooldown:170000,adultAfter:10*60*1000,breedPrice:120}};
+function animalIsAdult(a,now=Date.now()){const def=ANIMAL_BOOK[a.kind];return !!def&&now-(a.bornAt||0)>=def.adultAfter;}
+function renderAnimals(){
+ const now=Date.now(),list=Object.entries(farm.animals);let html='<div class="section-title">Çiftlikteki hayvanların</div>';
+ html+=list.length?list.map(([id,a])=>{const def=ANIMAL_BOOK[a.kind];if(!def)return '';const fed=(a.fedUntil||0)>now,adult=animalIsAdult(a,now),age=now-(a.bornAt||now),ready=adult&&fed&&now-Math.max(a.lastProductAt||0,a.fedAt||0)>=def.cooldown;const ageLabel=adult?'Yetişkin':`Yavru · %${Math.min(99,Math.floor(age/def.adultAfter*100))}`;const status=!adult?ageLabel:fed?'Yemli': 'Beslenmesi gerekiyor';const productText=!adult?'Büyümeye devam ediyor':ready?'Ürünü hazır':`Ürün için ${Math.max(0,Math.ceil((def.cooldown-(now-Math.max(a.lastProductAt||0,a.fedAt||0)))/1000))} sn`;
+ return `<div class="item-card"><div class="item-icon">${def.icon}</div><div class="item-info"><div class="item-name">${a.name||def.name}</div><div class="item-desc">${status} · ${productText}</div></div><button class="item-action" onclick="feedAnimal('${id}')">Yemle</button><button class="item-action gold" ${ready?'':'disabled'} onclick="collectAnimal('${id}')">Topla</button></div>`;}).join(''):'<div class="notice">Henüz hayvanın yok. Önce gerekli kümeyi veya ahırı kur, sonra hayvan satın al.</div>';
+ html+='<div class="section-title">🐣 Yavru büyüt</div><div class="panel-grid">';
+ for(const [kind,def] of Object.entries(ANIMAL_BOOK)){const adults=list.filter(([,a])=>a.kind===kind&&animalIsAdult(a,now));const readyParents=adults.filter(([,a])=>(a.fedUntil||0)>now&&(a.breedReadyAt||0)<=now);const canBreed=readyParents.length>=2;const buildingReady=!!farm.buildings[def.building];html+=`<div class="item-card"><div class="item-icon">${def.icon}</div><div class="item-info"><div class="item-name">${def.name} yavrusu</div><div class="item-desc">2 yetişkin ve yemlenmiş hayvan gerekir · ${def.breedPrice}💰</div></div><button class="item-action gold" ${canBreed&&buildingReady?'':'disabled'} onclick="breedAnimals('${kind}')">${canBreed?'Yavru al':adults.length<2?'2 yetişkin gerekli':'İkisini de yemle'}</button></div>`;}
+ html+='</div><div class="section-title">🐾 Yeni hayvan sahiplen</div><div class="panel-grid">';
+ for(const [k,a] of Object.entries(ANIMAL_BOOK)){const unlocked=farm.level>=a.level&&farm.buildings[a.building];html+=`<div class="item-card"><div class="item-icon">${a.icon}</div><div class="item-info"><div class="item-name">${a.name}</div><div class="item-desc">Seviye ${a.level} · ${a.price}💰 · ${a.building==='coop'?'Tavuk kümesi':'Ahır'} gerekir</div></div><button class="item-action gold" ${unlocked?'':'disabled'} onclick="buyAnimal('${k}')">${unlocked?'Al':`Lv.${a.level}`}</button></div>`;}
+ html+='</div><div class="notice">Hayvanlar 5 dakika boyunca yemli kalır. Ürün üretmeleri için yetişkin ve beslenmiş olmaları gerekir. İki yetişkin aynı tür hayvanı yemleyerek yavru büyütebilirsin; yavrular gerçek zamanla büyür.</div>';$('animalContent').innerHTML=html;
 }
-function buildHouse(){houseGroup.clear();const x=houseOrigin.x*VOX,z=houseOrigin.z*VOX,y=(getTerrainY(houseOrigin.x,houseOrigin.z)+1)*VOX;
-hc(houseGroup,7.2,.22,6.2,hm.dark,x,y,z);hc(houseGroup,7.2,2.8,.25,hm.wood,x,y+1.5,z-3);hc(houseGroup,7.2,2.8,.25,hm.wood,x,y+1.5,z+3);hc(houseGroup,.25,2.8,6.2,hm.wood,x-3.5,y+1.5,z);hc(houseGroup,.25,2.8,6.2,hm.wood,x+3.5,y+1.5,z);
-const a=hc(houseGroup,4.2,.22,7,hm.roof,x-1.25,y+3.05,z);a.rotation.z=-.48;const b=hc(houseGroup,4.2,.22,7,hm.roof,x+1.25,y+3.05,z);b.rotation.z=.48;hc(houseGroup,.9,2.1,.18,hm.dark,x,y+1.1,z+3.15);
-for(const wx of [-2.25,2.25]){hc(houseGroup,1.05,1,.12,hm.glass,x+wx,y+1.8,z+3.17);hc(houseGroup,1.12,.12,.16,hm.cream,x+wx,y+1.8,z+3.1);hc(houseGroup,.12,1.08,.16,hm.cream,x+wx,y+1.8,z+3.1);}
-hc(houseGroup,.65,1.4,.65,hm.stone,x+2.4,y+3.2,z-1.8);hc(houseGroup,2.4,.18,1.2,hm.wood,x,y+.2,z+3.9);
-// Interior partition walls create three visually distinct rooms.
-hc(houseGroup,.16,2.45,5.7,hm.wood,x-0.25,y+1.25,z-0.05);
-hc(houseGroup,3.0,2.45,.16,hm.wood,x+1.95,y+1.25,z-0.05);
-Object.entries(state.houseDecor||{}).forEach(([id,d],i)=>{
- const room=d.room||'living',pos=room==='bedroom'?{x:x-1.85,z:z-1.45}:room==='kitchen'?{x:x+1.85,z:z-1.45}:{x:x+1.65,z:z+1.45};
- const offset=(i%3-1)*.42;
- addHouseDecoration(d.kind||d,pos.x+offset,y+.3,pos.z+Math.floor(i/3)*.38);
-});}
-function addHouseDecoration(k,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);if(k==='bed'){hc(g,1.7,.35,2.2,new THREE.MeshStandardMaterial({color:0x7c3aed}),0,.35,0);hc(g,1.72,.2,.55,hm.cream,0,.62,-.7);}else if(k==='sofa'){hc(g,2,.55,.85,new THREE.MeshStandardMaterial({color:0x0f766e}),0,.55,0);hc(g,2,.7,.2,new THREE.MeshStandardMaterial({color:0x115e59}),0,.85,-.38);}else if(k==='table'){hc(g,1.5,.16,1.2,hm.dark,0,.85,0);for(let a of [-.55,.55])for(let b of [-.4,.4])hc(g,.12,.8,.12,hm.wood,a,.4,b);}else if(k==='plant'){hc(g,.45,.45,.45,hm.dark,0,.22,0);hc(g,.12,.85,.12,hm.green,0,.82,0);}else if(k==='lamp'){hc(g,.12,1.2,.12,hm.dark,0,.6,0);hc(g,.5,.5,.5,MATS.lamp,0,1.35,0);}else if(k==='rug')hc(g,2.3,.05,1.7,new THREE.MeshStandardMaterial({color:0xdc8a36}),0,.05,0);houseGroup.add(g);}
-function rebuildBuilds(){buildGroup.clear();Object.values(state.builds||{}).forEach(v=>{const g=new THREE.Group();if(v.kind==='tree')g.add(makeTreeModel());else if(v.kind==='flower')g.add(makeFlowerModel());else{const sz={wall:[1.35,1.5,.25],floor:[1.4,.18,1.4],roof:[1.5,.2,1.5],window:[.9,.9,.12],door:[.65,1.4,.16],fence:[1.35,.7,.12]}[v.kind]||[1,1,1];const material={wall:hm.wood,floor:hm.dark,roof:hm.roof,window:hm.glass,door:hm.dark,fence:hm.wood}[v.kind]||hm.wood;hc(g,...sz,material,0,sz[1]/2,0);}g.position.set(v.x*VOX,(getTerrainY(v.x,v.z)+1)*VOX,v.z*VOX);buildGroup.add(g);});buildHouse();}
-function chooseBuild(k){selectedBuild=k;buildMode='build';closeFeaturePanels();document.getElementById('buildToggle').textContent='🏡 İnşa';toast('Seçildi: '+k+' — dünyada yerleştir');}
-function closeFeaturePanels(){document.querySelectorAll('.feature-panel').forEach(x=>x.style.display='none');}
-function openBuildPanel(){closeFeaturePanels();document.getElementById('buildPanel').style.display='block';}
-function openAnimalPanel(){closeFeaturePanels();renderAnimalPanel();document.getElementById('animalPanel').style.display='block';}
-function openHomePanel(){closeFeaturePanels();renderDecorList();document.getElementById('homePanel').style.display='block';selectHouseRoom(selectedHouseRoom);}
-function openMachinePanel(){closeFeaturePanels();renderMachineList();document.getElementById('machinePanel').style.display='block';}
-function buildAtPlayer(k){const p=state.players[myRole],x=Math.round(p.x+Math.sin(camYaw)*2),z=Math.round(p.z+Math.cos(camYaw)*2),cost=buildCosts[k]||0;if((state.gold||0)<cost)return toast('Yeterli altın yok!');if(k==='raise'||k==='lower'){const ck=chunkKey(Math.floor(x/CHUNK_SIZE),Math.floor(z/CHUNK_SIZE)),old=getBlockOverride(x,z),y=Math.max(2,Math.min(MAX_Y,(old?.y||getTerrainY(x,z))+(k==='raise'?1:-1)));roomRef().child(`edits/${ck}/${x}_${z}`).set({y,type:'grass'});loadedChunks.delete(ck);updateChunksAround(p.x,p.z);}else roomRef().child('builds').push({kind:k,x,z,owner:myRole,createdAt:Date.now()});roomRef().child('gold').transaction(v=>(v||0)-cost);toast('🏗️ Yerleştirildi!');}
-function buyDecoration(k){const c=decoCosts[k];if((state.gold||0)<c)return toast('Yeterli altın yok!');roomRef().child('gold').transaction(v=>(v||0)-c);roomRef().child('houseDecor').push({kind:k,room:selectedHouseRoom,owner:myRole,createdAt:Date.now()});toast('🏡 '+({living:'Salona',bedroom:'Yatak odasına',kitchen:'Mutfağa'}[selectedHouseRoom]||'Eve')+' eklendi!');}
-function selectHouseRoom(room){
- selectedHouseRoom=room;
- document.querySelectorAll('.room-tabs button').forEach(b=>b.classList.toggle('active',b.textContent.includes(({living:'Salon',bedroom:'Yatak odası',kitchen:'Mutfak'}[room]))));
- const hint=document.getElementById('roomHint');if(hint)hint.textContent='Seçili oda: '+({living:'Salon',bedroom:'Yatak odası',kitchen:'Mutfak'}[room])+'. Eklediğiniz eşyalar iki oyuncuda da görünür.';
+function buyAnimal(kind){const a=ANIMAL_BOOK[kind],id='a_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);mutateFarm(d=>{if(!a||d.level<a.level||!d.buildings[a.building]||d.gold<a.price||Object.keys(d.animals).length>=24)return false;d.gold-=a.price;d.animals[id]={kind,name:({chicken:'Pıtırcık',cow:'Papatya',sheep:'Pamuk'}[kind]),bornAt:Date.now()-a.adultAfter-1000,fedUntil:0,fedAt:0,lastProductAt:0,breedReadyAt:0,x:kind==='chicken'?10:13,z:kind==='chicken'?-2:-7};return true;},'Yeni dostun çiftliğe katıldı!');renderAnimals();if(worldReady)rebuildAnimalVisuals();}
+function breedAnimals(kind){const def=ANIMAL_BOOK[kind],now=Date.now();if(!def)return;const id='baby_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);mutateFarm(d=>{if(!d.buildings[def.building]||d.gold<def.breedPrice||Object.keys(d.animals).length>=24)return false;const parents=Object.entries(d.animals).filter(([,a])=>a.kind===kind&&now-(a.bornAt||0)>=def.adultAfter&&(a.fedUntil||0)>now&&(a.breedReadyAt||0)<=now).slice(0,2);if(parents.length<2)return false;d.gold-=def.breedPrice;for(const [,a] of parents){a.breedReadyAt=now+10*60*1000;a.fedUntil=0;}d.animals[id]={kind,name:kind==='chicken'?'Civciv':kind==='cow'?'Buzağı':'Kuzu',bornAt:now,fedUntil:0,fedAt:0,lastProductAt:0,breedReadyAt:0,x:parents[0][1].x+.7,z:parents[0][1].z+.5};giveXP(d,18);return true;},'🐣 Çiftlikte yeni bir yavru dünyaya geldi!');renderAnimals();if(worldReady)rebuildAnimalVisuals();}
+function feedAnimal(id){mutateFarm(d=>{const a=d.animals[id];if(!a||!((d.inventory.materials.feed||0)>0)||(a.fedUntil||0)>Date.now())return false;d.inventory.materials.feed--;a.fedAt=Date.now();a.fedUntil=Date.now()+5*60*1000;return true;},'🌾 Hayvan yemlendi.');renderAnimals();}
+function collectAnimal(id){mutateFarm(d=>{const a=d.animals[id],def=ANIMAL_BOOK[a?.kind];if(!a||!def||!animalIsAdult(a,Date.now())||(a.fedUntil||0)<Date.now()||Date.now()-Math.max(a.lastProductAt||0,a.fedAt||0)<def.cooldown)return false;a.lastProductAt=Date.now();d.inventory.produce[def.product]=(d.inventory.produce[def.product]||0)+1;if(def.product==='egg')updateQuest(d,'eggsCollected',1);giveXP(d,10);return true;},'🐾 Hayvan ürünü toplandı.');renderAnimals();}
+const MACHINE_BOOK={mill:{name:'Değirmen',icon:'🌾',cost:480,level:7,seconds:75,input:'wheat',qty:3,output:'flour',outQty:1,xp:24},cheese:{name:'Peynir makinesi',icon:'🧀',cost:760,level:8,seconds:120,input:'milk',qty:2,output:'cheese',outQty:1,xp:32},oven:{name:'Fırın',icon:'🍞',cost:920,level:9,seconds:105,input:'flour',qty:2,output:'bread',outQty:2,xp:35}};
+function renderMachines(){const owned=Object.entries(farm.machines).filter(([,v])=>v);let html='<div class="section-title">⚙️ Kurulu makineler</div>';html+=owned.length?owned.map(([k])=>{const m=MACHINE_BOOK[k],job=farm.jobs.find(j=>j.machine===k);return `<div class="item-card"><div class="item-icon">${m.icon}</div><div class="item-info"><div class="item-name">${m.name}</div><div class="item-desc">${job?`Üretimde · ${Math.max(0,Math.ceil((job.startedAt+job.duration-Date.now())/1000))} sn kaldı`:`Tarif: ${m.qty} ${PRODUCT_BOOK[m.input]?.name||'Un'} → ${m.outQty} ${PRODUCT_BOOK[m.output]?.name}`}</div></div><button class="item-action" ${job?'disabled':''} onclick="startMachineJob('${k}')">${job?'Çalışıyor':'Üret'}</button></div>`;}).join(''):'<div class="notice">Henüz makinen yok. Değirmen seviye 7 ile açılır; makineler önce kurulmalı, sonra üretim başlatılmalıdır.</div>';
+html+='<div class="section-title">Makine satın al</div><div class="panel-grid">';for(const [k,m] of Object.entries(MACHINE_BOOK)){const bought=!!farm.machines[k],locked=farm.level<m.level;html+=`<div class="item-card"><div class="item-icon">${m.icon}</div><div class="item-info"><div class="item-name">${m.name}</div><div class="item-desc">Seviye ${m.level} · ${m.cost}💰 · ${m.seconds} sn üretim</div></div><button class="item-action gold" ${bought||locked?'disabled':''} onclick="buyMachine('${k}')">${bought?'Kurulu':locked?`Lv.${m.level}`:`${m.cost}💰`}</button></div>`;}
+html+='</div><div class="section-title">⏳ Devam eden işler</div>';html+=farm.jobs.length?farm.jobs.map(j=>`<div class="summary-row"><span>${MACHINE_BOOK[j.machine]?.icon||'⚙️'} ${MACHINE_BOOK[j.machine]?.name||j.machine}</span><b>${Math.max(0,Math.ceil((j.startedAt+j.duration-Date.now())/1000))} sn</b></div>`).join(''):'<div class="notice">Devam eden üretim yok.</div>';$('machineContent').innerHTML=html;}
+function buyMachine(k){const m=MACHINE_BOOK[k];if(!m)return;mutateFarm(d=>{if(d.level<m.level||d.gold<m.cost||d.machines[k])return false;d.gold-=m.cost;d.machines[k]=true;giveXP(d,25);return true;},`${m.name} kuruldu!`);renderMachines();if(worldReady)rebuildFarmVisuals();}
+function startMachineJob(k){const m=MACHINE_BOOK[k],id='job_'+Date.now().toString(36);mutateFarm(d=>{if(!m||!d.machines[k]||d.jobs.some(j=>j.machine===k))return false;const produce=d.inventory.produce[m.input]||0,crafted=d.inventory.crafted[m.input]||0;if(produce+crafted<m.qty)return false;let remaining=m.qty,take=Math.min(produce,remaining);d.inventory.produce[m.input]=produce-take;remaining-=take;if(remaining)d.inventory.crafted[m.input]=crafted-remaining;d.jobs.push({id,machine:k,startedAt:Date.now(),duration:m.seconds*1000});return true;},'⚙️ Üretim başladı.');renderMachines();}
+function finishJobs(){const now=Date.now(),done=farm.jobs.filter(j=>now>=j.startedAt+j.duration);if(!done.length)return;mutateFarm(d=>{const ids=new Set(done.map(j=>j.id));const completing=d.jobs.filter(x=>ids.has(x.id));if(!completing.length)return false;for(const j of completing){const m=MACHINE_BOOK[j.machine];if(!m)continue;d.inventory.crafted[m.output]=(d.inventory.crafted[m.output]||0)+m.outQty;giveXP(d,m.xp);if(j.machine==='mill')updateQuest(d,'flourMade',1);}d.jobs=d.jobs.filter(j=>!ids.has(j.id));return true;},'✨ Üretim tamamlandı, ürünlerin çantaya eklendi.');if($('machinePanel').style.display==='flex')renderMachines();}
+function renderJournal(){const q=currentQuest();$('journalContent').innerHTML=`<div class="section-title">Ana hikâye</div>${q?`<div class="item-card"><div class="item-icon">📜</div><div class="item-info"><div class="item-name">${q.title}</div><div class="item-desc">${q.desc}</div><div class="progress-track"><i style="width:${Math.min(100,((q.metric==='level'?farm.level:farm.questStats[q.metric]||0)/q.goal)*100)}%"></i></div></div></div>`:'<div class="notice">Ana hikâyenin ilk bölümü tamamlandı. Çiftliğini büyütmeye devam et!</div>'}<div class="section-title">Seviye yolculuğu</div>${LEVELS.map(l=>`<div class="summary-row"><span>Lv.${l.level} · ${l.title}<br><small style="color:#89927e">${l.unlocks.join(' · ')}</small></span><b>${farm.level>=l.level?'✓':'🔒'}</b></div>`).join('')}<div class="notice">Bir sonraki seviye için ${Math.max(0,xpNeed()-farm.xp)} XP gerekiyor. Hasat, görev ve üretim sana deneyim kazandırır.</div>`;}
+function completeQuestIfReady(d){let guard=0;while(d.questIndex<QUESTS.length&&guard++<QUESTS.length){const q=QUESTS[d.questIndex];const value=q.metric==='level'?d.level:(d.questStats[q.metric]||0);if(value<q.goal)break;d.gold+=q.reward;d.xp+=q.xp;while(d.level<10&&d.xp>=xpNeed(d.level)){d.xp-=xpNeed(d.level);d.level++;}d.level=Math.min(10,d.level);d.questIndex++;}}
+function giveXP(d,amount){d.xp+=Math.max(0,amount);while(d.level<10&&d.xp>=xpNeed(d.level)){d.xp-=xpNeed(d.level);d.level++;}d.level=Math.min(10,d.level);completeQuestIfReady(d);}
+function updateQuest(d,metric,amount=1){d.questStats[metric]=(d.questStats[metric]||0)+Math.max(0,amount);completeQuestIfReady(d);}
+/* Mutations are performed locally by default. In a shared room Firebase transaction runs the
+   same deterministic operation against the latest shared state, avoiding blind balance writes. */
+function mutateFarm(mutator,successMessage){
+ if(cloudRef&&cloudConnected){cloudRef.transaction(current=>{const draft=normalizeFarm(current||farm);const ok=mutator(draft);return ok===false?undefined:draft;},(err,committed,snap)=>{if(err){console.warn(err);toast('Bulut kaydı başarısız; yerel kayıt korundu.');return;}if(!committed){toast('İşlem için yeterli para, malzeme veya seviye yok.');return;}farm=normalizeFarm(snap.val());persist();refreshOpenPanels();if(successMessage)toast(successMessage);},false);return true;}
+ const draft=clone(farm);const ok=mutator(draft);if(ok===false){toast('İşlem için yeterli para, malzeme veya seviye yok.');return false;}farm=normalizeFarm(draft);persist();refreshOpenPanels();if(successMessage)toast(successMessage);return true;
 }
-function renderDecorList(){const e=document.getElementById('homeDecorList');if(e){const all=Object.values(state.houseDecor||{});e.textContent='Ortak ev eşyaları: '+all.length+' · Salon '+all.filter(d=>(d.room||'living')==='living').length+' · Yatak odası '+all.filter(d=>d.room==='bedroom').length+' · Mutfak '+all.filter(d=>d.room==='kitchen').length;}}
-function toggleHouseInterior(){insideHouse=!insideHouse;const p=state.players[myRole];if(insideHouse){p.x=houseOrigin.x;p.z=houseOrigin.z;p.y=getTerrainY(p.x,p.z)+1;camDist=5;toast('🏡 Evimize hoş geldiniz!');}else{p.x=houseOrigin.x+5;p.z=houseOrigin.z+5;p.y=getTerrainY(p.x,p.z)+1;camDist=10;toast('🌻 Bahçeye çıktınız!');}roomRef().child(`players/${myRole}`).update({x:p.x,z:p.z,y:p.y});}
-function feedAnimal(id){const a=state.animals?.[id];if(!a)return;const food=(a.kind==='cow'||a.kind==='sheep')?'wheat':'carrot';if((state.crops?.[food]||0)<1)return toast('Yem için '+food+' gerekli!');roomRef().child(`crops/${food}`).transaction(v=>Math.max(0,(v||0)-1));roomRef().child(`animals/${id}/fedAt`).set(Date.now());toast(a.name+' beslendi!');}
-function collectAnimalProduct(id){const a=state.animals?.[id];if(!a)return;if(!a.fedAt||Date.now()-a.fedAt>1200000)return toast('Önce hayvanı besleyin.');if(Date.now()-(a.lastProductAt||0)<60000)return toast('Ürün için biraz daha bekleyin.');const product={cow:'milk',sheep:'wool',chicken:'egg',duck:'egg'}[a.kind]||'egg';roomRef().child(`crafted/${product}`).transaction(v=>(v||0)+1);roomRef().child(`animals/${id}/lastProductAt`).set(Date.now());toast('Ürün toplandı: '+product);}
-function renderAnimalPanel(){const e=document.getElementById('animalList');if(!e)return;
- e.innerHTML=Object.entries(state.animals||{}).map(([id,a])=>{
- const age=Math.floor((Date.now()-(a.bornAt||Date.now()))/86400000),fed=a.fedAt&&Date.now()-a.fedAt<20*60*1000;
- const adult=age>=1;
- return `<div class="animal-row"><span>${({cow:'🐄',sheep:'🐑',chicken:'🐔',duck:'🦆'}[a.kind]||'🐾')} ${esc(a.name)} · ${age} gün ${fed?'🥕':''}</span><span><button onclick="feedAnimal('${id}')">Yemle</button><button onclick="collectAnimalProduct('${id}')">Ürün</button></span></div>`;
- }).join('')||'Henüz hayvan yok.';
- const kinds=['cow','sheep','chicken','duck'],icons={cow:'🐄',sheep:'🐑',chicken:'🐔',duck:'🦆'};
- e.innerHTML += `<div class="tiny-note">Eş hayvan satın al: ${kinds.map(k=>`<button onclick="buyMateAnimal('${k}')">${icons[k]} ${k==='cow'?'İnek':k==='sheep'?'Koyun':k==='chicken'?'Tavuk':'Ördek'} · 120💰</button>`).join(' ')}</div>`;
- e.innerHTML += `<div class="tiny-note">Yavru sahibi olmak için aynı türden iki yetişkin hayvanı besleyin. Üreme bekleme süresi: 5 dakika.</div>`;
- kinds.forEach(k=>{const pair=Object.entries(state.animals||{}).filter(([id,a])=>a.kind===k);if(pair.length>=2)e.innerHTML+=`<div class="animal-row"><span>${icons[k]} ${k} çifti (${pair.length})</span><button onclick="breedAnimals('${pair[0][0]}','${pair[1][0]}')">🐣 Yavru yap</button></div>`;});
+function refreshOpenPanels(){if($('shopPanel').style.display==='flex')renderShop();if($('inventoryPanel').style.display==='flex')renderInventory();if($('buildPanel').style.display==='flex')renderBuild();if($('animalPanel').style.display==='flex')renderAnimals();if($('machinePanel').style.display==='flex')renderMachines();if($('journalPanel').style.display==='flex')renderJournal();if($('homePanel').style.display==='flex')renderHomePanel();}
+/* 3D WORLD */
+let renderer=null,scene=null,camera=null,clock=null,worldReady=false,playerRig=null,houseRoofMesh=null,cropVisuals=null,animalVisuals=null,buildVisuals=null,decorVisuals=null,plotVisuals=null,plotMeshes=[],plotGroups=new Map(),groundMesh=null,houseInteriorGroup=null,interiorFurnitureGroup=null,interiorMode=false,exteriorVisibility=[],outsideHousePosition=null,homeRoom='living';
+let cameraYaw=0,cameraPitch=.28,cameraDistance=8.5,toolSwingUntil=0,draggingCamera=false,lastPointer={x:0,y:0},joy={x:0,y:0},joyActive=false,keys=new Set(),lastCloudMove=0,remoteData={};
+const mats={};
+function material(color,roughness=.9,extra={}){return new THREE.MeshStandardMaterial({color,roughness,...extra});}
+function addMesh(parent,geometry,mat,pos,scale,rot){const m=new THREE.Mesh(geometry,mat);if(pos)m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);parent.add(m);return m;}
+function group(parent,position=[0,0,0]){const g=new THREE.Group();g.position.set(...position);parent.add(g);return g;}
+function makeBox(parent,w,h,d,color,x,y,z,opts={}){return addMesh(parent,new THREE.BoxGeometry(w,h,d),material(color,opts.roughness??.9),[x,y,z]);}
+function buildGround(){
+ const geo=new THREE.PlaneGeometry(220,220,70,70);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;const colors=[];const c=new THREE.Color();
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);const dist=Math.hypot(x,z);const wave=(Math.sin(x*.055)+Math.cos(z*.047))*.12;const h=dist<43?0:Math.max(0,(dist-43)/70)*1.6+wave;pos.setY(i,h);const patch=(Math.sin(x*.22)*Math.cos(z*.19)+1)*.025;c.setRGB(.47+patch,.61+patch,.39+patch*.6);colors.push(c.r,c.g,c.b);}
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();groundMesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));groundMesh.position.y=-.12;groundMesh.receiveShadow=true;scene.add(groundMesh);
+ const hillMat=material(0x88ad7a);for(let i=0;i<12;i++){const a=i/12*Math.PI*2,r=67+(i%3)*5,h=8+(i%4)*2;const hill=addMesh(scene,new THREE.SphereGeometry(1,12,8),hillMat,[Math.cos(a)*r,h*.15,Math.sin(a)*r],[13,h,11]);hill.castShadow=false;}
 }
-
-function buyMateAnimal(kind){
- const cost=120;if((state.gold||0)<cost)return toast('Eş hayvan için 120 altın gerekli.');
- const names={cow:'Papatya',sheep:'Bulut',chicken:'Civciv',duck:'Duru'};
- const id='animal_'+Date.now();
- roomRef().child('gold').transaction(v=>(v||0)-cost);
- roomRef().child(`animals/${id}`).set({kind,name:names[kind]||'Yeni dost',fedAt:0,bornAt:Date.now()-86400000,lastProductAt:0,lastBreedAt:0,level:1});
- toast('🐾 Yeni hayvan çiftliğe katıldı!');renderAnimalPanel();
+function makePath(points,width=2.5,color=0xc9aa7b){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.015,p[1])));const verts=[],indices=[],steps=80;for(let i=0;i<=steps;i++){const t=i/steps,p=curve.getPoint(t),tan=curve.getTangent(t),n=new THREE.Vector3(-tan.z,0,tan.x).normalize().multiplyScalar(width/2);verts.push(p.x+n.x,p.y,p.z+n.z,p.x-n.x,p.y,p.z-n.z);if(i<steps){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(indices);g.computeVertexNormals();const mesh=new THREE.Mesh(g,material(color,1,{side:THREE.DoubleSide}));mesh.receiveShadow=true;scene.add(mesh);return mesh;}
+function makeFence(parent,x1,z1,x2,z2,step=2){const fence=group(parent);const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,z2-z1)/step));for(let i=0;i<=n;i++){const t=i/n,x=x1+(x2-x1)*t,z=z1+(z2-z1)*t;makeBox(fence,.16,1.05,.16,0x8c6746,x,.52,z);if(i<n){const t2=(i+.5)/n,mx=x1+(x2-x1)*t2,mz=z1+(z2-z1)*t2;const rail=makeBox(fence,.15,.13,step,0xb58a5d,mx,.72,mz);rail.rotation.y=Math.atan2(x2-x1,z2-z1);const rail2=makeBox(fence,.15,.13,step,0xb58a5d,mx,.38,mz);rail2.rotation.y=rail.rotation.y;}}return fence;}
+function makeHouse(){const g=group(scene,[-11,0,-7]);const wall=material(0xe1c99e),trim=material(0xf6e7c7),wood=material(0x80593f),roof=material(farm.buildings.house?0x9e6253:0x795c51),glass=material(0x9acbd0,.25,{metalness:.05});makeBox(g,8,4.5,6,0xceb58c,0,2.25,0);makeBox(g,8.1,.28,6.1,0x88694d,0,.18,0);makeBox(g,1.25,2.4,.2,wood,0,1.3,3.08);makeBox(g,.12,2.3,.24,0xe4c99b,-.55,1.3,3.2);for(const x of [-2.55,2.55]){makeBox(g,1.25,1.25,.18,glass,x,2.35,3.08);makeBox(g,1.38,.13,.2,trim,x,2.35,3.2);makeBox(g,.12,1.35,.2,trim,x,2.35,3.2);}const roofGeo=new THREE.BufferGeometry();const v=[-4.5,0,-3.5,4.5,0,-3.5,0,2.9,-3.5,-4.5,0,3.5,4.5,0,3.5,0,2.9,3.5];roofGeo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));roofGeo.setIndex([0,2,1,3,4,5,0,3,5,0,5,2,2,5,4,2,4,1]);roofGeo.computeVertexNormals();const r=new THREE.Mesh(roofGeo,roof);r.position.y=4.55;r.castShadow=true;g.add(r);houseRoofMesh=r;makeBox(g,8.8,.2,.22,trim,0,4.55,3.55);makeBox(g,2.5,.2,2.3,0x9b704c,0,.12,4.35);for(const x of [-1.05,1.05])makeBox(g,.16,1.8,.16,0xf4e1c0,x,.95,4.35);makeBox(g,2.4,.16,2.3,0xb78e67,0,1.9,4.35);return g;}
+function makeBarn(){const g=group(scene,[12,0,-7]);makeBox(g,8,4.5,7,0xb86d5e,0,2.25,0);makeBox(g,2.8,3.3,.2,0x7a493f,0,1.7,3.58);makeBox(g,.15,3.3,.25,0xe6caa7,-1.48,1.7,3.72);makeBox(g,.15,3.3,.25,0xe6caa7,1.48,1.7,3.72);const roofG=new THREE.ConeGeometry(5.4,3,4);roofG.rotateY(Math.PI/4);const rr=addMesh(g,roofG,material(0x765047),[0,5.2,0]);rr.scale.set(1.12,1,1);makeBox(g,.6,.6,.3,0xf3dfc0,0,4.3,3.7);return g;}
+function makeShed(){const g=group(scene,[5,0,-13]);makeBox(g,4.4,3.1,4,0xd3b98f,0,1.55,0);makeBox(g,1.35,2.2,.15,0x806047,0,1.1,2.05);makeBox(g,.95,.62,.78,0x956d49,-1.25,.34,.92);makeBox(g,1.02,.1,.84,0xb58a5d,-1.25,.7,.92);makeBox(g,.12,.7,.08,0x79563a,-1.25,.35,1.34);const roof=addMesh(g,new THREE.ConeGeometry(3.4,1.6,4),material(0x9b6e50),[0,3.8,0]);roof.rotation.y=Math.PI/4;return g;}
+function makeTree(x,z,scale=1,fruit=false){const g=group(scene,[x,0,z]);const trunk=addMesh(g,new THREE.CylinderGeometry(.22,.34,2.6,8),material(0x8b6242),[0,1.3,0]);trunk.castShadow=true;const greens=[0x719565,0x80a66e,0x92ad77];for(let i=0;i<5;i++){const leaf=addMesh(g,new THREE.IcosahedronGeometry(1,1),material(greens[i%3]),[(Math.sin(i*2.1)*.65),2.7+(i%3)*.45,Math.cos(i*2.1)*.55],[.85,.9,.85]);leaf.castShadow=true;}if(fruit){const fm=material(0xd86d58);for(let i=0;i<6;i++)addMesh(g,new THREE.SphereGeometry(.12,8,8),fm,[Math.sin(i*2.4)*.9,2.45+(i%3)*.35,Math.cos(i*2.4)*.75]);}g.scale.setScalar(scale);return g;}
+function makeFlower(x,z,color=0xe99a91){const g=group(scene,[x,0,z]);addMesh(g,new THREE.CylinderGeometry(.025,.035,.45,6),material(0x65865b),[0,.22,0]);for(let i=0;i<5;i++)addMesh(g,new THREE.SphereGeometry(.11,8,8),material(color),[Math.cos(i*Math.PI*2/5)*.13,.48,Math.sin(i*Math.PI*2/5)*.13],[1,.72,1]);addMesh(g,new THREE.SphereGeometry(.075,8,8),material(0xe6b85e),[0,.5,0]);return g;}
+function makeFarmWorld(){buildGround();makePath([[0,18],[0,12],[-1,8],[-4,5],[-7,1],[-11,-1]],2.2);makePath([[0,11],[5,9],[8,4],[12,0]],1.8);makeHouse();makeBarn();makeShed();
+ // The playable homestead remains open. Trees start outside the working yard.
+ const treePoints=[[-28,-20],[-25,20],[27,-22],[30,18],[-32,5],[33,5],[-20,30],[21,31],[-35,-8],[36,-12]];treePoints.forEach((p,i)=>makeTree(p[0],p[1],.85+(i%3)*.13,i%3===0));
+ // Clear field beds: the first three are tilled as the grandfather's prepared starter beds.
+ const xs=[-4.8,-2.4,0,2.4],zs=[2,4.4,6.8,9.2];let slot=0;plotMeshes=[];plotGroups.clear();plotVisuals.clear();for(let zi=0;zi<zs.length;zi++)for(let xi=0;xi<xs.length;xi++){const id=`p${slot}`,x=xs[xi],z=zs[zi];const g=group(plotVisuals,[x,0,z]);const border=makeBox(g,1.95,.18,1.85,0x8c6c4d,0,.02,0);border.position.y=.04;const soil=makeBox(g,1.72,.14,1.62,slot<3?0x8a6545:0x9e7a58,0,.12,0);soil.position.y=.14;for(let r=-1;r<=1;r++)makeBox(g,1.5,.035,.045,0xb28b61,0,.24,r*.48);const hit=addMesh(g,new THREE.PlaneGeometry(1.85,1.75),new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide}),[0,.25,0],null,[-Math.PI/2,0,0]);hit.userData.plotId=id;plotMeshes.push(hit);g.userData={id,x,z,soil,initiallyTilled:slot<3};plotGroups.set(id,g);slot++;}
+ // Delicate farm fence with an open gate.
+ makeFence(scene,-9,-2,-9,12,2);makeFence(scene,-9,12,5,12,2);makeFence(scene,5,12,5,-2,2);makeFence(scene,-9,-2,-2,-2,2);makeFence(scene,2,-2,5,-2,2);
+ // The front gate and decorative sign.
+ const sign=group(scene,[-1,0,14]);makeBox(sign,2.5,1.4,.22,0x8d6648,0,1.55,0);makeBox(sign,2.25,1.1,.05,0xe9d5ae,0,1.55,.14);makeBox(sign,.15,1.7,.15,0x79583e,-.9,.65,0);makeBox(sign,.15,1.7,.15,0x79583e,.9,.65,0);
+ // Small garden and flowers, not a forest.
+ const flowerColors=[0xe99a91,0xe6b85e,0xa997c5,0xfff0cf];for(let i=0;i<26;i++){const x=-16+(i%13)*1.15,z=4+Math.floor(i/13)*1.4;makeFlower(x,z,flowerColors[i%4]);}
+ // Small market stall and selling counter.
+ const market=group(scene,[-11,0,0]);makeBox(market,3.2,1.7,2.2,0xe0c69c,0,.85,0);makeBox(market,3.6,.2,2.5,0xa96f58,0,1.85,0);makeBox(market,1.1,.9,.15,0x8b6244,0,.45,1.15);for(const x of [-1.2,1.2])makeBox(market,.12,2.4,.12,0x8a6548,x,1.2,0);
+ const sell=group(scene,[7,0,11]);makeBox(sell,2.6,.9,1.4,0x9a714d,0,.55,0);makeBox(sell,2.8,.15,1.55,0xe4c28e,0,1.05,0);makeBox(sell,1.6,.55,.1,0xf7e9c9,0,1.48,-.58);
+ const well=group(scene,[5,0,1]);addMesh(well,new THREE.CylinderGeometry(1.0,1.05,.8,12),material(0x978975),[0,.4,0]);addMesh(well,new THREE.CylinderGeometry(.7,.7,.05,12),material(0x6f9da0),[0,.83,0]);makeBox(well,.12,2,.12,0x805d40,-1.1,1.5,0);makeBox(well,.12,2,.12,0x805d40,1.1,1.5,0);makeBox(well,2.5,.15,.15,0x805d40,0,2.5,0);
 }
-function breedAnimals(id1,id2){
- const animals=state.animals||{},a=animals[id1],b=animals[id2];if(!a||!b||a.kind!==b.kind)return toast('Aynı türden iki hayvan gerekli.');
- const now=Date.now(),ageA=(now-(a.bornAt||now))/86400000,ageB=(now-(b.bornAt||now))/86400000;
- if(ageA<1||ageB<1)return toast('Yavrulayabilmeleri için yetişkin olmaları gerekiyor.');
- if(!a.fedAt||!b.fedAt||now-a.fedAt>1200000||now-b.fedAt>1200000)return toast('Önce iki hayvanı da besleyin.');
- if(now-(a.lastBreedAt||0)<300000||now-(b.lastBreedAt||0)<300000)return toast('Bu çiftin yeniden yavrulaması için 5 dakika bekleyin.');
- const babyNames={cow:'Buzağı',sheep:'Kuzu',chicken:'Civciv',duck:'Ördek yavrusu'};
- const id='baby_'+now;
- const updates={};updates[`animals/${id}`]={kind:a.kind,name:babyNames[a.kind]||'Yavru',bornAt:now,fedAt:0,lastProductAt:0,lastBreedAt:0,level:1,parent1:id1,parent2:id2};
- updates[`animals/${id1}/lastBreedAt`]=now;updates[`animals/${id2}/lastBreedAt`]=now;
- roomRef().update(updates).then(()=>toast('🎉 '+babyNames[a.kind]+' dünyaya geldi!')).catch(()=>toast('Yavru kaydedilemedi.'));
+function makeCharacter(cfg){const root=new THREE.Group();const skin=material(0xf1c7a6),shirt=material(cfg.color||0x6f91b5),pants=material(0x596779),hair=material(cfg.hairColor||0x60452f),shoe=material(0x72523c),white=material(0xfffdf5),dark=material(0x30353c),blush=material(0xe99a91);
+ const body=addMesh(root,new THREE.CapsuleGeometry(.36,.56,5,10),shirt,[0,1.25,0],[1,.98,.82]);body.castShadow=true;const belt=makeBox(root,.62,.12,.55,0x8a6948,0,.92,0);
+ const head=group(root,[0,2.27,0]);addMesh(head,new THREE.SphereGeometry(.43,20,16),skin,[0,0,0],[.93,1.02,.88]);
+ for(const x of [-.15,.15]){addMesh(head,new THREE.SphereGeometry(.075,12,10),white,[x,.06,.34]);addMesh(head,new THREE.SphereGeometry(.038,10,8),dark,[x,.05,.405]);addMesh(head,new THREE.SphereGeometry(.07,10,8),blush,[x*1.7,-.13,.3],[1,.55,.35]);}
+ // Friendly smile and soft hair cap.
+ const smile=addMesh(head,new THREE.TorusGeometry(.10,.018,6,18,Math.PI),dark,[0,-.18,.36]);smile.rotation.z=Math.PI;
+ addMesh(head,new THREE.SphereGeometry(.44,16,12,0,Math.PI*2,0,Math.PI*.54),hair,[0,.18,-.01],[1,1,.96]);
+ if(cfg.hair==='long'){for(const x of [-.37,.37])addMesh(head,new THREE.SphereGeometry(.16,12,10),hair,[x,-.23,-.05],[.95,1.9,1]);}
+ else {addMesh(head,new THREE.SphereGeometry(.22,12,10),hair,[0,.35,-.23],[1,.75,1]);}
+ if(cfg.hat==='flower'){for(let i=0;i<5;i++)addMesh(head,new THREE.SphereGeometry(.09,10,8),material(0xe99a91),[Math.cos(i*Math.PI*2/5)*.15,.49+Math.sin(i*Math.PI*2/5)*.08,.1]);addMesh(head,new THREE.SphereGeometry(.06,8,8),material(0xe9b85e),[0,.49,.16]);}
+ if(cfg.hat==='straw'){addMesh(head,new THREE.CylinderGeometry(.58,.58,.11,16),material(0xe4c27c),[0,.42,0]);addMesh(head,new THREE.CylinderGeometry(.36,.4,.27,14),material(0xe4c27c),[0,.55,0]);}
+ const arms=[],legs=[];for(const side of [-1,1]){const arm=group(root,[side*.43,1.55,0]);addMesh(arm,new THREE.CapsuleGeometry(.12,.5,4,8),shirt,[0,-.32,0]);addMesh(arm,new THREE.SphereGeometry(.14,10,8),skin,[0,-.65,.02]);arms.push(arm);const leg=group(root,[side*.2,.82,0]);addMesh(leg,new THREE.CapsuleGeometry(.13,.55,4,8),pants,[0,-.31,0]);addMesh(leg,new THREE.BoxGeometry(.28,.17,.45),shoe,[0,-.64,.08]);legs.push(leg);}
+ const held={};
+ held.hoe=group(arms[1],[0,-.72,.1]);addMesh(held.hoe,new THREE.CylinderGeometry(.035,.045,.9,7),material(0x8b6748),[0,-.28,0]);const hoeHead=makeBox(held.hoe,.52,.12,.16,0x9aa6a7,0,-.72,0);hoeHead.rotation.z=-.25;
+ held.water=group(arms[1],[0,-.73,.12]);makeBox(held.water,.36,.32,.32,0x7da8b0,0,-.18,0);const spout=addMesh(held.water,new THREE.CylinderGeometry(.045,.07,.33,8),material(0x7da8b0),[.22,-.12,.05]);spout.rotation.z=-Math.PI/2;addMesh(held.water,new THREE.TorusGeometry(.16,.035,6,12,Math.PI),material(0x7da8b0),[0,.02,-.03]);
+ held.harvest=group(arms[1],[0,-.78,.12]);addMesh(held.harvest,new THREE.CylinderGeometry(.18,.25,.38,10,1,true),material(0xb78b58),[0,-.16,0]);makeBox(held.harvest,.45,.08,.45,0x9a714d,0,.05,0);
+ held.seed=group(arms[1],[0,-.76,.12]);makeBox(held.seed,.28,.34,.2,0xd5b879,0,-.15,0);makeBox(held.seed,.18,.05,.22,0x9d7948,0,.05,0);
+ Object.values(held).forEach(g=>g.visible=false);
+ return {root,head,body,arms,legs,held,walkPhase:Math.random()*3};}
+function rebuildPlayer(){if(!scene)return;if(playerRig)scene.remove(playerRig.root);playerRig=makeCharacter({color:avatar.color,hair:avatar.hair,hat:avatar.hat});scene.add(playerRig.root);updateHeldTool();updateCharacterPosition();}
+function updateHeldTool(){if(!playerRig?.held)return;for(const [kind,obj] of Object.entries(playerRig.held))obj.visible=kind===activeTool;}
+function updateCharacterPosition(){if(playerRig){playerRig.root.position.set(player.x,player.y,player.z);playerRig.root.rotation.y=player.yaw;}}
+function makeAnimal(kind){const g=new THREE.Group();if(kind==='chicken'){addMesh(g,new THREE.SphereGeometry(.42,14,12),material(0xfff5e5),[0,.55,0],[1,.9,1.15]);addMesh(g,new THREE.SphereGeometry(.24,12,10),material(0xfff5e5),[0,.92,.38]);addMesh(g,new THREE.ConeGeometry(.12,.25,5),material(0xe0a04d),[0,.8,.64],[1,1,1],[Math.PI/2,0,0]);addMesh(g,new THREE.SphereGeometry(.1,10,8),material(0xd96f65),[0,1.17,.34]);for(const x of [-.09,.09])addMesh(g,new THREE.SphereGeometry(.035,8,8),material(0x333333),[x,.96,.58]);for(const x of [-.17,.17])addMesh(g,new THREE.CylinderGeometry(.035,.04,.32,6),material(0xd99b4f),[x,.16,.02]);}
+ else if(kind==='cow'){addMesh(g,new THREE.SphereGeometry(.7,14,12),material(0xfaf5e8),[0,.9,0],[1.35,.8,1]);addMesh(g,new THREE.SphereGeometry(.38,12,10),material(0xfaf5e8),[0,1.35,.72]);addMesh(g,new THREE.SphereGeometry(.25,10,8),material(0xe6aaa0),[0,1.18,1.02],[1,.7,.7]);const spot=material(0x66534b);for(const p of [[-.55,1.15,.1],[.5,1.12,-.28],[.15,.55,-.45]])addMesh(g,new THREE.SphereGeometry(.22,8,8),spot,p,[1,.7,.7]);for(const x of [-.42,.42])for(const z of [-.4,.42])addMesh(g,new THREE.CylinderGeometry(.09,.1,.62,7),material(0x6e5d4a),[x,.33,z]);}
+ else{addMesh(g,new THREE.SphereGeometry(.62,14,12),material(0xf3eee0),[0,.78,0],[1.25,.9,1]);addMesh(g,new THREE.SphereGeometry(.29,12,10),material(0xf4eee1),[0,1.22,.62]);for(let i=0;i<7;i++)addMesh(g,new THREE.SphereGeometry(.3,10,8),material(0xfffaf0),[Math.sin(i*2.4)*.48,.95+Math.cos(i*1.7)*.35,Math.cos(i*2.4)*.44]);for(const x of [-.35,.35])for(const z of [-.35,.35])addMesh(g,new THREE.CylinderGeometry(.08,.09,.5,7),material(0x6e5d4a),[x,.25,z]);}
+ return g;}
+function disposeGroup(group){while(group.children.length){const child=group.children[0];group.remove(child);child.traverse?.(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});}}
+function rebuildCropVisuals(){disposeGroup(cropVisuals);for(const [id,p] of Object.entries(farm.plots)){const def=CROP_BOOK[p.kind];if(!def)continue;const progress=plotProgress(p);const base=group(cropVisuals,[p.x,0,p.z]);const height=.25+progress*.85;const leafMat=material(0x63945b),fruitMat=material(def.color);for(let i=0;i<3;i++){const stem=addMesh(base,new THREE.CylinderGeometry(.035,.055,height,6),leafMat,[(i-1)*.18,height/2+.22,0]);stem.rotation.z=(i-1)*.13;addMesh(base,new THREE.SphereGeometry(.16+progress*.06,9,8),leafMat,[(i-1)*.22,height*.6+.22,(i%2)*.12],[1,.48,1]);}if(progress>.55){for(let i=0;i<(p.kind==='wheat'?4:2);i++){const y=.45+progress*.66+(i%2)*.13;addMesh(base,new THREE.SphereGeometry(p.kind==='wheat'?.075:.15,8,8),fruitMat,[(i-1.5)*.13,y,.1]);}}}}
+function rebuildAnimalVisuals(){disposeGroup(animalVisuals);for(const [id,a] of Object.entries(farm.animals)){const model=makeAnimal(a.kind);const def=ANIMAL_BOOK[a.kind],age=Math.max(0,Date.now()-(a.bornAt||0));const scale=def&&age<def.adultAfter?(0.52+0.48*(age/def.adultAfter)):1;model.scale.setScalar(scale);model.position.set(a.x??13,0,a.z??-7);model.userData.id=id;animalVisuals.add(model);}}
+function refreshPlotSoil(){for(const [id,g] of plotGroups){const tilled=!!farm.tilled?.[id]||g.userData.initiallyTilled;if(g.userData.soil?.material?.color)g.userData.soil.material.color.set(tilled?0x765238:0x9e7a58);}}
+function rebuildFarmVisuals(){if(!worldReady)return;refreshPlotSoil();rebuildCropVisuals();rebuildAnimalVisuals();rebuildInteriorFurniture();disposeGroup(buildVisuals);disposeGroup(decorVisuals);if(houseRoofMesh)houseRoofMesh.material.color.set(farm.buildings.house?0x9e6253:0x795c51);if(farm.buildings.house){const porch=group(buildVisuals,[-11,0,-7]);makeBox(porch,8.3,.14,2.2,0xb99068,0,.1,4.2);for(const x of [-3.7,3.7])makeBox(porch,.16,2.2,.16,0xf5e3c3,x,1.1,5.1);}
+ if(farm.buildings.stonePath){const path=group(buildVisuals,[0,0,0]);for(let i=0;i<7;i++){const x=-10+i*2.2;makeBox(path,1.85,.12,1.3,0x9c988b,x,.035,-.9);makeBox(path,1.85,.12,1.3,0xb0aa9b,x,.035,.55);}}
+ if(farm.buildings.fence){makeFence(buildVisuals,-13,13,7,13,2);makeFence(buildVisuals,7,13,7,-1,2);}
+ if(farm.buildings.coop){const c=group(buildVisuals,[15,0,2]);makeBox(c,5,2.8,4,0xd7b88e,0,1.4,0);const r=addMesh(c,new THREE.ConeGeometry(3.4,1.7,4),material(0x9a6a55),[0,3.1,0]);r.rotation.y=Math.PI/4;makeBox(c,1.5,1.7,.12,0x76563e,0,.85,2.05);}
+ if(farm.buildings.barn){/* main barn already exists; repair details */const flag=group(buildVisuals,[12,0,-7]);makeBox(flag,1.2,.18,.18,0xf2dfbd,0,4.2,3.65);}
+ if(farm.buildings.orchard){for(let i=0;i<6;i++)makeTreeAtGroup(buildVisuals,19+(i%3)*4,Math.floor(i/3)*5+2,true);}
+ if(farm.buildings.garage){const g=group(buildVisuals,[21,0,-10]);makeBox(g,6,3.5,5,0xb9a17d,0,1.75,0);makeBox(g,3.5,2.4,.15,0x795d45,0,1.2,2.55);}
+ if(farm.buildings.greenhouse){const g=group(buildVisuals,[19,0,12]);makeBox(g,8,3.4,5,0x8fb5a0,.0,1.7,0);for(const x of [-4,0,4])makeBox(g,.1,3.5,.12,0xf4e7c8,x,1.75,0);makeBox(g,8,.12,5,0x9fc8c5,0,3.45,0);}
+ for(const d of farm.decor){if(d.id==='flowerbed'){for(let i=0;i<5;i++)makeFlowerAtGroup(decorVisuals,-16+i*.5,0,2.5);}else if(d.id==='bench'){const g=group(decorVisuals,[-15,0,1]);makeBox(g,2,.18,.55,0x9d7653,0,.65,0);for(const x of [-.8,.8])makeBox(g,.16,.7,.16,0x72533a,x,.32,0);}else if(d.id==='lamp'){const g=group(decorVisuals,[8,0,3]);makeBox(g,.13,1.8,.13,0x75563b,0,.9,0);addMesh(g,new THREE.SphereGeometry(.25,10,8),material(0xf4d889,.2,{emissive:0xe4b94d,emissiveIntensity:.35}),[0,1.95,0]);}else if(d.id==='table'){const g=group(decorVisuals,[-8,0,-3]);makeBox(g,1.8,.14,1.2,0x9a7652,0,.9,0);for(const x of [-.7,.7])for(const z of [-.4,.4])makeBox(g,.12,.9,.12,0x7a5840,x,.45,z);}}
 }
-function buyMachine(k){const c=machineCosts[k];if((state.gold||0)<c)return toast('Yeterli altın yok!');roomRef().child('gold').transaction(v=>(v||0)-c);roomRef().child('placed').push({type:k,x:Math.round(state.players[myRole].x+2),z:Math.round(state.players[myRole].z+1)});toast('Makine kuruldu!');}
-function renderMachineList(){const n={mill:'Değirmen',cheese:'Peynir makinesi',oven:'Fırın',juicer:'Meyve sıkacağı'},e=document.getElementById('machineList');if(e)e.innerHTML=Object.values(state.placed||{}).filter(p=>n[p.type]).map(p=>`<div class="animal-row">${n[p.type]} <button onclick="runMachine('${p.type}')">Üret</button></div>`).join('')||'Henüz makine kurulmadı.';}
-function runMachine(k){const r={mill:{i:'wheat',n:2,o:'flour'},cheese:{i:'milk',n:1,o:'cheese'},oven:{i:'flour',n:1,o:'bread'},juicer:{i:'apple',n:2,o:'juice'}}[k];if(!r)return;const bucket=(state.crops?.[r.i]||0)>=r.n?'crops':'crafted';if((state[bucket]?.[r.i]||0)<r.n)return toast('Malzeme eksik!');roomRef().child(`${bucket}/${r.i}`).transaction(v=>Math.max(0,(v||0)-r.n));roomRef().child(`crafted/${r.o}`).transaction(v=>(v||0)+1);toast('Üretim tamamlandı!');}
-
-// Firebase'deki yavrular ve satın alınan hayvanlar için ek görsel modeller.
-const savedAnimalGroup=new THREE.Group();scene.add(savedAnimalGroup);
-function rebuildSavedAnimalModels(){
- savedAnimalGroup.clear();
- const anchors={cow:[6,-8],sheep:[10,4],chicken:[-9,-2],duck:[-13,5]};
- Object.entries(state.animals||{}).forEach(([id,a],i)=>{
-  if(['cow1','sheep1','chicken1','duck1'].includes(id))return;
-  let model=a.kind==='cow'?makeCow():a.kind==='sheep'?makeSheep():a.kind==='chicken'?makeChicken():makeDuck();
-  const g=model.root||model;const base=anchors[a.kind]||[12,10];g.position.set((base[0]+(i%4)*1.3)*VOX,(getTerrainY(base[0],base[1])+0.5)*VOX,(base[1]+Math.floor(i/4)*1.3)*VOX);
-  const age=Math.max(0,(Date.now()-(a.bornAt||Date.now()))/86400000),scale=Math.min(1,Math.max(.38,.38+age*.12));g.scale.setScalar(scale);savedAnimalGroup.add(g);
- });
+function makeTreeAtGroup(parent,x,z,fruit){const temporary=group(scene,[0,0,0]),obj=makeTree(x,z,.9,fruit);temporary.add(obj);parent.add(obj);obj.position.set(x,0,z);scene.remove(temporary);return obj;}
+function makeFlowerAtGroup(parent,x,z,color){const g=makeFlower(x,z,color);scene.remove(g);parent.add(g);g.position.set(x,0,z);return g;}
+function buildHouseInterior(){
+ houseInteriorGroup=group(scene,[0,0,0]);houseInteriorGroup.visible=false;
+ const floor=makeBox(houseInteriorGroup,18,.24,14,0xd8c29f,0,-.13,0);floor.receiveShadow=true;
+ const wallColor=0xe8d9bd,trim=0x9c7855;
+ makeBox(houseInteriorGroup,.32,3.8,14,wallColor,-9,1.9,0);makeBox(houseInteriorGroup,.32,3.8,14,wallColor,9,1.9,0);makeBox(houseInteriorGroup,18,3.8,.32,wallColor,0,1.9,-7);
+ makeBox(houseInteriorGroup,7.3,3.8,.32,wallColor,-5.35,1.9,7);makeBox(houseInteriorGroup,7.3,3.8,.32,wallColor,5.35,1.9,7);
+ // Three practical rooms: living room on the left, kitchen rear-right, bedroom front-right.
+ makeBox(houseInteriorGroup,.2,3.2,5.2,0xd6c3a6,0,1.6,-4.4);makeBox(houseInteriorGroup,.2,3.2,5.2,0xd6c3a6,0,1.6,4.4);
+ makeBox(houseInteriorGroup,8.8,3.2,.2,0xd6c3a6,4.5,1.6,0);
+ // Wide door openings and soft beams make the layout readable from the third-person camera.
+ makeBox(houseInteriorGroup,18,.2,.3,trim,0,3.82,0);makeBox(houseInteriorGroup,.18,3.5,14,trim,-8.78,1.75,0);makeBox(houseInteriorGroup,.18,3.5,14,trim,8.78,1.75,0);
+ // Rugs distinguish each room before any furniture is purchased.
+ makeBox(houseInteriorGroup,6.5,.035,7.5,0xb77d68,-4.35,.02,0);
+ makeBox(houseInteriorGroup,7.2,.035,5.6,0x9db6a0,4.45,.02,-3.55);
+ makeBox(houseInteriorGroup,7.2,.035,5.6,0xb7a0c0,4.45,.02,3.55);
+ const picture=makeBox(houseInteriorGroup,2.1,1.35,.08,0xc9ad7b,-3.8,2.55,-6.78);picture.rotation.z=.04;
+ interiorFurnitureGroup=group(houseInteriorGroup,[0,0,0]);rebuildInteriorFurniture();
 }
-
-function syncFeatureVisuals(){rebuildSavedAnimalModels();rebuildBuilds();renderDecorList();renderMachineList();if(document.getElementById('animalPanel').style.display==='block')renderAnimalPanel();}
-for(let i=0;i<16;i++){const x=18+(i%4)*2.6,z=-12+Math.floor(i/4)*2.6,t=makeTreeModel();t.position.set(x*VOX,(getTerrainY(x,z)+1)*VOX,z*VOX);natureGroup.add(t);}
-for(let i=0;i<24;i++){const x=-14+(i%6)*1.1,z=7+Math.floor(i/6)*1.1,f=makeFlowerModel([0xf472b6,0xfacc15,0xa78bfa,0xffffff][i%4]);f.position.set(x*VOX,(getTerrainY(x,z)+1)*VOX,z*VOX);natureGroup.add(f);}
-buildHouse();
-
-    function resize() {
-        renderer.setSize(window.innerWidth, window.innerHeight); camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
-        const r = ccCanvas.getBoundingClientRect(); if (r.width && r.height) { ccRen.setSize(r.width, r.height, false); ccCam.aspect = r.width / r.height; ccCam.updateProjectionMatrix(); }
-    }
-    window.addEventListener('resize', resize); resize();
-
-    let prev = performance.now(), lastCropVisual = 0, renderErrorShown = false;
-    window.addEventListener('error', e => { console.error('Oyun hatası:', e.error || e.message); if (!renderErrorShown && document.getElementById('gameRoot').style.display === 'block') { renderErrorShown = true; toast('Bir oyun bileşeni yüklenemedi; sayfayı yenileyip tekrar dene.'); } });
-    function loop(now) {
-        requestAnimationFrame(loop);
-        const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-        const sec = now * 0.001;
-        if (now-lastCropVisual>5000) { lastCropVisual=now; rebuildCropPlots(); }
-
-        ccChar.root.rotation.y = ccYaw;
-        ccRen.render(ccScene, ccCam);
-
-        if (document.getElementById('gameRoot').style.display === 'block') {
-            // 40 dk gün (30 dk gündüz + 10 dk gece)
-            const el = ((Date.now() - (state.dayStartMs || Date.now())) % DAY_CYCLE_MS + DAY_CYCLE_MS) % DAY_CYCLE_MS;
-            const isDay = el < DAY_MS, f = isDay ? 1 : 0.14;
-            scene.background = new THREE.Color().lerpColors(new THREE.Color(0x090d16), new THREE.Color(0x7dd3fc), f);
-            scene.fog.color.copy(scene.background);
-            hemi.intensity = 0.3 + f * 0.78; sun.intensity = 0.15 + f * 1.05;
-            MATS.lamp.emissiveIntensity = isDay ? 0.3 : 2.5;
-            const rem = Math.max(0, (isDay ? DAY_MS - el : DAY_CYCLE_MS - el));
-            document.getElementById('clockTxt').textContent = `${isDay ? '☀️' : '🌙'} ${String(Math.floor(rem/60000)).padStart(2,'0')}:${String(Math.floor((rem%60000)/1000)).padStart(2,'0')}`;
-
-            const me = state.players[myRole];
-            if (me) {
-                let mx = joyVec.x, mz = joyVec.y;
-                if (keys.has('w') || keys.has('arrowup')) mz -= 1;
-                if (keys.has('s') || keys.has('arrowdown')) mz += 1;
-                if (keys.has('a') || keys.has('arrowleft')) mx -= 1;
-                if (keys.has('d') || keys.has('arrowright')) mx += 1;
-                const mag = Math.hypot(mx, mz);
-                if (mag > 0.05) {
-                    mx /= Math.max(1, mag); mz /= Math.max(1, mag);
-                    const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
-                    const wx = mx * cos + mz * sin, wz = -mx * sin + mz * cos;
-                    me.x = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, me.x + wx * dt * 10));
-                    me.z = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, me.z + wz * dt * 10));
-                    me.yaw = Math.atan2(wx, wz);
-                    updateChunksAround(me.x, me.z);
-                    if (Date.now() - lastSync > 140) { lastSync = Date.now(); roomRef().child(`players/${myRole}`).update({ x: me.x, y: me.y, z: me.z, yaw: me.yaw }); }
-                }
-                const groundY = getTerrainY(Math.round(me.x), Math.round(me.z)) + 0.6;
-                const inWater = me.y < WATER_Y;
-                velY -= (inWater ? 6 : 26) * dt;
-                me.y = (me.y ?? groundY) + velY * dt;
-                if (inWater && (keys.has(' ') || joyOn)) velY = Math.max(velY, 5.5);
-                if (me.y <= groundY) { me.y = groundY; velY = 0; grounded = true; }
-                document.getElementById('posTxt').textContent = `Y:${Math.round(me.y)}${inWater ? ' 🌊' : ''}`;
-            }
-
-            ['batuhan', 'husna'].forEach(r => {
-                const p = state.players[r], rig = pRig[r]; if (!p || !rig) return;
-                rig.root.position.set(p.x * VOX, (p.y || 36) * VOX, p.z * VOX);
-                rig.root.rotation.y = p.yaw || 0;
-                const moving = (r === myRole) ? Math.hypot(joyVec.x,joyVec.y) > .08 || keys.size > 0 : Math.abs((p.x||0)-(rig.root.position.x/VOX)) > .03 || Math.abs((p.z||0)-(rig.root.position.z/VOX)) > .03; const walk = moving ? Math.sin(sec * 10) * 0.55 : 0;
-                rig.legL.rotation.x = walk; rig.legR.rotation.x = -walk; rig.armL.rotation.x = -walk; rig.armR.rotation.x = walk;
-            });
-
-            const kx = -6 + Math.sin(sec * 0.5) * 4, kz = -6 + Math.cos(sec * 0.5) * 4;
-            kofi.root.position.set(kx * VOX, (getTerrainY(Math.round(kx), Math.round(kz)) + 0.6) * VOX, kz * VOX);
-            kofi.tail.rotation.z = Math.sin(sec * 6) * 0.4;
-
-            cows.forEach((c, i) => {
-                const cx = 6 + i * 4 + Math.sin(sec * 0.35 + i) * 3, cz = -8;
-                c.root.position.set(cx * VOX, (getTerrainY(Math.round(cx), Math.round(cz)) + 0.6) * VOX, cz * VOX);
-                c.legs.forEach((l, li) => l.rotation.x = Math.sin(sec * 5 + li) * 0.35);
-            });
-            chickens.forEach((c, i) => {
-                const cx = -9 + i * 2, cz = -2 + Math.cos(sec * 1.1 + i) * 2;
-                c.root.position.set(cx * VOX, (getTerrainY(Math.round(cx), Math.round(cz)) + 0.6) * VOX, cz * VOX);
-                c.wingL.rotation.z = Math.sin(sec * 14 + i) * 0.5; c.wingR.rotation.z = -c.wingL.rotation.z;
-            });
-            extraAnimals.forEach((a,i) => {
-                const x=a.x+Math.sin(sec*.28+a.phase)*1.8, z=a.z+Math.cos(sec*.32+a.phase)*1.4;
-                a.model.root.position.set(x*VOX,(getTerrainY(Math.round(x),Math.round(z))+.6)*VOX,z*VOX);
-                a.model.root.rotation.y=Math.sin(sec*.28+a.phase)*.25;
-                if(a.model.feet) a.model.feet.forEach((f,j)=>f.rotation.x=Math.sin(sec*4+j)*.12);
-            });
-
-            nearby = findNearby();
-            const pr = document.getElementById('prompt');
-            pr.style.display = nearby ? 'block' : 'none';
-            if (nearby) pr.textContent = `${nearby.label} — E`;
-
-            if (me) {
-                const tx = me.x * VOX, ty = (me.y || 36) * VOX + 2.2, tz = me.z * VOX;
-                camera.position.set(
-                    tx + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
-                    ty + Math.sin(camPitch) * camDist,
-                    tz + Math.cos(camYaw) * Math.cos(camPitch) * camDist
-                );
-                camera.lookAt(tx, ty, tz);
-            }
-            renderer.render(scene, camera);
-        }
-    }
-    requestAnimationFrame(loop);
+function rebuildInteriorFurniture(){if(!interiorFurnitureGroup)return;disposeGroup(interiorFurnitureGroup);const furniture=(room,id)=>farm.houseDecor?.[room]?.filter(x=>x.id===id).length||0;
+ const addSofa=(x,z)=>{const g=group(interiorFurnitureGroup,[x,0,z]);makeBox(g,3,.62,1.25,0x77917b,0,.48,0);makeBox(g,3,1.1,.28,0x617e69,0,1.05,-.48);for(const sx of [-1.35,1.35])makeBox(g,.3,.82,1.3,0x58745e,sx,.62,0);};
+ const addBed=(x,z)=>{const g=group(interiorFurnitureGroup,[x,0,z]);makeBox(g,2.2,.5,3.2,0x8b674d,0,.35,0);makeBox(g,2.05,.25,2.9,0xf1e8d9,0,.68,.12);makeBox(g,2.05,.3,.75,0xb6a6c9,0,.9,-.95);for(const sx of [-.68,.68])makeBox(g,.72,.18,.45,0xfff7e9,sx,.94,-1.15);};
+ const addCabinet=(x,z,w=1.6)=>{const g=group(interiorFurnitureGroup,[x,0,z]);makeBox(g,w,2.3,.65,0x987454,0,1.15,0);makeBox(g,w-.18,2.1,.08,0xb58d64,0,1.15,.36);makeBox(g,.08,1.95,.08,0x77563c,0,1.15,.42);};
+ for(let i=0;i<furniture('living','sofa');i++)addSofa(-5.3,.6-i*2.1);
+ for(let i=0;i<furniture('living','rug');i++)makeBox(interiorFurnitureGroup,4.3,.05,3.1,0xc58f79,-4.5,.06,3.1);
+ for(let i=0;i<furniture('living','bookshelf');i++)addCabinet(-7,-2+i*1.2,1.3);
+ for(let i=0;i<furniture('living','lamp');i++){const g=group(interiorFurnitureGroup,[-1.8,0,-4.8+i]);makeBox(g,.12,2,.12,0x8c6a47,0,1,0);addMesh(g,new THREE.SphereGeometry(.32,10,8),material(0xf5d995,.35,{emissive:0xe9be69,emissiveIntensity:.12}),[0,2.15,0]);}
+ for(let i=0;i<furniture('bedroom','bed');i++)addBed(4.4,2.8-i*1.4);
+ for(let i=0;i<furniture('bedroom','wardrobe');i++)addCabinet(7.1,4.7,1.45);
+ for(let i=0;i<furniture('bedroom','nightstand');i++){const g=group(interiorFurnitureGroup,[2.2,0,5]);makeBox(g,.9,.85,.8,0x987454,0,.42,0);makeBox(g,.95,.09,.84,0xc39c70,0,.88,0);}
+ for(let i=0;i<furniture('kitchen','counter');i++){const g=group(interiorFurnitureGroup,[4.1,0,-5.2+i*1.1]);makeBox(g,3.5,1.1,.95,0x9b7753,0,.55,0);makeBox(g,3.65,.12,1.02,0xe6dfd1,0,1.12,0);}
+ for(let i=0;i<furniture('kitchen','stove');i++){const g=group(interiorFurnitureGroup,[7.1,0,-5.25]);makeBox(g,1.25,1.15,1.05,0x8b8f89,0,.58,0);for(const x of [-.32,.32])for(const z of [-.25,.25])addMesh(g,new THREE.CylinderGeometry(.16,.16,.05,12),material(0x3e4643),[x,1.18,z]);}
+ for(let i=0;i<furniture('kitchen','dining');i++){const g=group(interiorFurnitureGroup,[4.8,0,-1.4]);makeBox(g,2.5,.16,1.6,0x9f7954,0,.95,0);for(const x of [-1,1])for(const z of [-.55,.55])makeBox(g,.13,.9,.13,0x79583d,x,.45,z);}
+}
+function enterHouse(){if(!worldReady||interiorMode)return;outsideHousePosition={x:player.x,z:player.z,yaw:player.yaw};exteriorVisibility=scene.children.filter(o=>o!==playerRig?.root&&o!==houseInteriorGroup&&!o.isLight).map(o=>[o,o.visible]);exteriorVisibility.forEach(([o])=>o.visible=false);houseInteriorGroup.visible=true;interiorMode=true;player.x=0;player.z=4.6;player.y=0;player.yaw=Math.PI;cameraYaw=Math.PI;cameraPitch=.18;cameraDistance=8.2;updateCharacterPosition();toast('🏡 Eve hoş geldin! E ile odaları düzenle, kapıya yaklaşınca dışarı çık.');}
+function exitHouse(){if(!interiorMode)return;houseInteriorGroup.visible=false;exteriorVisibility.forEach(([o,visible])=>o.visible=visible);interiorMode=false;if(outsideHousePosition){player.x=outsideHousePosition.x;player.z=outsideHousePosition.z;player.yaw=outsideHousePosition.yaw;}cameraYaw=0;cameraPitch=.28;cameraDistance=8.5;outsideHousePosition=null;updateCharacterPosition();closePanels();toast('🌻 Yeniden çiftliktesin.');}
+const HOME_DECOR={living:[['sofa','🛋️','Koltuk takımı',140],['rug','🧶','El dokuması halı',65],['bookshelf','📚','Kitaplık',95],['lamp','🪔','Salon lambası',80]],bedroom:[['bed','🛏️','Ahşap yatak',160],['wardrobe','🚪','Gardırop',120],['nightstand','🪵','Komodin',70]],kitchen:[['counter','🥣','Mutfak tezgâhı',130],['stove','🔥','Ocak',150],['dining','🍽️','Yemek masası',110]]};
+function selectHomeRoom(room){if(!HOME_DECOR[room])return;homeRoom=room;renderHomePanel();}
+function renderHomePanel(){const rooms=[['living','🛋️ Salon'],['bedroom','🛏️ Yatak odası'],['kitchen','🍲 Mutfak']];$('homeRoomTabs').innerHTML=rooms.map(([id,label])=>`<button class="${homeRoom===id?'active':''}" onclick="selectHomeRoom('${id}')">${label}</button>`).join('');$('homeDecorContent').innerHTML='<div class="panel-grid">'+HOME_DECOR[homeRoom].map(([id,icon,name,cost])=>{const owned=farm.houseDecor?.[homeRoom]?.filter(x=>x.id===id).length||0;return `<div class="item-card"><div class="item-icon">${icon}</div><div class="item-info"><div class="item-name">${name}</div><div class="item-desc">Bu odada ${owned} adet · ${cost}💰</div></div><button class="item-action gold" onclick="buyHomeDecor('${homeRoom}','${id}',${cost})">Ekle</button></div>`;}).join('')+'</div><div class="notice">Mobilyalar satın alındığında evin içinde görünür ve kayıtla birlikte saklanır. Ortak odada aynı ev düzeni diğer oyuncuya da eşitlenir.</div>';}
+function buyHomeDecor(room,id,cost){if(!HOME_DECOR[room]?.some(x=>x[0]===id))return;mutateFarm(d=>{if(d.gold<cost)return false;d.gold-=cost;d.houseDecor=d.houseDecor||{living:[],bedroom:[],kitchen:[]};d.houseDecor[room]=d.houseDecor[room]||[];d.houseDecor[room].push({id,at:Date.now()});return true;},'🪴 Mobilya eve yerleştirildi.');rebuildInteriorFurniture();renderHomePanel();}
+function initWorld(){if(!window.THREE){showFallback('Three.js kütüphanesi yüklenemedi. İnternet bağlantısını kontrol et ve sayfayı yenile.');return;}try{const canvas=$('gameCanvas');cropVisuals=new THREE.Group();animalVisuals=new THREE.Group();buildVisuals=new THREE.Group();decorVisuals=new THREE.Group();plotVisuals=new THREE.Group();renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});const quality=farm.settings.quality||'high';renderer.setPixelRatio(quality==='low'?1:quality==='medium'?1.25:Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight,false);renderer.shadowMap.enabled=quality!=='low';renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;scene=new THREE.Scene();scene.background=new THREE.Color(0xb9dfe2);scene.fog=new THREE.Fog(0xc8e3d8,55,150);camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,260);camera.position.set(0,6,-22);clock=new THREE.Clock();const hemi=new THREE.HemisphereLight(0xffffff,0x80936d,1.45);scene.add(hemi);const sun=new THREE.DirectionalLight(0xfff4d9,2.1);sun.position.set(-30,65,-25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);scene.add(new THREE.AmbientLight(0xffffff,.28));makeFarmWorld();scene.add(plotVisuals,cropVisuals,animalVisuals,buildVisuals,decorVisuals);buildHouseInterior();rebuildPlayer();worldReady=true;rebuildFarmVisuals();resizeRenderer();updateCharacterPosition();bindControls();requestAnimationFrame(animate);}catch(err){console.error('3D başlatma hatası',err);showFallback('3D motor başlatılamadı: '+(err?.message||err));}}
+function loadExternalScript(src,id,timeoutMs=12000){return new Promise((resolve,reject)=>{const existing=$(id);if(existing?.dataset?.loaded==='1')return resolve();const script=document.createElement('script');script.id=id;script.src=src;script.async=true;let settled=false;const timer=setTimeout(()=>finish(new Error('Zaman aşımı: '+src)),timeoutMs);function finish(error){if(settled)return;settled=true;clearTimeout(timer);if(error){script.remove?.();reject(error);}else{script.dataset.loaded='1';resolve();}}script.onload=()=>finish();script.onerror=()=>finish(new Error('Dosya yüklenemedi: '+src));document.head.appendChild(script);});}
+async function bootWorld(){if(window.THREE){initWorld();return;}const sources=[['https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js','three-primary'],['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','three-fallback']];$('fallbackMessage').textContent='Çiftlik dünyası hazırlanıyor… 3D grafik sistemi yükleniyor.';$('fallback').style.display='flex';const errors=[];for(const [src,id] of sources){try{await loadExternalScript(src,id);if(window.THREE){$('fallback').style.display='none';initWorld();return;}errors.push('Kaynak yüklendi fakat THREE nesnesi bulunamadı.');}catch(err){errors.push(err.message);}}showFallback('3D grafik motoru yüklenemedi. Denenen kaynaklar: '+errors.join(' · ')+'. İnternet bağlantısını kontrol et; sayfayı HTTPS veya localhost üzerinden aç ve tarayıcıda WebGL donanım hızlandırmasını etkinleştir.');}
+function showFallback(message){$('fallbackMessage').textContent=message;$('fallback').style.display='flex';}
+function resizeRenderer(){if(!renderer||!camera)return;renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+function cropGrowthSeconds(p,now=Date.now()){const last=Number(p.lastGrowthAt)||Number(p.plantedAt)||now,elapsed=Math.max(0,(now-last)/1000),wetUntil=Number(p.wateredUntil)||0,wetSeconds=wetUntil>last?Math.min(elapsed,(wetUntil-last)/1000):0;return Math.max(0,Number(p.growthSeconds)||0)+wetSeconds+(elapsed-wetSeconds)*.32;}
+function plotProgress(p){const def=CROP_BOOK[p.kind];if(!def)return 0;return clamp(cropGrowthSeconds(p)/def.grow,0,1);}
+function nearestPlot(){if(interiorMode)return null;let best=null,dist=3.4;for(const [id,slot] of slots.entries()){const d=Math.hypot(player.x-slot.x,player.z-slot.z);if(d<dist){dist=d;best={id,slot,d};}}return best;}
+const slots=new Map();function registerSlots(){const xs=[-4.8,-2.4,0,2.4],zs=[2,4.4,6.8,9.2];let i=0;for(let zi=0;zi<zs.length;zi++)for(let xi=0;xi<xs.length;xi++){const id=`p${i}`;slots.set(id,{x:xs[xi],z:zs[zi],initiallyTilled:i<3});i++;}}
+registerSlots();
+function performPlotAction(id){const slot=slots.get(id);if(!slot)return;toolSwingUntil=performance.now()+420;const existing=farm.plots[id];if(activeTool==='hoe'){if(existing)return toast('Bu yatakta zaten ürün var.');if(farm.tilled?.[id])return toast('Bu tarla zaten çapalanmış.');mutateFarm(d=>{if(d.plots[id]||d.tilled?.[id])return false;d.tilled=d.tilled||{};d.tilled[id]=true;giveXP(d,2);return true;},'🪓 Toprak ekime hazır.');if(worldReady)refreshPlotSoil();return;}
+ if(activeTool==='seed'){if(existing)return toast('Bu yatakta zaten ürün yetişiyor.');if(!farm.tilled?.[id]&&!slot.initiallyTilled)return toast('Önce çapayla toprağı hazırla.');const def=CROP_BOOK[selectedSeed];if(!def||farm.level<def.level)return toast(`Bu tohum seviye ${def?.level||1} ile açılır.`);if((farm.inventory.seeds[selectedSeed]||0)<1)return toast('Bu tohumdan kalmadı. Marketten al.');mutateFarm(d=>{if(d.level<def.level||d.plots[id]||(!d.tilled?.[id]&&!slot.initiallyTilled)||(d.inventory.seeds[selectedSeed]||0)<1)return false;d.inventory.seeds[selectedSeed]--;d.plots[id]={kind:selectedSeed,plantedAt:Date.now(),lastGrowthAt:Date.now(),growthSeconds:0,wateredUntil:0,watered:false,x:slot.x,z:slot.z};if(selectedSeed==='wheat')updateQuest(d,'plantedWheat',1);giveXP(d,2);return true;},`${def.icon} ${def.name} ekildi.`);rebuildCropVisuals();return;}
+ if(activeTool==='water'){if(!existing)return toast('Önce bu yatağa bir tohum ek.');if((existing.wateredUntil||0)>Date.now())return toast('Toprak hâlâ nemli; biraz sonra yeniden sulayabilirsin.');if(farm.water.amount<1)return toast('Sulama kabında su kalmadı. Kuyudan doldur.');mutateFarm(d=>{const crop=d.plots[id],now=Date.now();if(d.water.amount<1||!crop||(crop.wateredUntil||0)>now)return false;crop.growthSeconds=cropGrowthSeconds(crop,now);crop.lastGrowthAt=now;crop.wateredUntil=now+60000;crop.watered=true;d.water.amount--;giveXP(d,3);return true;},'💧 Fide 60 saniyeliğine sulandı.');rebuildCropVisuals();return;}
+ if(activeTool==='harvest'){if(!existing)return toast('Hasat edilecek bir ürün yok.');const progress=plotProgress(existing);if(progress<1)return toast(`Ürün henüz olgunlaşmadı · %${Math.floor(progress*100)}`);const def=CROP_BOOK[existing.kind];mutateFarm(d=>{const p=d.plots[id];if(!p||plotProgress(p)<1)return false;const actualDef=CROP_BOOK[p.kind];if(!actualDef)return false;delete d.plots[id];d.inventory.produce[p.kind]=(d.inventory.produce[p.kind]||0)+actualDef.yield;if(p.kind==='wheat')updateQuest(d,'harvestedWheat',1);giveXP(d,actualDef.xp);return true;},`🧺 ${def.name} hasat edildi · +${def.yield} ürün`);rebuildCropVisuals();return;}
+ toast('Etkileşim için el aletini seç.');}
+function interactNearest(){if(interiorMode){if(player.z>5.5&&Math.abs(player.x)<1.6){exitHouse();return;}openPanel('homePanel');return;}const stations=[{id:'sell',x:7,z:11,d:3,label:'Ürün satışı'},{id:'market',x:-11,z:0,d:3,label:'Market'},{id:'well',x:5,z:1,d:2.8,label:'Su kuyusu'},{id:'house',x:-11,z:-3.1,d:3.8,label:'Çiftlik evi'},{id:'barn',x:12,z:-2.8,d:3.8,label:'Ahır ve barınak'},{id:'shed',x:5,z:-10.2,d:3.2,label:'Ambar'}];let best=null,bd=Infinity;for(const s of stations){const d=Math.hypot(player.x-s.x,player.z-s.z);if(d<s.d&&d<bd){best=s;bd=d;}}
+ if(best){if(best.id==='sell')sellAll();else if(best.id==='market')openPanel('shopPanel');else if(best.id==='well'){mutateFarm(d=>{d.water.amount=d.water.capacity;return true;},'💧 Sulama kabı dolduruldu.');}else if(best.id==='house')enterHouse();else if(best.id==='barn')openPanel('animalPanel');else if(best.id==='shed'){if(!farm.foundLegacySeeds){mutateFarm(d=>{if(d.foundLegacySeeds)return false;d.foundLegacySeeds=true;d.inventory.seeds.wheat=(d.inventory.seeds.wheat||0)+3;return true;},'📦 Eski sandıkta dedenin sakladığı 3 buğday tohumu vardı. İlk ekinine başlayabilirsin!');}else openPanel('inventoryPanel');}return;}
+ const p=nearestPlot();if(p){performPlotAction(p.id);return;}toast('Yakında etkileşime geçebileceğin bir şey yok.');}
+function interact(){if(!gameStarted)return;if(activeTool==='hand')interactNearest();else{const p=nearestPlot();if(p)performPlotAction(p.id);else interactNearest();}}
+function isBlockedAt(x,z){
+ if(interiorMode)return x<-8.55||x>8.55||z<-6.55||z>6.45||(z>6.1&&Math.abs(x)>1.35);
+ const solids=[[-15.2,-6.8,-10.2,-3.8], [7.8,16.2,-10.7,-3.3], [2.65,7.35,-15.2,-10.8], [-12.45,-9.55,-.9,.9]];
+ if(farm.buildings.coop)solids.push([12.35,17.65,-.25,4.25]);
+ if(farm.buildings.garage)solids.push([17.8,24.2,-12.8,-7.2]);
+ if(farm.buildings.greenhouse)solids.push([14.7,23.3,9.2,14.8]);
+ if(farm.buildings.wellUpgrade)solids.push([2.9,7.1,-.8,2.8]);
+ for(const [l,r,t,b] of solids){if(x>l&&x<r&&z>t&&z<b)return true;}
+ return false;
+}
+function jump(){if(player.grounded){player.vy=8.2;player.grounded=false;}}
+function checkToolTarget(){const p=nearestPlot();if(p){$('interactionHint').style.display='block';const names={hoe:'Çapalamak için E',seed:`${CROP_BOOK[selectedSeed].name} ekmek için E`,water:'Sulamak için E',harvest:'Hasat için E',hand:'Tarla ile etkileşim'};$('interactionHint').textContent=names[activeTool]||'E · Etkileşim';return;}const station=nearStation();if(station){$('interactionHint').style.display='block';$('interactionHint').textContent=`E · ${station.label}`;}else $('interactionHint').style.display='none';}
+function nearStation(){if(interiorMode)return {x:0,z:0,d:99,label:player.z>5.5&&Math.abs(player.x)<1.6?'Kapıdan dışarı çık':'Ev dekorasyonu'};for(const s of [{x:7,z:11,d:3,label:'Ürün sat'},{x:-11,z:0,d:3,label:'Market'},{x:5,z:1,d:2.8,label:'Su kuyusu'},{x:-11,z:-3.1,d:3.8,label:'Ev'},{x:12,z:-2.8,d:3.8,label:'Hayvanlar'},{x:5,z:-10.2,d:3.2,label:farm.foundLegacySeeds?'Ambar':'Ambarı araştır'}])if(Math.hypot(player.x-s.x,player.z-s.z)<s.d)return s;return null;}
+function bindControls(){const canvas=$('gameCanvas');canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;draggingCamera=true;lastPointer={x:e.clientX,y:e.clientY};canvas.setPointerCapture?.(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(!draggingCamera)return;const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;cameraYaw-=dx*.006;cameraPitch=clamp(cameraPitch+dy*.004,-.08,.75);lastPointer={x:e.clientX,y:e.clientY};});canvas.addEventListener('pointerup',()=>draggingCamera=false);canvas.addEventListener('pointercancel',()=>draggingCamera=false);canvas.addEventListener('wheel',e=>{e.preventDefault();cameraDistance=clamp(cameraDistance+Math.sign(e.deltaY)*.7,5.5,14);},{passive:false});
+ const stick=$('joystick'),knob=$('joyKnob');stick.addEventListener('pointerdown',e=>{joyActive=true;stick.setPointerCapture?.(e.pointerId);moveJoy(e);});stick.addEventListener('pointermove',e=>{if(joyActive)moveJoy(e);});stick.addEventListener('pointerup',resetJoy);stick.addEventListener('pointercancel',resetJoy);function moveJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=r.width*.34,nx=len>max?dx/len*max:dx,ny=len>max?dy/len*max:dy;joy={x:nx/max,y:-ny/max};knob.style.transform=`translate(${nx}px,${ny}px)`;}function resetJoy(){joyActive=false;joy={x:0,y:0};knob.style.transform='translate(0,0)';}
+ window.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(k==='e'||k==='f'){e.preventDefault();interact();return;}if(k===' '){e.preventDefault();jump();return;}if(k==='1')selectTool('hoe');if(k==='2')selectTool('seed');if(k==='3')selectTool('water');if(k==='4')selectTool('harvest');if(k==='5')selectTool('hand');keys.add(k);});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>keys.clear());window.addEventListener('resize',resizeRenderer);}
+function animate(){requestAnimationFrame(animate);if(!renderer||!scene||!camera)return;const dt=Math.min(clock.getDelta(),.05),elapsed=clock.elapsedTime,now=Date.now();if(gameStarted){
+ let mx=joy.x,mz=joy.y;if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;if(keys.has('w')||keys.has('arrowup'))mz+=1;if(keys.has('s')||keys.has('arrowdown'))mz-=1;const mag=Math.hypot(mx,mz);const moving=mag>.08;if(moving){mx/=Math.max(1,mag);mz/=Math.max(1,mag);const dx=mx*Math.cos(cameraYaw)+mz*Math.sin(cameraYaw),dz=mx*Math.sin(cameraYaw)+mz*Math.cos(cameraYaw);const speed=(keys.has('shift')?7.3:5.1);const nextX=clamp(player.x+dx*speed*dt,-43,43),nextZ=clamp(player.z+dz*speed*dt,-43,43);if(!isBlockedAt(nextX,player.z))player.x=nextX;if(!isBlockedAt(player.x,nextZ))player.z=nextZ;player.yaw=Math.atan2(dx,dz);}
+ player.vy-=22*dt;player.y+=player.vy*dt;if(player.y<=0){player.y=0;player.vy=0;player.grounded=true;}else player.grounded=false;
+ if(playerRig){playerRig.root.position.set(player.x,player.y+(moving?Math.abs(Math.sin(elapsed*10))*.045:Math.sin(elapsed*1.8)*.018),player.z);playerRig.root.rotation.y=player.yaw;const phase=elapsed*10;playerRig.legs[0].rotation.x=moving?Math.sin(phase)*.65:Math.sin(elapsed*1.8)*.025;playerRig.legs[1].rotation.x=moving?-Math.sin(phase)*.65:Math.sin(elapsed*1.8)*.025;playerRig.arms[0].rotation.x=moving?-Math.sin(phase)*.48:Math.sin(elapsed*1.6)*.035;playerRig.arms[1].rotation.x=moving?Math.sin(phase)*.48:Math.sin(elapsed*1.6)*.035;if(!player.grounded){playerRig.arms[0].rotation.x=-.85;playerRig.arms[1].rotation.x=-.85;playerRig.legs[0].rotation.x=.2;playerRig.legs[1].rotation.x=-.2;}else if(performance.now()<toolSwingUntil){playerRig.arms[1].rotation.x=-Math.sin((toolSwingUntil-performance.now())/420*Math.PI)*1.15;}playerRig.body.scale.y=1+Math.sin(elapsed*2)*.012;}
+ const target=new THREE.Vector3(player.x+Math.sin(cameraYaw)*cameraDistance,player.y+3.2+cameraPitch*5,player.z-Math.cos(cameraYaw)*cameraDistance);camera.position.lerp(target,.14);camera.lookAt(player.x,player.y+1.2,player.z);
+ // Small idle movement for farm animals.
+ animalVisuals.children.forEach((a,i)=>{a.position.y=Math.sin(elapsed*2+i)*.035;a.rotation.y=Math.sin(elapsed*.55+i)*.12;});
+ checkToolTarget();if(now-lastCloudMove>1200){lastCloudMove=now;savePlayerPosition();}
+ if(now-lastGameSecond>1000){lastGameSecond=now;finishJobs();const day=1+Math.floor((now-farm.createdAt)/(12*60*1000));if(day!==farm.day){farm.day=day;persist();}$('weatherText').textContent=(Math.floor(now/180000)%4===3)?'🌦️ Hafif yağmur':'☀️ Açık hava';if(now-lastCropRender>2500){lastCropRender=now;rebuildCropVisuals();}if($('animalPanel').style.display==='flex')renderAnimals();if($('machinePanel').style.display==='flex')renderMachines();}
+ }
+ renderer.render(scene,camera);
+}
+let lastCropRender=0;
+function savePlayerPosition(){const pos=interiorMode&&outsideHousePosition?outsideHousePosition:player;const snapshot={x:Number(pos.x)||0,z:Number(pos.z)||0,yaw:Number(pos.yaw)||0};try{localStorage.setItem('bizim-ciftlik-player-v3',JSON.stringify(snapshot));}catch(e){}if(cloudConnected&&cloudRoot&&cloudUser){cloudRoot.child(`players/${cloudUser.uid}`).set({...snapshot,color:avatar.color,role:myRole,name:myRole==='batuhan'?'Batuhan':'Hüsna',updatedAt:Date.now()}).catch(()=>{});}}
+/* Optional cloud co-op. Local play never waits for Firebase and never requires Google sign-in. */
+let cloudAuth=null,cloudDatabase=null,cloudConnecting=false;
+function initFirebase(){if(!window.firebase||!firebase.auth||!firebase.database)throw new Error('Firebase kütüphaneleri yüklenemedi.');if(!firebase.apps.length)firebase.initializeApp(CLOUD_CONFIG);cloudAuth=firebase.auth();cloudDatabase=firebase.database();return cloudAuth;}
+async function googleConnect(){try{$('cloudStatus').textContent='Bulut eşitleme bileşenleri yükleniyor…';const libs=[['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','firebase-app'],['https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js','firebase-auth'],['https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js','firebase-database']];for(const [src,id] of libs)await loadExternalScript(src,id);const auth=initFirebase();if(auth.currentUser){cloudUser=auth.currentUser;$('cloudStatus').textContent=`Bağlandı: ${cloudUser.displayName||cloudUser.email}.`;if(gameStarted)connectCloudRoom();return;}$('cloudStatus').textContent='Google oturumu açılıyor…';const result=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());cloudUser=result.user;$('cloudStatus').textContent=`Bağlandı: ${cloudUser.displayName||cloudUser.email}. Aynı oda kodunu kullanan oyuncuyla ortak çiftliğe girebilirsin.`;if(gameStarted)connectCloudRoom();}catch(err){$('cloudStatus').textContent='Google bağlantısı kurulamadı: '+(err?.message||err)+'. Yerel oyun kullanılabilir.';}}
+function connectCloudRoom(){if(!cloudUser||cloudConnected||cloudConnecting)return;cloudConnecting=true;try{if(!cloudDatabase)initFirebase();if(cloudListener&&cloudRoot){cloudRoot.off('value',cloudListener);}cloudRoot=cloudDatabase.ref(`farmRoomsV2/${roomCode}`);cloudRef=cloudRoot.child('farm');cloudRef.transaction(current=>current||farm,(error,committed,snapshot)=>{if(error){cloudConnecting=false;cloudConnected=false;$('cloudStatus').textContent='Bulut odasına bağlanılamadı; yerel oyun devam ediyor.';return;}cloudConnecting=false;farm=normalizeFarm(snapshot.val());persist();cloudConnected=true;$('cloudStatus').textContent=`☁️ ${roomCode} ortak çiftliğine bağlandın.`;cloudListener=s=>{if(!s.exists())return;farm=normalizeFarm(s.val());persist();refreshOpenPanels();if(worldReady)rebuildFarmVisuals();};cloudRef.on('value',cloudListener);const myRef=cloudRoot.child(`players/${cloudUser.uid}`);myRef.onDisconnect().remove();savePlayerPosition();cloudRoot.child('players').on('value',snap=>syncRemotePlayers(snap.val()||{}));});}catch(err){console.warn(err);cloudConnecting=false;cloudConnected=false;$('cloudStatus').textContent='Bulut bağlantısı kullanılamıyor; yerel kayıt devam ediyor.';}}
+function syncRemotePlayers(data){if(!scene||!cloudUser)return;remoteData=data;for(const [uid,p] of Object.entries(data)){if(uid===cloudUser.uid)continue;if(!remoteRigs[uid]){remoteRigs[uid]=makeCharacter({color:p.color||'#d98b91',hair:'long',hat:'flower'});scene.add(remoteRigs[uid].root);}const rig=remoteRigs[uid];rig.root.position.set(p.x||0,0,p.z||0);rig.root.rotation.y=p.yaw||0;}
+ for(const [uid,rig] of Object.entries(remoteRigs)){if(!data[uid]){scene.remove(rig.root);delete remoteRigs[uid];}}}
+/* Correct local sale accounting: crop seeds are never sold, only harvested/crafted goods. */
+function sellAll(){const quote=b=>Object.entries(b).reduce((a,[k,v])=>({qty:a.qty+v,value:a.value+(PRODUCT_BOOK[k]?.value||0)*v}),{qty:0,value:0});const shown={...quote(farm.inventory.produce)};const craftedQuote=quote(farm.inventory.crafted);shown.qty+=craftedQuote.qty;shown.value+=craftedQuote.value;if(!shown.qty)return toast('Satılacak ürünün yok. Önce hasat yap!');mutateFarm(d=>{let revenue=0,units=0;const soldWheat=d.inventory.produce.wheat||0;for(const bucket of ['produce','crafted']){for(const [k,v] of Object.entries(d.inventory[bucket])){revenue+=(PRODUCT_BOOK[k]?.value||0)*v;units+=v;d.inventory[bucket][k]=0;}}if(!units)return false;d.gold+=revenue;giveXP(d,Math.max(3,Math.floor(revenue/8)));if(soldWheat)updateQuest(d,'soldWheat',soldWheat);return true;},`📦 ${shown.qty} ürün satıldı · +${shown.value}💰`);}
+function exportSave(){const blob=new Blob([JSON.stringify({format:'bizim-ciftlik-save-v3',farm},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bizim-ciftlik-kayit.json';a.click();URL.revokeObjectURL(url);}
+function importSave(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);farm=normalizeFarm(data.farm||data);persist();rebuildFarmVisuals();toast('Kayıt dosyası içe aktarıldı.');closePanels();}catch(e){toast('Bu kayıt dosyası okunamadı.');}};reader.readAsText(file);event.target.value='';}
+function resetSave(){if(cloudConnected)return toast('Ortak bulut çiftliği bağlı. Önce bulut eşitlemesini kapatmadan sıfırlama yapılamaz.');if(!confirm('Bu cihazdaki çiftlik kaydı sıfırlansın mı? Bu işlem geri alınamaz.'))return;farm=defaultFarm();try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem('bizim-ciftlik-player-v2');localStorage.removeItem('bizim-ciftlik-player-v3');}catch(e){}player={x:-1.4,y:0,z:-1.2,yaw:0,vy:0,grounded:true};persist();if(cloudConnected){toast('Yerel çiftlik sıfırlandı. Ortak bulut odası ayrıca sıfırlanmadı.');}else toast('Yeni çiftliğin hazır.');rebuildFarmVisuals();closePanels();}
+function setQuality(value){farm.settings.quality=value;persist();if(renderer){const ratio=value==='low'?1:value==='medium'?1.25:Math.min(devicePixelRatio||1,1.5);renderer.setPixelRatio(ratio);renderer.shadowMap.enabled=value!=='low';resizeRenderer();}toast('Grafik ayarı güncellendi.');}
+/* Keep the legacy-facing globals small; all visible controls call the functions above. */
+function updateInteractionAfterPanel(){closePanels();}
+window.addEventListener('pagehide',()=>{persist();savePlayerPosition();});
+window.addEventListener('error',e=>{console.error('Bizim Çiftlik hata:',e.error||e.message);if(!$('hud').style.display||$('hud').style.display==='none')return;toast('Bir oyun hatası oluştu. Kayıtların korundu; konsol ayrıntılarını kontrol et.');});
+// Recover saved local player position separately from the shared farm progression.
+try{const p=JSON.parse(localStorage.getItem('bizim-ciftlik-player-v3')||localStorage.getItem('bizim-ciftlik-player-v2')||'null');if(p){player.x=clamp(Number(p.x??-1.4),-43,43);player.z=clamp(Number(p.z??-1.2),-43,43);player.yaw=Number(p.yaw)||0;}}catch(e){}
+$('qualitySelect').value=farm.settings.quality||'high';syncHUD();bootWorld();
+$('cloudStatus').textContent='Yerel kayıt hazır. Google eşitleme isteğe bağlıdır.';
 </script>
 <script>
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA kaydı yapılamadı:', err)));
-}
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker kaydı yapılamadı:',err)));}
 </script>
-</body>
-</html>
+</body></html>
