@@ -3,380 +3,323 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Bizim Çiftlik • Batuhan & Hüsna</title>
     <meta name="theme-color" content="#1b4317">
     <link rel="manifest" href="./manifest.json">
-    <title>Bizim Çiftlik 3D - Kofi & Ferah Vadi</title>
     <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html, body {
             margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
-            background: radial-gradient(circle at top, #2d6a32, #0d240e);
-            color: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0d1b12; color: #fff; font-family: 'Segoe UI', Tahoma, sans-serif;
             user-select: none; touch-action: none;
         }
         button, input, select { font-family: inherit; }
         button {
-            padding: 6px 9px; font-size: 11.5px; border: none; border-radius: 10px;
-            cursor: pointer; font-weight: 700; transition: transform 0.08s, filter 0.12s;
-            box-shadow: 0 3px 0 rgba(0,0,0,0.35);
+            border: none; border-radius: 10px; padding: 7px 11px; font-size: 12px;
+            font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.35);
         }
-        button:active { transform: translateY(2px) scale(0.97); box-shadow: none; }
-        button:disabled { opacity: 0.48; cursor: not-allowed; }
+        button:active { transform: translateY(2px); box-shadow: none; }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
 
         #loginScreen {
             position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
-            padding: 12px; background: radial-gradient(circle at 50% 20%, rgba(129, 199, 132, 0.28), rgba(10, 24, 12, 0.96));
+            padding: 14px; background: radial-gradient(circle at 50% 15%, #2f6f3b, #09140d 85%);
             overflow-y: auto;
         }
         .login-card {
-            width: 100%; max-width: 940px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px;
-            background: rgba(20, 40, 21, 0.96); border: 3px solid #f39c12; border-radius: 24px;
-            padding: 16px; box-shadow: 0 22px 60px rgba(0,0,0,0.75);
+            width: 100%; max-width: 920px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px;
+            background: rgba(18, 36, 21, 0.96); border: 2px solid #4ade80; border-radius: 20px; padding: 16px;
         }
-        @media (max-width: 780px) { .login-card { grid-template-columns: 1fr; } }
-        .cc-preview-wrap {
-            position: relative; min-height: 360px; border-radius: 18px; overflow: hidden;
-            border: 2px solid rgba(255,234,167,0.4); background: linear-gradient(180deg, #87ceeb 0%, #c8f7dc 55%, #66bb6a 100%);
+        @media (max-width: 760px) { .login-card { grid-template-columns: 1fr; } }
+        .preview-box {
+            position: relative; min-height: 340px; border-radius: 14px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2); background: linear-gradient(180deg, #7dd3fc, #bbf7d0 72%, #4ade80);
         }
         #ccCanvas { width: 100%; height: 100%; display: block; }
-        .cc-badge {
-            position: absolute; left: 10px; bottom: 10px; background: rgba(15,30,16,0.78);
-            padding: 5px 11px; border-radius: 999px; font-size: 12px; color: #ffeaa7;
-        }
         .input-box {
-            width: 100%; padding: 8px 11px; border-radius: 10px; border: 2px solid #f39c12;
-            background: #fff; color: #1b261b; font-weight: 700; font-size: 13.5px;
+            width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid #4ade80;
+            background: #f8fafc; color: #0f172a; font-weight: 700; font-size: 13px; margin-bottom: 8px;
         }
-        .role-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
-        .role-btn.active { outline: 3px solid #ffeaa7; filter: brightness(1.08); }
-        .cc-label { font-size: 11.5px; color: #d4edd0; margin-top: 6px; }
-        .opt-grid { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 6px; }
-        .opt-btn { background: rgba(255,255,255,0.12); color: #fff; border: 2px solid transparent; padding: 6px 9px; }
-        .opt-btn.active { border-color: #ffeaa7; background: rgba(46, 204, 113, 0.36); }
-        .swatch { width: 26px; height: 26px; border-radius: 50%; padding: 0; border: 3px solid transparent; }
-        .swatch.active { border-color: #fff; transform: scale(1.14); }
+        .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+        .lbl { font-size: 11px; color: #bbf7d0; margin: 6px 0 3px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+        .chip { background: rgba(255,255,255,0.12); color: #fff; border: 2px solid transparent; }
+        .chip.active, .role-btn.active {
+            border-color: #22c55e; background: rgba(34, 197, 94, 0.35);
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.85); color: #ecfdf5;
+        }
+        .swatch { width: 26px; height: 26px; border-radius: 50%; padding: 0; border: 3px solid rgba(255,255,255,0.3); }
+        .swatch.active { border-color: #22c55e; box-shadow: 0 0 0 2px #fff, 0 0 12px #22c55e; transform: scale(1.15); }
 
         #gameRoot { display: none; position: fixed; inset: 0; }
         #sceneCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-        .hud-top {
-            position: fixed; top: 8px; left: 8px; right: 8px; z-index: 20;
-            display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center;
-            pointer-events: none;
+        .top-bar {
+            position: fixed; top: 10px; left: 10px; right: 10px; z-index: 20;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none;
         }
-        .hud-panel {
-            pointer-events: auto; display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
-            background: rgba(15, 30, 16, 0.86); backdrop-filter: blur(8px);
-            border: 1px solid rgba(255,255,255,0.18); border-radius: 14px; padding: 5px 9px; font-size: 11.5px;
+        .pill {
+            pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+            background: rgba(15, 23, 42, 0.74); backdrop-filter: blur(6px);
+            border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 6px 12px; font-size: 12px;
         }
-        .hud-strip {
-            position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 20;
-            display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: center;
-            background: rgba(0,0,0,0.65); border: 1px solid rgba(241,196,15,0.55);
-            border-radius: 999px; padding: 4px 13px; font-size: 11.5px; max-width: 96vw;
+        #prompt {
+            position: fixed; bottom: 132px; left: 50%; transform: translateX(-50%); z-index: 22;
+            display: none; background: rgba(15, 23, 42, 0.88); border: 1.5px solid #fde047; color: #fef08a;
+            padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; pointer-events: none;
         }
-        #toastBanner, #buildBanner {
-            display: none; position: fixed; left: 50%; transform: translateX(-50%); z-index: 26;
-            padding: 5px 15px; border-radius: 999px; font-size: 12px; font-weight: 700;
+        #toast {
+            position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 30;
+            display: none; background: rgba(236, 72, 153, 0.94); color: #fff;
+            padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
         }
-        #toastBanner { top: 96px; background: rgba(255, 107, 157, 0.95); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
-        #buildBanner { top: 132px; background: rgba(46, 204, 113, 0.95); color: #111; }
-
-        #romancePrompt {
-            display: none; position: fixed; left: 50%; top: 168px; transform: translateX(-50%); z-index: 45;
-            background: rgba(44, 15, 32, 0.96); border: 2px solid #ff6b9d; border-radius: 18px;
-            padding: 12px 16px; box-shadow: 0 12px 35px rgba(0,0,0,0.65); text-align: center; min-width: 260px;
-        }
-        .prompt-actions { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
-
-        .hud-palette {
-            position: fixed; bottom: 142px; left: 50%; transform: translateX(-50%); z-index: 20;
-            display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; max-width: 97vw;
-            background: rgba(12, 24, 13, 0.76); backdrop-filter: blur(6px); padding: 5px 8px; border-radius: 14px;
-        }
-        .pal-btn { background: rgba(39, 174, 96, 0.9); color: #fff; border: 2px solid transparent; }
-        .pal-btn.tree { background: rgba(22, 160, 133, 0.92); }
-        .pal-btn.flower { background: rgba(232, 67, 147, 0.9); }
-        .pal-btn.active { border-color: #ffeaa7; filter: brightness(1.15); }
-        .tool-btn { background: rgba(243, 156, 18, 0.95); color: #1b1b1b; border: 2px solid transparent; }
-        .tool-btn.active { border-color: #fff; background: #e67e22; color: #fff; }
-
-        .hud-bottom {
-            position: fixed; bottom: 8px; left: 8px; right: 8px; z-index: 20;
+        .bottom-bar {
+            position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 20;
             display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; pointer-events: none;
         }
-        .dpad { pointer-events: auto; display: grid; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 50px); gap: 5px; }
-        .dpad button { background: rgba(255,255,255,0.22); color: #fff; font-size: 19px; padding: 0; border-radius: 13px; }
-        .dpad button.pressed { background: rgba(255,234,167,0.65); color: #111; }
-        .chat-box {
-            pointer-events: auto; flex: 1; max-width: 380px; display: flex; flex-direction: column; gap: 4px;
-            background: rgba(15, 30, 16, 0.85); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.18);
-            border-radius: 14px; padding: 6px;
+        .joy-wrap {
+            pointer-events: auto; width: 104px; height: 104px; border-radius: 50%; position: relative;
+            background: rgba(15, 23, 42, 0.55); border: 2px solid rgba(255,255,255,0.28);
         }
-        .chat-row { display: flex; gap: 4px; align-items: center; }
-        #chatInput { flex: 1; min-width: 90px; padding: 6px 9px; border-radius: 9px; border: none; font-size: 13px; }
-        .action-cluster { pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-        #actionBtn {
-            width: 82px; height: 82px; border-radius: 50%; font-size: 11.5px;
-            background: linear-gradient(145deg, #ffeaa7, #f39c12); color: #1f291f;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        .joy-knob {
+            width: 42px; height: 42px; border-radius: 50%; position: absolute; left: 31px; top: 31px;
+            background: rgba(255,255,255,0.85); box-shadow: 0 3px 10px rgba(0,0,0,0.4);
         }
-        .cam-row { display: flex; gap: 4px; }
-        .cam-row button { padding: 5px 7px; font-size: 11px; background: rgba(255,255,255,0.2); color: #fff; }
+        .chat-mini {
+            pointer-events: auto; display: flex; gap: 5px; width: min(320px, 44vw);
+            background: rgba(15, 23, 42, 0.72); padding: 5px; border-radius: 12px;
+        }
+        .chat-mini input { flex: 1; min-width: 0; border: none; border-radius: 8px; padding: 6px 8px; font-size: 12.5px; }
+        .btns-right { pointer-events: auto; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+        .btns-row { display: flex; gap: 6px; }
+        .big-act { width: 62px; height: 62px; border-radius: 50%; font-size: 11px; background: #facc15; color: #0f172a; }
+        .jump-act { width: 54px; height: 54px; border-radius: 50%; font-size: 11px; background: #22c55e; color: #052e16; }
 
         .modal {
             display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            z-index: 60; width: 93%; max-width: 580px; max-height: 82vh; overflow-y: auto;
-            background: #1f311d; border: 3px solid #f39c12; border-radius: 18px; padding: 16px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.85);
+            z-index: 60; width: min(520px, 92vw); max-height: 78vh; overflow-y: auto;
+            background: #16261a; border: 2px solid #facc15; border-radius: 16px; padding: 14px;
         }
-        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .row-item {
+        .mhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .mrow {
             display: flex; justify-content: space-between; align-items: center; gap: 8px;
-            background: rgba(255,255,255,0.08); padding: 8px 11px; border-radius: 11px; margin: 6px 0; font-size: 12px;
+            background: rgba(255,255,255,0.08); padding: 8px 10px; border-radius: 10px; margin: 6px 0; font-size: 12px;
         }
-        .letter-box {
-            background: #fff6f8; color: #4a1c2b; border: 2px dashed #ff6b9d;
-            border-radius: 14px; padding: 12px; margin: 8px 0; font-size: 13.5px; line-height: 1.45;
+        #romancePrompt {
+            display: none; position: fixed; top: 104px; left: 50%; transform: translateX(-50%); z-index: 55;
+            background: rgba(65, 16, 42, 0.96); border: 2px solid #f472b6; border-radius: 14px; padding: 12px 16px; text-align: center;
         }
-        .badge-chip {
-            display: inline-block; background: rgba(255, 234, 167, 0.16); border: 1px solid #ffeaa7;
-            color: #ffeaa7; border-radius: 999px; padding: 3px 9px; font-size: 11px; margin: 2px;
+    
+        .brand-kicker { color:#fde68a; font-size:11px; font-weight:900; letter-spacing:2px; text-transform:uppercase; }
+        .login-card { box-shadow:0 24px 80px rgba(0,0,0,.45); backdrop-filter:blur(12px); }
+        .login-card h2 { font-size:clamp(20px,3vw,30px); color:#fef3c7; text-shadow:0 3px 0 rgba(0,0,0,.2); }
+        .farm-subtitle { color:#bbf7d0; font-size:12px; line-height:1.5; margin:0 0 10px; }
+        .feature-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:8px 0 10px; }
+        .feature-strip span { padding:7px 5px; border-radius:9px; background:rgba(255,255,255,.08); text-align:center; font-size:10px; color:#dcfce7; }
+        .game-tools { position:fixed; top:62px; left:10px; z-index:21; display:flex; gap:6px; flex-wrap:wrap; max-width:min(420px,75vw); }
+        .tool-btn { color:#fff; background:rgba(15,23,42,.82); border:1px solid rgba(255,255,255,.2); padding:7px 10px; }
+        .tool-btn.active { background:#15803d; border-color:#bbf7d0; }
+        .crop-panel { display:none; position:fixed; right:10px; top:108px; z-index:45; width:min(260px,82vw); padding:12px; border-radius:14px; background:rgba(20,38,25,.96); border:2px solid #86efac; box-shadow:0 12px 35px rgba(0,0,0,.35); }
+        .crop-panel h3 { margin:0 0 8px; color:#fef3c7; }
+        .crop-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+        .crop-grid button { padding:9px 6px; background:#166534; color:#fff; }
+        .crop-grid button.active { outline:2px solid #fde047; background:#15803d; }
+        .tiny-note { color:#bbf7d0; font-size:10px; margin-top:8px; line-height:1.4; }
+        @media (max-width:600px) {
+            .top-bar { top:6px; left:6px; right:6px; }
+            .pill { font-size:10px; gap:5px; padding:5px 8px; }
+            .game-tools { top:54px; left:6px; max-width:70vw; }
+            .tool-btn { font-size:10px; padding:6px 8px; }
+            .bottom-bar { left:6px; right:6px; bottom:max(8px,env(safe-area-inset-bottom)); gap:5px; }
+            .joy-wrap { width:88px; height:88px; }
+            .joy-knob { left:24px; top:24px; }
+            .chat-mini { width:35vw; }
+            .chat-mini input { font-size:11px; }
+            .big-act { width:55px; height:55px; }
+            .jump-act { width:48px; height:48px; }
+            .preview-box { min-height:250px; }
         }
-        .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 7px; }
-        .inv-card { background: rgba(255,255,255,0.09); border-radius: 12px; padding: 8px; font-size: 12px; }
-    </style>
+    
+.extra-tools{top:100px;left:10px}.feature-panel{display:none;position:fixed;z-index:46;top:145px;left:10px;width:min(310px,88vw);max-height:68vh;overflow:auto;padding:12px;border:2px solid #86efac;border-radius:15px;background:rgba(18,42,25,.97);box-shadow:0 14px 38px #0006}.panel-head{display:flex;align-items:center;justify-content:space-between;color:#fef3c7;margin-bottom:8px}.panel-head button{background:#b91c1c;color:white}.feature-panel p{font-size:11px;line-height:1.5;color:#d1fae5}.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.feature-grid button{min-height:44px;color:white;background:#166534}.animal-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #ffffff22;font-size:11px}.animal-row button{background:#65a30d;color:#102a10}.room-tabs{display:flex;gap:5px;margin:8px 0}.room-tabs button{flex:1;background:#365314;color:#fff;padding:7px 4px;font-size:10px}.room-tabs button.active{background:#d97706}.wide-action{width:100%;margin-top:8px;background:#d97706;color:#fff}@media(max-width:600px){.extra-tools{top:100px;max-width:96vw;left:6px}.feature-panel{top:145px;left:6px}}
+
+</style>
 </head>
 <body>
 
-    <!-- GİRİŞ & 3D KARAKTER -->
-    <div id="loginScreen">
-        <div class="login-card">
-            <div>
-                <h1 style="margin:0 0 4px; font-size:21px;">🌻 Bizim Çiftlik 3D — Kofi & Vadi</h1>
-                <p style="margin:0 0 8px; color:#cde3c6; font-size:12.5px;">26×16 çiftlik, Kofi kedi, 3D kapılar, kamyonet siparişleri, anı defteri ve sarılma/öpüşme.</p>
-                <div id="authStatus" style="color:#ffeaa7; font-size:12.5px; margin-bottom:6px;">Oturum bekleniyor...</div>
-                <button id="googleLoginBtn" onclick="signInGoogle()" style="background:#fff; color:#1b261b; width:100%; font-size:14px; padding:9px; margin-bottom:6px;">🔐 Google ile Giriş Yap</button>
-                <input id="roomCodeInput" class="input-box" value="BATU-HUSNA" maxlength="20" placeholder="ODA KODU">
+<div id="loginScreen">
+    <div class="login-card">
+        <div>
+            
+            <div class="brand-kicker">Birlikte büyüyen bir dünya</div>
+            <h2 style="margin:0 0 4px;">🌻 Bizim Çiftlik</h2>
+            <p class="farm-subtitle">Batuhan & Hüsna'nın rengârenk dünyasına hoş geldiniz. Ekin ekin, hayvanları besleyin, evinizi kurun ve birlikte keşfedin.</p>
+            <div class="feature-strip"><span>🌱 Tarım</span><span>🐮 Hayvanlar</span><span>💕 2 kişilik</span></div>
+            <div id="authStatus" style="font-size:12px; color:#fde047; margin-bottom:6px;">Oturum bekleniyor...</div>
+            <button id="googleLoginBtn" onclick="signInGoogle()" style="background:#fff; color:#0f172a; width:100%; margin-bottom:8px;">Google ile Giriş Yap</button>
+            <input id="roomCodeInput" class="input-box" value="BATU-HUSNA" maxlength="20">
 
-                <div id="creatorPanel" style="display:none; margin-top:6px;">
-                    <div class="role-row">
-                        <button type="button" class="role-btn active" id="role-batuhan" onclick="selectRole('batuhan')" style="background:#3498db; color:#fff;">👨‍🌾 Batuhan</button>
-                        <button type="button" class="role-btn" id="role-husna" onclick="selectRole('husna')" style="background:#ff6b9d; color:#fff;">👩‍🌾 Hüsna</button>
-                    </div>
-                    <div class="cc-label">Vücut Tipi</div>
-                    <div class="opt-grid" id="bodyOpts">
-                        <button type="button" class="opt-btn" data-body="slim" onclick="setCharOpt('body','slim')">İnce</button>
-                        <button type="button" class="opt-btn active" data-body="athletic" onclick="setCharOpt('body','athletic')">Atletik</button>
-                        <button type="button" class="opt-btn" data-body="chubby" onclick="setCharOpt('body','chubby')">Tombul</button>
-                    </div>
-                    <div class="cc-label">Saç & Şapka</div>
-                    <div class="opt-grid" id="hairOpts">
-                        <button type="button" class="opt-btn active" data-hair="short" onclick="setCharOpt('hair','short')">Kısa</button>
-                        <button type="button" class="opt-btn" data-hair="long" onclick="setCharOpt('hair','long')">Uzun</button>
-                        <button type="button" class="opt-btn" data-hair="wavy" onclick="setCharOpt('hair','wavy')">Dalgalı</button>
-                        <button type="button" class="opt-btn" data-hair="bangs" onclick="setCharOpt('hair','bangs')">Kâkül</button>
-                    </div>
-                    <div class="opt-grid" id="hatOpts">
-                        <button type="button" class="opt-btn active" data-hat="none" onclick="setCharOpt('hat','none')">Şapkasız</button>
-                        <button type="button" class="opt-btn" data-hat="straw" onclick="setCharOpt('hat','straw')">👒 Hasır</button>
-                        <button type="button" class="opt-btn" data-hat="cap" onclick="setCharOpt('hat','cap')">🧢 Kep</button>
-                        <button type="button" class="opt-btn" data-hat="flower" onclick="setCharOpt('hat','flower')">🌸 Çiçek</button>
-                        <button type="button" class="opt-btn" data-hat="crown" onclick="setCharOpt('hat','crown')">👑 Taç</button>
-                    </div>
-                    <div class="opt-grid" id="colorOpts">
-                        <button type="button" class="swatch active" data-col="#3498db" style="background:#3498db;" onclick="setCharOpt('color','#3498db')"></button>
-                        <button type="button" class="swatch" data-col="#ff6b9d" style="background:#ff6b9d;" onclick="setCharOpt('color','#ff6b9d')"></button>
-                        <button type="button" class="swatch" data-col="#2ecc71" style="background:#2ecc71;" onclick="setCharOpt('color','#2ecc71')"></button>
-                        <button type="button" class="swatch" data-col="#f39c12" style="background:#f39c12;" onclick="setCharOpt('color','#f39c12')"></button>
-                        <button type="button" class="swatch" data-col="#9b59b6" style="background:#9b59b6;" onclick="setCharOpt('color','#9b59b6')"></button>
-                    </div>
-                    <div style="display:flex; gap:6px; margin:8px 0;">
-                        <select id="titleSelect" class="input-box" style="padding:7px; font-size:12.5px;">
-                            <option value="Çiftçi">Unvan: Çiftçi</option>
-                            <option value="Hüsna'nın Gözdesi">Unvan: Hüsna'nın Gözdesi</option>
-                            <option value="Batuhan'ın Gözdesi">Unvan: Batuhan'ın Gözdesi</option>
-                            <option value="Vadi Kahyası">Unvan: Vadi Kahyası</option>
-                            <option value="Kapı Muhafızı">Unvan: Kapı Muhafızı</option>
-                        </select>
-                        <button type="button" onclick="triggerPreviewAnim()" style="background:#16a085; color:#fff;">🕺 Dans</button>
-                    </div>
-                    <button type="button" onclick="enter3DFarm()" style="background:#2ecc71; color:#111; width:100%; font-size:15px; padding:10px;">🚀 3D Çiftliğe Gir</button>
+            <div id="creatorPanel" style="display:none;">
+                <div class="row2">
+                    <button type="button" class="role-btn active" id="role-batuhan" onclick="selectRole('batuhan')" style="background:#2563eb; color:#fff;">Batuhan</button>
+                    <button type="button" class="role-btn" id="role-husna" onclick="selectRole('husna')" style="background:#ec4899; color:#fff;">Hüsna</button>
                 </div>
-            </div>
-            <div class="cc-preview-wrap">
-                <canvas id="ccCanvas"></canvas>
-                <div class="cc-badge" id="ccBadge">Batuhan • Çiftçi (Sürükleyerek döndür)</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 3D OYUN HUD -->
-    <div id="gameRoot">
-        <canvas id="sceneCanvas"></canvas>
-
-        <div class="hud-top">
-            <div class="hud-panel">
-                <span id="connBadge">🟢 Bağlı</span> |
-                💰 <strong id="gold">350</strong> |
-                📦 <strong id="harvest">0</strong> |
-                🧪 <strong id="fertCount">2</strong> |
-                🚪 <strong id="zoneCount">1/4</strong>
-            </div>
-            <div class="hud-panel">
-                <button onclick="toggleModal('romanceModal')" style="background:#ff6b9d; color:#fff;">💕 Sarıl / Öp</button>
-                <button onclick="toggleModal('truckModal')" style="background:#e67e22; color:#fff;">🚚 Kamyonet</button>
-                <button onclick="toggleModal('expandModal')" style="background:#00b894; color:#fff;">🚪 Kapılar</button>
-                <button onclick="openInventory()" style="background:#16a085; color:#fff;">🎒 Envanter</button>
-                <button onclick="toggleModal('questsModal')" style="background:#2ecc71; color:#111;">🎯 (<span id="questBadge">0/5</span>)</button>
-                <button onclick="toggleModal('shopModal')" style="background:#f39c12; color:#fff;">🛒 Market</button>
-                <button onclick="toggleModal('notesModal')" style="background:#e84393; color:#fff;">📖 (<span id="notesCount">0</span>)</button>
-                <button onclick="toggleModal('settingsModal')" style="background:#7f8c8d; color:#fff;">⚙️</button>
-            </div>
-        </div>
-
-        <div class="hud-strip">
-            <span id="worldBadge">🏠 BATU-HUSNA • ☀️ Gündüz</span>
-            <span>|</span>
-            <span id="teaTimerText">☕ Mola: 0/30sn</span>
-            <span>|</span>
-            <span id="tileTimerText" style="color:#ffeaa7;">🐱 Kofi Vadi'de</span>
-        </div>
-        <div id="toastBanner"></div>
-        <div id="buildBanner"></div>
-
-        <div id="romancePrompt">
-            <div id="romancePromptText" style="font-size:13.5px;font-weight:700;">💌 İstek geldi!</div>
-            <div class="prompt-actions">
-                <button onclick="respondRomance(true)" style="background:#2ecc71;color:#111;">💖 Kabul Et</button>
-                <button onclick="respondRomance(false)" style="background:#e74c3c;color:#fff;">🙈 Reddet</button>
-            </div>
-        </div>
-
-        <div class="hud-palette">
-            <button class="pal-btn active" id="pal-wheat" onclick="selectPlotItem('wheat')">🌾 1dk</button>
-            <button class="pal-btn" id="pal-tomato" onclick="selectPlotItem('tomato')">🍅 4dk</button>
-            <button class="pal-btn" id="pal-corn" onclick="selectPlotItem('corn')">🌽 12dk</button>
-            <button class="pal-btn" id="pal-pumpkin" onclick="selectPlotItem('pumpkin')">🎃 30dk</button>
-            <button class="pal-btn flower" id="pal-daisy" onclick="selectPlotItem('daisy')">🌼 6dk</button>
-            <button class="pal-btn flower" id="pal-lavender" onclick="selectPlotItem('lavender')">💜 12dk</button>
-            <button class="pal-btn flower" id="pal-rose" onclick="selectPlotItem('rose')">🌹 22dk</button>
-            <button class="pal-btn tree" id="pal-lemon" onclick="selectPlotItem('lemon')">🍋 15dk</button>
-            <button class="pal-btn tree" id="pal-apple" onclick="selectPlotItem('apple')">🍎 25dk</button>
-            <button class="pal-btn tree" id="pal-olive" onclick="selectPlotItem('olive')">🫒 40dk</button>
-            <button class="pal-btn tree" id="pal-pomegranate" onclick="selectPlotItem('pomegranate')">🌺 60dk</button>
-            <button class="tool-btn" id="fertToolBtn" onclick="toggleFertMode()">🧪 1.5x→2x</button>
-            <button class="tool-btn" id="movePlaceBtn" onclick="toggleMoveMode()">📦 Taşı/Kaldır</button>
-        </div>
-
-        <div class="hud-bottom">
-            <div class="dpad">
-                <div></div><button data-dir="0,-1">⬆️</button><div></div>
-                <button data-dir="-1,0">⬅️</button><button data-dir="0,1">⬇️</button><button data-dir="1,0">➡️</button>
-            </div>
-            <div class="chat-box">
-                <div class="chat-row">
-                    <input id="chatInput" placeholder="Mesaj yaz..." maxlength="32" onkeydown="if(event.key==='Enter') sendChat()">
-                    <button onclick="sendChat()" style="background:#3498db; color:#fff;">Gönder</button>
+                <div class="lbl">Vücut</div>
+                <div class="chips" id="bodyChips">
+                    <button type="button" class="chip" data-v="slim" onclick="setOpt('body','slim')">İnce</button>
+                    <button type="button" class="chip active" data-v="athletic" onclick="setOpt('body','athletic')">Normal</button>
+                    <button type="button" class="chip" data-v="chubby" onclick="setOpt('body','chubby')">Tombul</button>
                 </div>
-                <div class="chat-row" style="justify-content:space-between;">
-                    <button onclick="sendChat('🐱 Kofi!')" style="padding:4px 7px; background:rgba(255,255,255,0.16); color:#fff;">🐱</button>
-                    <button onclick="sendChat('☕ Çay?')" style="padding:4px 7px; background:rgba(255,255,255,0.16); color:#fff;">☕</button>
-                    <button onclick="sendChat('🤗')" style="padding:4px 7px; background:rgba(255,255,255,0.16); color:#fff;">🤗</button>
-                    <button onclick="sendChat('💋')" style="padding:4px 7px; background:rgba(255,255,255,0.16); color:#fff;">💋</button>
-                    <button onclick="sendChat('❤️')" style="padding:4px 7px; background:rgba(255,255,255,0.16); color:#fff;">❤️</button>
+                <div class="lbl">Saç</div>
+                <div class="chips" id="hairChips">
+                    <button type="button" class="chip active" data-v="short" onclick="setOpt('hair','short')">Kısa</button>
+                    <button type="button" class="chip" data-v="long" onclick="setOpt('hair','long')">Uzun</button>
+                    <button type="button" class="chip" data-v="bangs" onclick="setOpt('hair','bangs')">Kâkül</button>
                 </div>
-            </div>
-            <div class="action-cluster">
-                <div class="cam-row">
-                    <button onclick="rotateCam(-0.35)">⟲</button>
-                    <button onclick="zoomCam(-3)">＋</button>
-                    <button onclick="zoomCam(3)">－</button>
-                    <button onclick="rotateCam(0.35)">⟳</button>
+                <div class="lbl">Şapka</div>
+                <div class="chips" id="hatChips">
+                    <button type="button" class="chip active" data-v="none" onclick="setOpt('hat','none')">Yok</button>
+                    <button type="button" class="chip" data-v="straw" onclick="setOpt('hat','straw')">Hasır</button>
+                    <button type="button" class="chip" data-v="cap" onclick="setOpt('hat','cap')">Kep</button>
+                    <button type="button" class="chip" data-v="flower" onclick="setOpt('hat','flower')">Çiçek</button>
+                    <button type="button" class="chip" data-v="crown" onclick="setOpt('hat','crown')">Taç</button>
                 </div>
-                <button id="actionBtn" onpointerdown="handleInteract(event)">
-                    <span style="font-size:23px;">⚡</span>
-                    <span>Etkileşim</span>
-                </button>
+                <div class="lbl">Kıyafet Rengi</div>
+                <div class="chips" id="colorChips">
+                    <button type="button" class="swatch active" data-v="#2563eb" style="background:#2563eb;" onclick="setOpt('color','#2563eb')"></button>
+                    <button type="button" class="swatch" data-v="#ec4899" style="background:#ec4899;" onclick="setOpt('color','#ec4899')"></button>
+                    <button type="button" class="swatch" data-v="#16a34a" style="background:#16a34a;" onclick="setOpt('color','#16a34a')"></button>
+                    <button type="button" class="swatch" data-v="#d97706" style="background:#d97706;" onclick="setOpt('color','#d97706')"></button>
+                    <button type="button" class="swatch" data-v="#9333ea" style="background:#9333ea;" onclick="setOpt('color','#9333ea')"></button>
+                </div>
+                <button type="button" onclick="enterFarm()" style="background:#22c55e; color:#052e16; width:100%; font-size:14px; padding:10px; margin-top:10px;">500×500 Dünyaya Gir</button>
+            </div>
+        </div>
+        <div class="preview-box"><canvas id="ccCanvas"></canvas></div>
+    </div>
+</div>
+
+<div id="gameRoot">
+    <canvas id="sceneCanvas"></canvas>
+    <div class="top-bar">
+        <div class="pill">
+            <span id="clockTxt">☀️ 30:00</span> |
+            <span id="posTxt">Y:36</span> |
+            <span>💰 <strong id="goldTxt">350</strong></span> |
+            <span>📦 <strong id="invTxt">0</strong></span> |
+            <span>🚪 <strong id="gateTxt">1/4</strong></span>
+        </div>
+        <div class="pill" style="padding:4px 8px;">
+            
+            <button onclick="toggleModal('settingsModal')" style="background:#475569; color:#fff; padding:5px 9px;">⚙️</button>
+        </div>
+    </div>
+    
+    <div class="game-tools">
+        <button class="tool-btn" id="seedTool" onclick="toggleCropPanel()">🌱 Tohumlar</button>
+        <button class="tool-btn" onclick="cycleBuildMode()" id="buildToggle">🧱 Gez</button>
+    </div>
+    <div class="crop-panel" id="cropPanel">
+        <h3>🌱 Tohum çantası</h3>
+        <div class="crop-grid">
+            <button onclick="selectSeed('wheat')">🌾 Buğday <small id="seed-wheat">3</small></button>
+            <button onclick="selectSeed('tomato')">🍅 Domates <small id="seed-tomato">2</small></button>
+            <button onclick="selectSeed('carrot')">🥕 Havuç <small id="seed-carrot">0</small></button>
+            <button onclick="selectSeed('strawberry')">🍓 Çilek <small id="seed-strawberry">0</small></button>
+        </div>
+        <div class="tiny-note">Bir tohum seçin, ardından dünyada toprağa dokunarak ekin. Olgunlaşınca hasat modunda toplayın.</div>
+    </div>
+
+<div class="game-tools extra-tools">
+<button class="tool-btn" onclick="openBuildPanel()">🏡 İnşa</button>
+<button class="tool-btn" onclick="openAnimalPanel()">🐮 Hayvanlar</button>
+<button class="tool-btn" onclick="openHomePanel()">🛋️ Evim</button>
+<button class="tool-btn" onclick="openMachinePanel()">⚙️ Makineler</button>
+</div>
+<div class="feature-panel" id="buildPanel"><div class="panel-head"><b>🏡 Çiftlik inşaatı</b><button onclick="closeFeaturePanels()">✕</button></div>
+<p>Yapı seçin, sonra dünyaya dokunarak yerleştirin.</p><div class="feature-grid">
+<button onclick="chooseBuild('wall')">🧱 Duvar · 25💰</button><button onclick="chooseBuild('floor')">🪵 Zemin · 15💰</button>
+<button onclick="chooseBuild('roof')">🏠 Çatı · 35💰</button><button onclick="chooseBuild('window')">🪟 Pencere · 20💰</button>
+<button onclick="chooseBuild('door')">🚪 Kapı · 30💰</button><button onclick="chooseBuild('fence')">🪴 Çit · 10💰</button>
+<button onclick="chooseBuild('tree')">🌳 Ağaç · 20💰</button><button onclick="chooseBuild('flower')">🌼 Çiçek · 5💰</button>
+<button onclick="chooseBuild('raise')">⛰️ Arazi + · 12💰</button><button onclick="chooseBuild('lower')">🕳️ Arazi − · 12💰</button></div></div>
+<div class="feature-panel" id="animalPanel"><div class="panel-head"><b>🐮 Hayvan çiftliği</b><button onclick="closeFeaturePanels()">✕</button></div><div id="animalList"></div><p class="tiny-note">Hayvanları besleyin. Aynı türden yetişkin ve beslenmiş iki hayvanı eşleştirerek yavru sahibi olabilirsiniz.</p></div>
+<div class="feature-panel" id="homePanel"><div class="panel-head"><b>🛋️ Ev dekorasyonu</b><button onclick="closeFeaturePanels()">✕</button></div><div class="room-tabs">
+<button onclick="selectHouseRoom('living')">🛋️ Salon</button>
+<button onclick="selectHouseRoom('bedroom')">🛏️ Yatak odası</button>
+<button onclick="selectHouseRoom('kitchen')">🍳 Mutfak</button>
+</div>
+<div id="roomHint" class="tiny-note">Dekorasyon seçili odaya yerleştirilir ve iki oyuncu tarafından görülür.</div>
+<div class="feature-grid">
+<button onclick="buyDecoration('bed')">🛏️ Yatak · 80💰</button><button onclick="buyDecoration('sofa')">🛋️ Koltuk · 65💰</button>
+<button onclick="buyDecoration('table')">🪑 Masa · 45💰</button><button onclick="buyDecoration('plant')">🪴 Saksı · 20💰</button>
+<button onclick="buyDecoration('lamp')">🏮 Abajur · 30💰</button><button onclick="buyDecoration('rug')">🧶 Halı · 25💰</button></div>
+<button class="wide-action" onclick="toggleHouseInterior()">🚪 Eve gir / dışarı çık</button><div id="homeDecorList" class="tiny-note"></div></div>
+<div class="feature-panel" id="machinePanel"><div class="panel-head"><b>⚙️ Ortak makineler</b><button onclick="closeFeaturePanels()">✕</button></div><div class="feature-grid">
+<button onclick="buyMachine('mill')">🌾 Değirmen · 180💰</button><button onclick="buyMachine('cheese')">🧀 Peynir · 240💰</button>
+<button onclick="buyMachine('oven')">🍞 Fırın · 300💰</button><button onclick="buyMachine('juicer')">🍹 Meyve sıkacağı · 220💰</button></div><div id="machineList"></div></div>
+
+    <div id="toast"></div>
+    <div id="prompt">Etkileşim için E</div>
+
+    <div id="romancePrompt">
+        <div id="romanceText" style="font-weight:700; margin-bottom:8px;">💌 İstek</div>
+        <button onclick="respondRomance(true)" style="background:#22c55e; color:#052e16;">Kabul</button>
+        <button onclick="respondRomance(false)" style="background:#ef4444; color:#fff;">Reddet</button>
+    </div>
+
+    <div class="bottom-bar">
+        <div class="joy-wrap" id="joyWrap"><div class="joy-knob" id="joyKnob"></div></div>
+        <div class="chat-mini">
+            <input id="chatInput" placeholder="Mesaj..." maxlength="28" onkeydown="if(event.key==='Enter') sendChat()">
+            <button onclick="sendChat()" style="background:#2563eb; color:#fff;">Gönder</button>
+        </div>
+        <div class="btns-right">
+            <div class="btns-row">
+                <button class="jump-act" onclick="jumpPlayer()">Zıpla</button>
+                <button class="big-act" id="actBtn" onclick="interactNearby()">Etkileş<br>(E)</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- SARILMA & ÖPÜŞME İSTEĞİ MODALI -->
-    <div id="romanceModal" class="modal">
-        <div class="modal-head"><h3 style="margin:0;">💕 Sarılma & Öpücük İsteği</h3><button onclick="toggleModal('romanceModal')" style="background:#e74c3c;color:#fff;">Kapat</button></div>
-        <p id="partnerDistInfo" style="font-size:12.5px;color:#ffeaa7;margin-top:0;">Partnerinin yanına yaklaşınca istek gönderebilirsin.</p>
-        <div class="row-item">
-            <span>🤗 Partnerine sarılmak istediğini söyle</span>
-            <button onclick="sendRomanceRequest('hug')" style="background:#ff85a2;color:#111;">Sarılma İste</button>
-        </div>
-        <div class="row-item">
-            <span>💋 Partnerini öpmek istediğini söyle</span>
-            <button onclick="sendRomanceRequest('kiss')" style="background:#ff4d88;color:#fff;">Öpücük İste</button>
-        </div>
-    </div>
-
-    <!-- KÖY KAMYONETİ KOMBO SİPARİŞ -->
-    <div id="truckModal" class="modal">
-        <div class="modal-head"><h3 style="margin:0;">🚚 Köy Kamyoneti Siparişi</h3><button onclick="toggleModal('truckModal')" style="background:#e74c3c;color:#fff;">Kapat</button></div>
-        <div id="truckContent"></div>
-    </div>
-
-    <!-- KONTROLLÜ BÖLGE & 3D KAPI AÇMA -->
-    <div id="expandModal" class="modal">
-        <div class="modal-head"><h3 style="margin:0;">🚪 3D Kapılar & Çiftlik Genişletme</h3><button onclick="toggleModal('expandModal')" style="background:#e74c3c;color:#fff;">Kapat</button></div>
-        <p style="font-size:12px;color:#cde3c6;margin-top:0;">Kapıyı açınca kamera kısa süreliğine kapıya odaklanır.</p>
-        <div id="expandList"></div>
-    </div>
-
-    <div id="machineModal" class="modal">
-        <div class="modal-head"><h3 style="margin:0;" id="machineTitle">⚙️ Üretim Makinesi</h3><button onclick="toggleModal('machineModal')" style="background:#e74c3c;color:#fff;">Kapat</button></div>
-        <div id="machineContent"></div>
-    </div>
-    <div id="inventoryModal" class="modal">
-        <div class="modal-head"><h3 style="margin:0;">🎒 Çiftlik Envanteri</h3><button onclick="toggleModal('inventoryModal')" style="background:#e74c3c;color:#fff;">Kapat</button></div>
-        <div id="inventoryContent"></div>
-    </div>
-    <div id="chestModal" class="modal">
-        <div class="modal-head"><h3 style="margin:0;" id="chestTitle">📦 Depo Sandığı</h3><button onclick="toggleModal('chestModal')" style="background:#e74c3c;color:#fff;">Kapat</button></div>
-        <div id="chestContent"></div>
-    </div>
-    <div id="shopModal" class="modal">
-        <div class="modal-head"><h3 style="margin:0;">🛒 Geniş Çiftlik Marketi</h3><button onclick="toggleModal('shopModal')" style="background:#e74c3c;color:#fff;">Kapat</button></div>
-        <div class="row-item"><span>🧀 Peynir Makinesi (7.5dk)</span><button onclick="buyPropItem('cheese_maker', 260)" style="background:#2ecc71;color:#111;">260💰</button></div>
-        <div class="row-item"><span>🍞 Çiftlik Fırını (12dk)</span><button onclick="buyPropItem('oven', 320)" style="background:#2ecc71;color:#111;">320💰</button></div>
-        <div class="row-item"><span>🍓 Reçel Makinesi (20dk)</span><button onclick="buyPropItem('jam_maker', 380)" style="background:#2ecc71;color:#111;">380💰</button></div>
-        <div class="row-item"><span>🫒 Yağ Presi (30dk)</span><button onclick="buyPropItem('oil_press', 420)" style="background:#2ecc71;color:#111;">420💰</button></div>
-        <div class="row-item"><span>🍯 Bal Kovanı (35dk)</span><button onclick="buyPropItem('beehive', 360)" style="background:#2ecc71;color:#111;">360💰</button></div>
-        <div class="row-item"><span>🧪 Gübre (1.5x → 2x)</span><button onclick="buyFertilizer(35)" style="background:#2ecc71;color:#111;">35💰</button></div>
-        <div class="row-item"><span>📦 Sandık / Depo</span><button onclick="buyPropItem('chest', 140)" style="background:#2ecc71;color:#111;">140💰</button></div>
-        <div class="row-item"><span>⛲ Çiftlik Çeşmesi</span><button onclick="buyPropItem('fountain', 220)" style="background:#2ecc71;color:#111;">220💰</button></div>
-        <div class="row-item"><span>🏡 Ahşap Çardak</span><button onclick="buyPropItem('gazebo', 290)" style="background:#2ecc71;color:#111;">290💰</button></div>
-        <div class="row-item"><span>🏮 Bahçe Feneri</span><button onclick="buyPropItem('lantern', 80)" style="background:#2ecc71;color:#111;">80💰</button></div>
-        <div class="row-item"><span>🌺 Çiçek Tarhı</span><button onclick="buyPropItem('flowerbed', 90)" style="background:#2ecc71;color:#111;">90💰</button></div>
-        <div class="row-item"><span>🪑 Ahşap Bank</span><button onclick="buyPropItem('bench', 110)" style="background:#2ecc71;color:#111;">110💰</button></div>
-        <div class="row-item"><span>🚜 Traktör (+%25 Hız)</span><button onclick="buyMachine('tractor', 600)" style="background:#2ecc71;color:#111;">600💰</button></div>
-    </div>
-    <div id="questsModal" class="modal">
-        <div class="modal-head"><h3 style="margin:0;">🎯 Günlük Görevler</h3><button onclick="toggleModal('questsModal')" style="background:#e74c3c;color:#fff;">Kapat</button></div>
-        <div id="questsList"></div>
-    </div>
-    <div id="notesModal" class="modal">
-        <div class="modal-head"><h3 style="margin:0;">📖 Çiftlik Defteri & Anılar</h3><button onclick="toggleModal('notesModal')" style="background:#e74c3c;color:#fff;">Kapat</button></div>
-        <div id="milestoneBadges" style="margin-bottom:8px;"></div>
-        <div style="display:flex; gap:6px; margin-bottom:8px;">
-            <input id="memoryInput" class="input-box" placeholder="Birlikte bir anı notu yaz..." maxlength="90">
-            <button onclick="addMemoryNote()" style="background:#2ecc71;color:#111;">Ekle</button>
-        </div>
-        <div id="notesList"></div>
-    </div>
-    <div id="settingsModal" class="modal">
-        <div class="modal-head"><h3 style="margin:0;">⚙️ Ayarlar & Ses</h3><button onclick="toggleModal('settingsModal')" style="background:#e74c3c;color:#fff;">Kapat</button></div>
-        <div class="row-item"><span>🔊 Ses Efektleri</span><input type="checkbox" checked onchange="audioCfg.enabled=this.checked"></div>
-        <div class="row-item"><span>🎚️ Ses Seviyesi</span><input type="range" min="0" max="1" step="0.05" value="0.45" oninput="audioCfg.volume=parseFloat(this.value)"></div>
-        <div class="row-item"><span>🗑️ Odayı Sıfırla</span><button onclick="resetRoom()" style="background:#e74c3c;color:#fff;">Sıfırla</button></div>
-        <div class="row-item"><span>🚪 Çıkış</span><button onclick="signOutGoogle()" style="background:#34495e;color:#fff;">Kapat</button></div>
-    </div>
+<!-- Yakınlık Modalları -->
+<div id="shopModal" class="modal">
+    <div class="mhead"><h3 style="margin:0;">🛒 Market</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
+    <div class="mrow"><span>📦 Depo Sandığı</span><button onclick="buyProp('chest',120)" style="background:#22c55e;color:#052e16;">120💰</button></div>
+    <div class="mrow"><span>🧀 Peynir Makinesi</span><button onclick="buyProp('cheese',240)" style="background:#22c55e;color:#052e16;">240💰</button></div>
+    <div class="mrow"><span>🍞 Çiftlik Fırını</span><button onclick="buyProp('oven',300)" style="background:#22c55e;color:#052e16;">300💰</button></div>
+    <div class="mrow"><span>🏮 Fener Koy (Yüzey)</span><button onclick="placeSurfaceBlock('lamp',60)" style="background:#22c55e;color:#052e16;">60💰</button></div>
+</div>
+<div id="chestModal" class="modal">
+    <div class="mhead"><h3 style="margin:0;">📦 Depo</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
+    <div id="chestBody"></div>
+</div>
+<div id="machineModal" class="modal">
+    <div class="mhead"><h3 style="margin:0;" id="machTitle">Makine</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
+    <div id="machBody"></div>
+</div>
+<div id="truckModal" class="modal">
+    <div class="mhead"><h3 style="margin:0;">🚚 Kamyonet</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
+    <div class="mrow"><span>🌾 Buğday x2 + 🍅 Domates x1</span><button onclick="deliverTruck()" style="background:#22c55e;color:#052e16;">+260💰</button></div>
+</div>
+<div id="gateModal" class="modal">
+    <div class="mhead"><h3 style="margin:0;">🚪 Kapılar</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
+    <div id="gateBody"></div>
+</div>
+<div id="romanceModal" class="modal">
+    <div class="mhead"><h3 style="margin:0;">💕 Partner</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
+    <div class="mrow"><span>🤗 Sarılma isteği</span><button onclick="reqRomance('hug')" style="background:#f472b6;color:#fff;">İste</button></div>
+    <div class="mrow"><span>💋 Öpücük isteği</span><button onclick="reqRomance('kiss')" style="background:#ec4899;color:#fff;">İste</button></div>
+</div>
+<div id="notesModal" class="modal">
+    <div class="mhead"><h3 style="margin:0;">📖 Anı Defteri</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
+    <div style="display:flex;gap:6px;margin-bottom:8px;"><input id="memInput" class="input-box" style="margin:0;" placeholder="Anı yaz..."><button onclick="addMem()" style="background:#22c55e;color:#052e16;">Ekle</button></div>
+    <div id="memList"></div>
+</div>
+<div id="settingsModal" class="modal">
+    <div class="mhead"><h3 style="margin:0;">⚙️ Ayarlar</h3><button onclick="closeModals()" style="background:#ef4444;color:#fff;">X</button></div>
+    <div class="mrow"><span>Odayı Sıfırla</span><button onclick="resetRoom()" style="background:#ef4444;color:#fff;">Sıfırla</button></div>
+    <div class="mrow"><span>Çıkış</span><button onclick="signOutGoogle()" style="background:#334155;color:#fff;">Çık</button></div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -395,638 +338,722 @@
     };
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth(), db = firebase.database();
-    const ALLOWED_UIDS = ["BATU_UID", "HUSNA_UID"];
 
-    function escapeHtml(str) {
-        return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
+    // 500x500 yatay, 0..100 dikey kot, 16x16 chunk
+    const WORLD_HALF = 250, MAX_Y = 100, WATER_Y = 28, CHUNK_SIZE = 16, VIEW_CHUNKS = 3, VOX = 1.4;
+    const DAY_CYCLE_MS = 40 * 60 * 1000, DAY_MS = 30 * 60 * 1000;
 
-    const audioCfg = { enabled: true, volume: 0.45 };
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let actx = null;
-    function sfx(type) {
-        if (!audioCfg.enabled) return;
-        try {
-            if (!actx) actx = new AudioCtx();
-            if (actx.state === 'suspended') actx.resume().catch(() => {});
-            const now = actx.currentTime;
-            const tone = (f1, f2, dur, wave, delay = 0) => {
-                const osc = actx.createOscillator(), g = actx.createGain();
-                osc.connect(g); g.connect(actx.destination); osc.type = wave;
-                osc.frequency.setValueAtTime(f1, now + delay); osc.frequency.exponentialRampToValueAtTime(f2, now + delay + dur);
-                g.gain.setValueAtTime(audioCfg.volume * 0.22, now + delay); g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
-                osc.start(now + delay); osc.stop(now + delay + dur);
-            };
-            if (type === 'step') tone(190, 120, 0.05, 'sine');
-            else if (type === 'plant') tone(300, 480, 0.14, 'triangle');
-            else if (type === 'gate') { tone(260, 520, 0.2, 'triangle', 0); tone(520, 780, 0.25, 'sine', 0.15); }
-            else if (type === 'love') { tone(587, 880, 0.18, 'sine', 0); tone(880, 1174, 0.26, 'triangle', 0.14); }
-            else if (type === 'meow') { tone(680, 920, 0.14, 'sine', 0); tone(920, 560, 0.22, 'sine', 0.13); }
-            else if (type === 'harvest') { tone(523, 784, 0.16, 'triangle', 0); tone(784, 1046, 0.22, 'triangle', 0.11); }
-        } catch (_) {}
-    }
-
-    const COLS = 26, ROWS = 16, TILE = 1.85;
     const ZONES = [
-        { id: 'core',     name: 'Merkez Çiftlik',  x0: 0,  x1: 11, y0: 0,  y1: 8,  cost: 0,    reqHarvest: 0,  gate: null },
-        { id: 'orchard',  name: 'Meyve Bahçesi',   x0: 12, x1: 25, y0: 0,  y1: 8,  cost: 450,  reqHarvest: 6,  gate: { x: 11.5, z: 4.0, rotY: Math.PI / 2, span: 6.2 } },
-        { id: 'meadow',   name: 'Çiçek Terası',    x0: 0,  x1: 11, y0: 9,  y1: 15, cost: 650,  reqHarvest: 14, gate: { x: 5.5,  z: 8.5, rotY: 0,           span: 7.4 } },
-        { id: 'workshop', name: 'Makine Avlusu',   x0: 12, x1: 25, y0: 9,  y1: 15, cost: 950,  reqHarvest: 24, gate: { x: 18.5, z: 8.5, rotY: 0,           span: 7.4 } }
+        { id: 'core',     name: 'Merkez Vadi',   x: -10, z: -10, open: true,  cost: 0 },
+        { id: 'orchard',  name: 'Meyve Bahçesi', x: 18,  z: -10, open: false, cost: 400 },
+        { id: 'meadow',   name: 'Çiçek Yaylası', x: -10, z: 18,  open: false, cost: 600 },
+        { id: 'workshop', name: 'Atölye Avlusu', x: 18,  z: 18,  open: false, cost: 850 }
     ];
 
-    const PLOT_ITEMS = {
-        wheat:       { kind: 'crop',   name: 'Buğday',   emoji: '🌾', cost: 0,   sell: 25,  growMs: 60 * 1000,      color: 0xf4d03f },
-        tomato:      { kind: 'crop',   name: 'Domates',  emoji: '🍅', cost: 15,  sell: 70,  growMs: 4 * 60 * 1000,  color: 0xe74c3c },
-        corn:        { kind: 'crop',   name: 'Mısır',    emoji: '🌽', cost: 30,  sell: 135, growMs: 12 * 60 * 1000, color: 0xf1c40f },
-        pumpkin:     { kind: 'crop',   name: 'Kabak',    emoji: '🎃', cost: 90,  sell: 460, growMs: 30 * 60 * 1000, color: 0xe67e22 },
-        daisy:       { kind: 'flower', name: 'Papatya',  emoji: '🌼', cost: 20,  sell: 95,  growMs: 6 * 60 * 1000,  color: 0xfff9c4 },
-        lavender:    { kind: 'flower', name: 'Lavanta',  emoji: '💜', cost: 45,  sell: 210, growMs: 12 * 60 * 1000, color: 0x9b59b6 },
-        rose:        { kind: 'flower', name: 'Gül',      emoji: '🌹', cost: 75,  sell: 360, growMs: 22 * 60 * 1000, color: 0xff4d88 },
-        lemon:       { kind: 'tree',   name: 'Limon',    emoji: '🍋', cost: 110, sell: 390, growMs: 15 * 60 * 1000, color: 0xffe066 },
-        apple:       { kind: 'tree',   name: 'Elma',     emoji: '🍎', cost: 150, sell: 540, growMs: 25 * 60 * 1000, color: 0xe74c3c },
-        olive:       { kind: 'tree',   name: 'Zeytin',   emoji: '🫒', cost: 200, sell: 720, growMs: 40 * 60 * 1000, color: 0x6b8e23 },
-        pomegranate: { kind: 'tree',   name: 'Nar',      emoji: '🌺', cost: 260, sell: 980, growMs: 60 * 60 * 1000, color: 0xc0392b }
-    };
-    const PROPS_META = {
-        chest:        { name: "Depo Sandığı",    emoji: "📦", isMachine: false },
-        fountain:     { name: "Çiftlik Çeşmesi", emoji: "⛲", isMachine: false },
-        gazebo:       { name: "Ahşap Çardak",    emoji: "🏡", isMachine: false },
-        lantern:      { name: "Bahçe Feneri",    emoji: "🏮", isMachine: false },
-        flowerbed:    { name: "Çiçek Tarhı",     emoji: "🌺", isMachine: false },
-        bench:        { name: "Ahşap Bank",      emoji: "🪑", isMachine: false },
-        cheese_maker: { name: "Peynir Makinesi", emoji: "🧀", isMachine: true },
-        oven:         { name: "Çiftlik Fırını",  emoji: "🍞", isMachine: true },
-        jam_maker:    { name: "Reçel Makinesi",  emoji: "🍓", isMachine: true },
-        oil_press:    { name: "Yağ Presi",       emoji: "🫒", isMachine: true },
-        beehive:      { name: "Bal Kovanı",      emoji: "🍯", isMachine: true }
-    };
-    const MACHINE_RECIPES = {
-        cheese_maker: [{ id: 'village_cheese', name: 'Köy Peyniri', emoji: '🧀', srcType: 'crops', srcKey: 'corn', durMs: 7.5 * 60 * 1000, sell: 240 }],
-        oven:         [{ id: 'farm_bread', name: 'Köy Ekmeği', emoji: '🍞', srcType: 'crops', srcKey: 'wheat', durMs: 12 * 60 * 1000, sell: 140 }],
-        jam_maker:    [{ id: 'rose_jam', name: 'Gül Reçeli', emoji: '🫙', srcType: 'crops', srcKey: 'rose', durMs: 20 * 60 * 1000, sell: 520 }],
-        oil_press:    [{ id: 'olive_oil', name: 'Sızma Zeytinyağı', emoji: '🫒', srcType: 'crops', srcKey: 'olive', durMs: 30 * 60 * 1000, sell: 1180 }],
-        beehive:      [{ id: 'flower_honey', name: 'Çiçek Balı', emoji: '🍯', srcType: 'crops', srcKey: 'daisy', durMs: 35 * 60 * 1000, sell: 460 }]
-    };
-    const TRUCK_COMBOS = [
-        { id: 'morning_basket', title: 'Sabah Sepeti', items: [{ type: 'crops', key: 'wheat', qty: 2, label: '🌾 Buğday' }, { type: 'crops', key: 'tomato', qty: 1, label: '🍅 Domates' }], reward: 220 },
-        { id: 'flower_gift',    title: 'Çiçek Demeti', items: [{ type: 'crops', key: 'daisy', qty: 1, label: '🌼 Papatya' }, { type: 'crops', key: 'lavender', qty: 1, label: '💜 Lavanta' }], reward: 460 },
-        { id: 'bakery_pack',    title: 'Fırın & Bahçe', items: [{ type: 'crafted', key: 'farm_bread', qty: 1, label: '🍞 Köy Ekmeği' }, { type: 'crops', key: 'lemon', qty: 1, label: '🍋 Limon' }], reward: 640 }
-    ];
-    const QUESTS = [
-        { id: 'harvest10', title: '10 Hasat/Üretim', target: 10, reward: 220 },
-        { id: 'expand2', title: '2 Kapı Aç', target: 2, reward: 400 },
-        { id: 'romance3', title: '3 Sarılma/Öpücük', target: 3, reward: 300 },
-        { id: 'truck2', title: '2 Kamyonet Kombo', target: 2, reward: 360 },
-        { id: 'husnaNote3', title: 'Hüsna Rozeti: 3 Not', target: 3, reward: 380, onlyRole: 'husna' }
-    ];
-
-    const INITIAL_ROOM_STATE = {
-        stats: { gold: 350, harvest: 0, scores: { batuhan: 0, husna: 0 } },
+    let currentUser = null, roomCode = 'BATU-HUSNA', myRole = 'batuhan', buildMode = 'walk'; // walk | place | break
+    let draft = { role: 'batuhan', body: 'athletic', hair: 'short', hat: 'none', color: '#2563eb' };
+    let state = {
+        dayStartMs: Date.now(), gold: 350, harvest: 0,
         zones: { core: true, orchard: false, meadow: false, workshop: false },
-        inventory: { fertilizer: 2, items: { chest: 1, cheese_maker: 0, oven: 0, jam_maker: 0, oil_press: 0, beehive: 0, fountain: 0, gazebo: 0, lantern: 0, flowerbed: 0, bench: 0 }, crops: {}, products: {}, crafted: {} },
-        placed: {}, chests: {},
-        players: {
-            batuhan: { x: 4, y: 5, body: 'athletic', hair: 'short', hairColor: '#2c1d11', hat: 'none', color: '#3498db', title: 'Çiftçi', name: 'Batuhan', chat: '', chatAt: 0, online: false },
-            husna:   { x: 6, y: 5, body: 'slim', hair: 'long', hairColor: '#6e3b1e', hat: 'flower', color: '#ff6b9d', title: 'Çiftçi', name: 'Hüsna', chat: '', chatAt: 0, online: false }
+        crops: { wheat: 3, tomato: 2, carrot: 0, strawberry: 0, apple: 0 }, cropPlots: {}, crafted: {},
+        builds: {}, houseDecor: {}, houseRooms: { living: true, bedroom: true, kitchen: true }, animals: {
+          cow1:{kind:'cow',name:'Benek',fedAt:0,bornAt:Date.now()-86400000,lastProductAt:0,level:1},
+          sheep1:{kind:'sheep',name:'Pamuk',fedAt:0,bornAt:Date.now()-86400000,lastProductAt:0,level:1},
+          chicken1:{kind:'chicken',name:'Pıtırcık',fedAt:0,bornAt:Date.now()-86400000,lastProductAt:0,level:1},
+          duck1:{kind:'duck',name:'Misket',fedAt:0,bornAt:Date.now()-86400000,lastProductAt:0,level:1}
         },
-        romance: { request: null, activeAnim: null },
-        farm: {}, machines: { tractor: false },
-        milestones: {}, truckDone: 0,
-        quests: { progress: {}, claimed: {} },
-        savedNotes: [], memories: []
+        items: { chest: 1, cheese: 0, oven: 0 },
+        placed: { chest1: { type: 'chest', x: -8, z: -8 }, oven1: { type: 'oven', x: -5, z: -8 } },
+        edits: {},
+        players: {
+            batuhan: { x: -6, y: 36, z: -6, yaw: 0, name: 'Batuhan', ...draft },
+            husna:   { x: -4, y: 36, z: -6, yaw: 0, name: 'Hüsna', body: 'slim', hair: 'long', hat: 'flower', color: '#ec4899' }
+        },
+        romance: { req: null, anim: null }, memories: []
+    };
+    let refs = [], lastSync = 0, lastPromptId = '', nearby = null, toastT = null;
+
+    function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 2400); }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    const roomRef = () => db.ref(`farmRooms/${roomCode}`);
+
+    // Deterministik 500x500 yükseklik (0..100 kot)
+    function hash2(x, z) {
+        const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453123;
+        return s - Math.floor(s);
+    }
+    function valueNoise(x, z) {
+        const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi;
+        const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+        const a = hash2(xi, zi), b = hash2(xi + 1, zi), c = hash2(xi, zi + 1), d = hash2(xi + 1, zi + 1);
+        return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+    }
+    function fbm(x, z) {
+        let val = 0, amp = 0.5, freq = 1;
+        for (let i = 0; i < 4; i++) { val += valueNoise(x * freq, z * freq) * amp; freq *= 2.05; amp *= 0.5; }
+        return val;
+    }
+    function getTerrainY(x, z) {
+        const distCenter = Math.hypot(x + 6, z + 6);
+        const flatMask = Math.min(1, Math.max(0, (distCenter - 12) / 38));
+        const n = fbm(x * 0.018, z * 0.018);
+        const ridge = Math.abs(fbm(x * 0.008 + 50, z * 0.008 - 30) - 0.5) * 2;
+        const raw = 20 + n * 58 + ridge * 24 * flatMask;
+        const y = Math.round(35 * (1 - flatMask) + raw * flatMask);
+        return Math.max(4, Math.min(MAX_Y, y));
+    }
+    function chunkKey(cx, cz) { return `${cx}_${cz}`; }
+    function getBlockOverride(x, z) {
+        const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
+        return state.edits?.[chunkKey(cx, cz)]?.[`${x}_${z}`] ?? null;
+    }
+
+    // Minecraft Karakter & Hayvan Modelleri
+    function makeVoxelChar(cfg) {
+        const g = new THREE.Group();
+        const s = cfg.body === 'slim' ? 0.82 : cfg.body === 'chubby' ? 1.25 : 1;
+        const shirt = new THREE.MeshStandardMaterial({ color: cfg.color || '#2563eb', roughness: 0.7 });
+        const skin = new THREE.MeshStandardMaterial({ color: 0xf4c7a1, roughness: 0.8 });
+        const pants = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 });
+        const hair = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.9 });
+
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.76 * s, 0.95, 0.44 * s), shirt); torso.position.y = 1.25; g.add(torso);
+        const head = new THREE.Group(); head.position.y = 2.15;
+        head.add(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.76, 0.76), skin));
+        const eL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: 0x111827 })); eL.position.set(-0.18, 0.05, 0.39);
+        const eR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: 0x111827 })); eR.position.set(0.18, 0.05, 0.39);
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.05), new THREE.MeshBasicMaterial({ color: 0x991b1b })); m.position.set(0, -0.18, 0.39);
+        head.add(eL, eR, m);
+        const hTop = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.24, 0.82), hair); hTop.position.y = 0.34; head.add(hTop);
+        if (cfg.hair === 'long') { const hB = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.95, 0.24), hair); hB.position.set(0, -0.35, -0.36); head.add(hB); }
+        if (cfg.hair === 'bun') { const bun=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.42),hair); bun.position.set(0,.62,-.12); head.add(bun); }
+        if (cfg.hair === 'curly') { for(let i=0;i<7;i++){const curl=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.22),hair);curl.position.set(Math.sin(i*2.4)*.34,.34+Math.cos(i*2.4)*.12,Math.cos(i*2.4)*.34);head.add(curl);} }
+        if (cfg.hair === 'bangs') { const hF = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.22, 0.16), hair); hF.position.set(0, 0.22, 0.36); head.add(hF); }
+        if (cfg.hat === 'straw') { const b = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 1.3), new THREE.MeshStandardMaterial({ color: 0xeab308 })); b.position.y = 0.48; head.add(b); }
+        if (cfg.hat === 'cap') { const c = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.25, 0.82), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })); c.position.y = 0.44; head.add(c); }
+        if (cfg.hat === 'flower') { const f = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 0.45), new THREE.MeshStandardMaterial({ color: 0xf472b6 })); f.position.set(0, 0.54, 0.1); head.add(f); }
+        if (cfg.hat === 'crown') { const cr = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.34, 0.66), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e })); cr.position.y = 0.62; head.add(cr); }
+        g.add(head);
+
+        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.88, 0.28), shirt); armL.position.set(-0.54 * s, 1.25, 0);
+        const armR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.88, 0.28), shirt); armR.position.set(0.54 * s, 1.25, 0);
+        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.78, 0.32), pants); legL.position.set(-0.2, 0.39, 0);
+        const legR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.78, 0.32), pants); legR.position.set(0.2, 0.39, 0);
+        const shoeMat = new THREE.MeshStandardMaterial({color:0x422006,roughness:.85});
+        const shoeL = new THREE.Mesh(new THREE.BoxGeometry(.36,.2,.48),shoeMat); shoeL.position.set(-.2,.1,.08);
+        const shoeR = new THREE.Mesh(new THREE.BoxGeometry(.36,.2,.48),shoeMat); shoeR.position.set(.2,.1,.08);
+        const nose = new THREE.Mesh(new THREE.BoxGeometry(.1,.12,.1),skin); nose.position.set(0,-.04,.42); head.add(nose);
+        g.add(armL, armR, legL, legR, shoeL, shoeR);
+        return { root: g, armL, armR, legL, legR };
+    }
+    function makeCow() {
+        const g = new THREE.Group();
+        const w = new THREE.MeshStandardMaterial({ color: 0xf8fafc }), b = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 1.9), w); body.position.y = 1.05; g.add(body);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.82, 0.75), w); head.position.set(0, 1.55, 1.25); g.add(head);
+        const legs = [];
+        [[-0.4, 0.65], [0.4, 0.65], [-0.4, -0.65], [0.4, -0.65]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.62, 0.3), b); l.position.set(x, 0.31, z); g.add(l); legs.push(l); });
+        return { root: g, legs };
+    }
+    function makeChicken() {
+        const g = new THREE.Group();
+        const w = new THREE.MeshStandardMaterial({ color: 0xffffff }), r = new THREE.MeshStandardMaterial({ color: 0xef4444 });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.55, 0.72), w); body.position.y = 0.55; g.add(body);
+        const comb = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.2), r); comb.position.set(0, 1.15, 0.25); g.add(comb);
+        const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.52), w); wingL.position.set(-0.36, 0.62, 0);
+        const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.52), w); wingR.position.set(0.36, 0.62, 0);
+        g.add(wingL, wingR);
+        return { root: g, wingL, wingR };
+    }
+    function makeKofi() {
+        const g = new THREE.Group();
+        const w = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
+        g.add(new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.9), w)).position.y = 0.4;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.48, 0.46), w); head.position.set(0, 0.78, 0.45); g.add(head);
+        const eL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.06), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); eL.position.set(-0.15, 0.82, 0.69);
+        const eR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.06), new THREE.MeshBasicMaterial({ color: 0x2dd4bf })); eR.position.set(0.15, 0.82, 0.69);
+        const tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.65, 0.12), w); tail.position.set(0, 0.75, -0.5);
+        g.add(eL, eR, tail);
+        return { root: g, tail };
+    }
+
+    // Karakter Seçim Önizlemesi
+    const ccCanvas = document.getElementById('ccCanvas');
+    const ccRen = new THREE.WebGLRenderer({ canvas: ccCanvas, antialias: true, alpha: true });
+    ccRen.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    const ccScene = new THREE.Scene();
+    const ccCam = new THREE.PerspectiveCamera(40, 1, 0.1, 40); ccCam.position.set(0, 1.8, 4.5); ccCam.lookAt(0, 1.35, 0);
+    ccScene.add(new THREE.HemisphereLight(0xffffff, 0x3f6212, 1.2));
+    let ccChar = makeVoxelChar(draft); ccScene.add(ccChar.root);
+    let ccYaw = 0.35, ccDrag = false, ccX = 0;
+    ccCanvas.addEventListener('pointerdown', e => { ccDrag = true; ccX = e.clientX; });
+    window.addEventListener('pointerup', () => ccDrag = false);
+    window.addEventListener('pointermove', e => { if (!ccDrag) return; ccYaw += (e.clientX - ccX) * 0.012; ccX = e.clientX; });
+
+    function syncChips() {
+        document.getElementById('role-batuhan').classList.toggle('active', draft.role === 'batuhan');
+        document.getElementById('role-husna').classList.toggle('active', draft.role === 'husna');
+        document.querySelectorAll('#bodyChips .chip').forEach(b => b.classList.toggle('active', b.dataset.v === draft.body));
+        document.querySelectorAll('#hairChips .chip').forEach(b => b.classList.toggle('active', b.dataset.v === draft.hair));
+        document.querySelectorAll('#hatChips .chip').forEach(b => b.classList.toggle('active', b.dataset.v === draft.hat));
+        document.querySelectorAll('#colorChips .swatch').forEach(b => b.classList.toggle('active', b.dataset.v.toLowerCase() === draft.color.toLowerCase()));
+    }
+    function rebuildPreview() { syncChips(); ccScene.remove(ccChar.root); ccChar = makeVoxelChar(draft); ccScene.add(ccChar.root); }
+    function selectRole(r) { myRole = r; draft.role = r; draft.color = r === 'batuhan' ? '#2563eb' : '#ec4899'; draft.hat = r === 'batuhan' ? 'none' : 'flower'; rebuildPreview(); }
+    function setOpt(k, v) { draft[k] = v; rebuildPreview(); }
+    syncChips();
+
+    // Sahne & InstancedMesh Chunk Yöneticisi
+    const sceneCanvas = document.getElementById('sceneCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas: sceneCanvas, antialias: true, powerPreference:'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x7dd3fc); scene.fog = new THREE.FogExp2(0x93c5fd, 0.011);
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 260);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x365314, 1.05); scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.15); sun.position.set(40, 90, 40); scene.add(sun);
+
+    const boxGeo = new THREE.BoxGeometry(VOX, VOX, VOX);
+    const MATS = {
+        grass: new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.9 }),
+        sand:  new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.95 }),
+        rock:  new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.95 }),
+        snow:  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 }),
+        water: new THREE.MeshStandardMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.65, roughness: 0.15 }),
+        wood:  new THREE.MeshStandardMaterial({ color: 0x92400e }),
+        leaf:  new THREE.MeshStandardMaterial({ color: 0x15803d }),
+        lamp:  new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.5 })
     };
 
-    function getZoneAt(c, r) { return ZONES.find(z => c >= z.x0 && c <= z.x1 && r >= z.y0 && r <= z.y1) || ZONES[0]; }
-    function isZoneUnlocked(zId) { return zId === 'core' || !!state.zones?.[zId]; }
-    function isPlantableZone(c, r) {
-        const z = getZoneAt(c, r); if (!isZoneUnlocked(z.id)) return false;
-        if (z.id === 'core') return c >= 2 && c <= 9 && r >= 3 && r <= 7;
-        if (z.id === 'orchard') return c >= 14 && c <= 23 && r >= 2 && r <= 7;
-        if (z.id === 'meadow') return c >= 2 && c <= 9 && r >= 10 && r <= 14;
-        return false;
-    }
-    function fmtTime(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); const m = Math.floor(s / 60), r = s % 60; return m > 0 ? `${m}dk ${String(r).padStart(2, '0')}sn` : `${r}sn`; }
-    function fertMultiplier(lvl) { return lvl >= 2 ? 2 : lvl === 1 ? 1.5 : 1; }
-    function getCropRemainingMs(tile, now = Date.now()) {
-        if (!tile || tile.state === 0) return 0;
-        const info = PLOT_ITEMS[tile.crop || 'wheat'] || PLOT_ITEMS.wheat;
-        const mult = fertMultiplier(tile.fert || 0) * (state.machines?.tractor ? 1.25 : 1);
-        return Math.max(0, (info.growMs / mult) - Math.max(0, now - (tile.plantedAt || now)));
-    }
-    function applyFertilizerToTile(key) {
-        const tile = state.farm?.[key];
-        if (!tile || tile.state === 0) { showToast('Önce bu kareye ekim yap!'); return false; }
-        const curFert = tile.fert || 0; if (curFert >= 2) { showToast('Zaten 2. seviye (2x) gübre var!'); return false; }
-        if ((state.inventory?.fertilizer || 0) <= 0) { showToast('Marketten 🧪 Gübre al!'); return false; }
-        roomRef().child('inventory/fertilizer').transaction(v => Math.max(0, (v || 0) - 1));
-        roomRef().child(`farm/${key}/fert`).set(curFert + 1); sfx('plant'); showToast('🧪 Gübrelendi!'); return true;
-    }
+    const loadedChunks = new Map();
+    const dummy = new THREE.Object3D();
 
-    let currentUser = null, roomCode = 'BATU-HUSNA', myRole = 'batuhan', selectedPlotItem = 'wheat';
-    let fertMode = false, moveMode = false, pendingPlaceType = null, activeChestKey = null, activeMachineKey = null;
-    let activeRefs = [], lastMoveAt = 0, lastSyncAt = 0, toastTimer = null, lastPromptId = '';
-    let teaTogetherSec = 0, lastTeaRewardAt = 0, lastFrameMs = performance.now(), propsSig = '';
-    const heldKeys = new Set(); let heldDir = null;
-    const gateAnims = { orchard: 0, meadow: 0, workshop: 0 };
-    let camFocus = null, camFocusUntil = 0;
-
-    let draftChar = { role: 'batuhan', body: 'athletic', hair: 'short', hairColor: '#2c1d11', hat: 'none', color: '#3498db', title: 'Çiftçi' };
-    let state = structuredClone(INITIAL_ROOM_STATE);
-
-    function showToast(msg) { const el = document.getElementById('toastBanner'); el.textContent = msg; el.style.display = 'block'; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.style.display = 'none', 2800); }
-    function updateBuildBanner() {
-        const el = document.getElementById('buildBanner');
-        if (pendingPlaceType) { el.style.display = 'block'; el.textContent = `📦 ${PROPS_META[pendingPlaceType].name} yerleştirmek için bir kareye dokun`; }
-        else if (moveMode) { el.style.display = 'block'; el.textContent = '🔧 Taşı/Kaldır: Yerleşik eşyaya dokun'; }
-        else if (fertMode) { el.style.display = 'block'; el.textContent = '🧪 Gübre modu: Bitkili kareye dokun'; }
-        else el.style.display = 'none';
-    }
-
-    function createLabelTexture(text, bg, fg) {
-        const c = document.createElement('canvas'); c.width = 360; c.height = 96;
-        const g = c.getContext('2d'); g.fillStyle = bg; g.beginPath(); g.roundRect(14, 14, 332, 68, 30); g.fill();
-        g.fillStyle = fg; g.font = 'bold 28px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(String(text || '').slice(0, 22), 180, 49);
-        const tex = new THREE.CanvasTexture(c);
-        tex.minFilter = THREE.LinearFilter;
-        return tex;
-    }
-    function makeLabelSprite(text, bg = 'rgba(15,30,16,0.82)', fg = '#fff') {
-        const tex = createLabelTexture(text, bg, fg);
-        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-        const sp = new THREE.Sprite(mat);
-        sp.scale.set(2.8, 0.75, 1);
-        sp.userData = { bg, fg, text };
-        return sp;
-    }
-    function updateLabelSprite(sp, text) {
-        if (sp.userData.text === text) return;
-        sp.userData.text = text;
-        if (sp.material.map) sp.material.map.dispose();
-        sp.material.map = createLabelTexture(text, sp.userData.bg, sp.userData.fg);
-        sp.material.needsUpdate = true;
-    }
-
-    function createCharRig(cfg) {
-        const root = new THREE.Group();
-        const s = cfg.body === 'slim' ? [0.85, 1.03, 0.9] : cfg.body === 'chubby' ? [1.25, 0.96, 1.24] : [1, 1, 1];
-        const bodyMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(cfg.color || '#3498db'), roughness: 0.42 });
-        const skinMat = new THREE.MeshStandardMaterial({ color: 0xffdec9, roughness: 0.62 });
-        const pantsMat = new THREE.MeshStandardMaterial({ color: 0x3b5266, roughness: 0.75 });
-        const hairMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(cfg.hairColor || '#2c1d11'), roughness: 0.68 });
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * s[0], 0.38 * s[0], 0.72 * s[1], 14), bodyMat); torso.position.y = 0.92; torso.castShadow = true; root.add(torso);
-        const headGroup = new THREE.Group(); headGroup.position.y = 1.66;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 18, 16), skinMat); head.castShadow = true; headGroup.add(head);
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.41, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.65), hairMat); dome.position.y = 0.04; headGroup.add(dome);
-        if (cfg.hat === 'straw') { const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.07, 20), new THREE.MeshStandardMaterial({ color: 0xe6c27a })); brim.position.y = 0.38; headGroup.add(brim); }
-        else if (cfg.hat === 'flower') { const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22), new THREE.MeshStandardMaterial({ color: 0xff6b9d })); fl.position.y = 0.56; headGroup.add(fl); }
-        else if (cfg.hat === 'crown') { const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.28, 0.3, 6), new THREE.MeshStandardMaterial({ color: 0xf1c40f, metalness: 0.6 })); cr.position.y = 0.56; headGroup.add(cr); }
-        root.add(headGroup);
-        const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.56, 10), bodyMat); armL.position.set(-0.42 * s[0], 0.98, 0);
-        const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.56, 10), bodyMat); armR.position.set(0.42 * s[0], 0.98, 0);
-        const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.56, 10), pantsMat); legL.position.set(-0.16 * s[0], 0.28, 0);
-        const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.56, 10), pantsMat); legR.position.set(0.16 * s[0], 0.28, 0);
-        root.add(armL, armR, legL, legR);
-        const labelSprite = makeLabelSprite(`${cfg.name || 'Çiftçi'} • ${cfg.title || 'Çiftçi'}`); labelSprite.position.y = 2.95; root.add(labelSprite);
-        const chatSprite = makeLabelSprite('', 'rgba(255,255,255,0.96)', '#1b261b'); chatSprite.position.y = 3.65; chatSprite.visible = false; root.add(chatSprite);
-        return { root, headGroup, armL, armR, legL, legR, labelSprite, chatSprite };
-    }
-
-    function createKofiCatRig() {
-        const root = new THREE.Group();
-        const furMat = new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.78 });
-        const earPinkMat = new THREE.MeshStandardMaterial({ color: 0xffb3c6, roughness: 0.6 });
-        const eyeBlueMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.35 });
-        const eyeGreenMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x14b8a6, emissiveIntensity: 0.35 });
-
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.44, 0.88), furMat); body.position.y = 0.36; body.castShadow = true; root.add(body);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 14), furMat); head.position.set(0, 0.72, 0.42); head.castShadow = true; root.add(head);
-        const earL = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 6), furMat); earL.position.set(-0.18, 1.0, 0.42); earL.rotation.z = 0.22;
-        const earR = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 6), furMat); earR.position.set(0.18, 1.0, 0.42); earR.rotation.z = -0.22;
-        const earInL = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 6), earPinkMat); earInL.position.set(-0.18, 0.99, 0.47); earInL.rotation.z = 0.22;
-        const earInR = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 6), earPinkMat); earInR.position.set(0.18, 0.99, 0.47); earInR.rotation.z = -0.22;
-        root.add(earL, earR, earInL, earInR);
-
-        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), eyeBlueMat); eyeL.position.set(-0.11, 0.77, 0.71);
-        const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), eyeGreenMat); eyeR.position.set(0.11, 0.77, 0.71);
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), earPinkMat); nose.position.set(0, 0.69, 0.73);
-        root.add(eyeL, eyeR, nose);
-
-        const tailPivot = new THREE.Group(); tailPivot.position.set(0, 0.46, -0.44);
-        const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.04, 0.68, 8), furMat); tail.position.set(0, 0.28, -0.14); tail.rotation.x = -0.45;
-        tailPivot.add(tail); root.add(tailPivot);
-
-        const label = makeLabelSprite('🐱 Kofi', 'rgba(255,255,255,0.92)', '#0f2922');
-        label.scale.set(1.8, 0.48, 1); label.position.y = 1.45; root.add(label);
-        return { root, tailPivot };
-    }
-
-    function createGateRig(span) {
-        const root = new THREE.Group();
-        const postMat = new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.85 });
-        const railMat = new THREE.MeshStandardMaterial({ color: 0x8d5524, roughness: 0.72 });
-        const goldMat = new THREE.MeshStandardMaterial({ color: 0xf1c40f, emissive: 0xd4ac0d, emissiveIntensity: 0.6, metalness: 0.6 });
-        const half = span * 0.5;
-        const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.85, 8), postMat); postL.position.set(-half, 0.92, 0);
-        const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.85, 8), postMat); postR.position.set(half, 0.92, 0);
-        root.add(postL, postR);
-        const fenceSide = (span - 2.6) * 0.5;
-        [-1, 1].forEach(side => { [0.55, 1.15].forEach(h => { const rail = new THREE.Mesh(new THREE.BoxGeometry(fenceSide, 0.14, 0.14), railMat); rail.position.set(side * (1.3 + fenceSide * 0.5), h, 0); root.add(rail); }); });
-        const pivotL = new THREE.Group(); pivotL.position.set(-1.3, 0, 0);
-        const leafL = new THREE.Mesh(new THREE.BoxGeometry(1.26, 1.15, 0.16), railMat); leafL.position.set(0.63, 0.85, 0); pivotL.add(leafL); root.add(pivotL);
-        const pivotR = new THREE.Group(); pivotR.position.set(1.3, 0, 0);
-        const leafR = new THREE.Mesh(new THREE.BoxGeometry(1.26, 1.15, 0.16), railMat); leafR.position.set(-0.63, 0.85, 0); pivotR.add(leafR); root.add(pivotR);
-        const lockOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), goldMat); lockOrb.position.set(0, 1.25, 0); root.add(lockOrb);
-        return { root, pivotL, pivotR, lockOrb };
-    }
-
-    function createPlot3D(itemKey, ready, fert) {
-        const g = new THREE.Group(), info = PLOT_ITEMS[itemKey] || PLOT_ITEMS.wheat;
-        if (info.kind === 'tree') {
-            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.25, 8), new THREE.MeshStandardMaterial({ color: 0x795548 })); trunk.position.y = 0.62;
-            const canopy = new THREE.Mesh(new THREE.DodecahedronGeometry(ready ? 0.92 : 0.55, 1), new THREE.MeshStandardMaterial({ color: 0x2e7d32 })); canopy.position.y = 1.56; g.add(trunk, canopy);
-            if (ready) for (let i = 0; i < 3; i++) { const fr = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshStandardMaterial({ color: info.color })); const ang = i * 2.1; fr.position.set(Math.cos(ang) * 0.56, 1.32, Math.sin(ang) * 0.56); g.add(fr); }
-        } else if (info.kind === 'flower') {
-            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.58, 7), new THREE.MeshStandardMaterial({ color: 0x27ae60 })); stem.position.y = 0.29;
-            const bud = new THREE.Mesh(new THREE.DodecahedronGeometry(ready ? 0.36 : 0.16, 1), new THREE.MeshStandardMaterial({ color: info.color })); bud.position.y = ready ? 0.72 : 0.44; g.add(stem, bud);
-        } else {
-            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, ready ? 0.95 : 0.42, 8), new THREE.MeshStandardMaterial({ color: 0x2ecc71 })); stem.position.y = ready ? 0.48 : 0.21; g.add(stem);
-            if (ready) { const head = itemKey === 'wheat' ? new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.58, 7), new THREE.MeshStandardMaterial({ color: info.color })) : new THREE.Mesh(new THREE.SphereGeometry(0.38, 14, 12), new THREE.MeshStandardMaterial({ color: info.color })); head.position.y = itemKey === 'wheat' ? 1.02 : 0.82; g.add(head); }
-        }
-        if (fert > 0) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.05, 8, 16), new THREE.MeshStandardMaterial({ color: fert >= 2 ? 0x00e5ff : 0x76ff03 })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.15; g.add(ring); }
-        return g;
-    }
-
-    function createProp3D(type, activeProd = false) {
-        const g = new THREE.Group();
-        if (type === 'chest') { const b = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.64, 0.84), new THREE.MeshStandardMaterial({ color: 0xa46331 })); b.position.y = 0.32; g.add(b); }
-        else if (type === 'fountain') { const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.02, 0.44, 16), new THREE.MeshStandardMaterial({ color: 0xcfd8dc })); basin.position.y = 0.22; const water = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 0.12, 16), new THREE.MeshStandardMaterial({ color: 0x29b6f6 })); water.position.y = 0.44; const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 1.15, 10), new THREE.MeshStandardMaterial({ color: 0xeceff1 })); spire.position.y = 0.88; g.add(basin, water, spire); }
-        else if (type === 'gazebo') { const roof = new THREE.Mesh(new THREE.ConeGeometry(1.35, 1.0, 6), new THREE.MeshStandardMaterial({ color: 0x8d5524 })); roof.position.y = 1.95; for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.55, 6), new THREE.MeshStandardMaterial({ color: 0xa46331 })); p.position.set(i < 2 ? -0.8 : 0.8, 0.78, i % 2 === 0 ? -0.8 : 0.8); g.add(p); } g.add(roof); }
-        else if (type === 'oil_press') { const frame = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.92, 1.02), new THREE.MeshStandardMaterial({ color: 0x556b2f, metalness: 0.4 })); frame.position.y = 0.46; const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.78, 12), new THREE.MeshStandardMaterial({ color: 0xd4ac0d, metalness: 0.6 })); screw.position.y = 1.18; g.add(frame, screw); }
-        else if (type === 'beehive') { const box = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.9, 0.92), new THREE.MeshStandardMaterial({ color: 0xf4d03f })); box.position.y = 0.45; const cap = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.22, 1.04), new THREE.MeshStandardMaterial({ color: 0xd35400 })); cap.position.y = 1.0; g.add(box, cap); }
-        else if (type === 'cheese_maker') { const base = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.36, 1.0), new THREE.MeshStandardMaterial({ color: 0xdfe6e9, metalness: 0.35 })); base.position.y = 0.18; const vat = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.4, 0.76, 18), new THREE.MeshStandardMaterial({ color: 0xffeaa7 })); vat.position.y = 0.72; g.add(base, vat); }
-        else if (type === 'oven') { const dome = new THREE.Mesh(new THREE.SphereGeometry(0.66, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), new THREE.MeshStandardMaterial({ color: 0xc0392b })); dome.position.y = 0.28; const chim = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.88, 10), new THREE.MeshStandardMaterial({ color: 0x922b21 })); chim.position.set(-0.22, 1.15, -0.15); g.add(dome, chim); }
-        else if (type === 'jam_maker') { const copper = new THREE.Mesh(new THREE.SphereGeometry(0.52, 16, 14), new THREE.MeshStandardMaterial({ color: 0xd97742, metalness: 0.65 })); copper.position.y = 0.54; g.add(copper); }
-        else if (type === 'lantern') { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 1.55, 10), new THREE.MeshStandardMaterial({ color: 0x2c3e50 })); post.position.y = 0.78; const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.32, 6), new THREE.MeshStandardMaterial({ color: 0xffeaa7, emissive: 0xf39c12, emissiveIntensity: 1.0 })); lamp.position.y = 1.56; g.add(post, lamp); }
-        else if (type === 'flowerbed') { const base = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.26, 1.16), new THREE.MeshStandardMaterial({ color: 0x8d5524 })); base.position.y = 0.13; const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.36), new THREE.MeshStandardMaterial({ color: 0xff6b9d })); fl.position.y = 0.45; g.add(base, fl); }
-        else { const seat = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.15, 0.54), new THREE.MeshStandardMaterial({ color: 0x9c663b })); seat.position.y = 0.45; g.add(seat); }
-        if (activeProd) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.06, 8, 20), new THREE.MeshStandardMaterial({ color: 0xffeaa7, emissive: 0xf1c40f, emissiveIntensity: 0.9 })); ring.rotation.x = Math.PI / 2; ring.position.y = 1.55; g.add(ring); }
-        return g;
-    }
-
-    const ccCanvas = document.getElementById('ccCanvas');
-    const ccRenderer = new THREE.WebGLRenderer({ canvas: ccCanvas, antialias: true, alpha: true });
-    ccRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    const ccScene = new THREE.Scene();
-    const ccCam = new THREE.PerspectiveCamera(40, 1, 0.1, 50); ccCam.position.set(0, 1.65, 4.3); ccCam.lookAt(0, 1.35, 0);
-    ccScene.add(new THREE.HemisphereLight(0xffffff, 0x4b7c44, 1.1));
-    let ccRig = createCharRig({ ...draftChar, name: 'Batuhan' }); ccRig.labelSprite.visible = false; ccScene.add(ccRig.root);
-    let ccSpin = 0.15, ccDragging = false, ccLastX = 0, ccDanceUntil = 0;
-    ccCanvas.addEventListener('pointerdown', e => { ccDragging = true; ccLastX = e.clientX; });
-    window.addEventListener('pointerup', () => ccDragging = false);
-    window.addEventListener('pointermove', e => { if (!ccDragging) return; ccSpin += (e.clientX - ccLastX) * 0.012; ccLastX = e.clientX; });
-    function rebuildPreview() { ccScene.remove(ccRig.root); ccRig = createCharRig({ ...draftChar, name: draftChar.role === 'batuhan' ? 'Batuhan' : 'Hüsna' }); ccRig.labelSprite.visible = false; ccScene.add(ccRig.root); document.getElementById('ccBadge').textContent = `${draftChar.role === 'batuhan' ? 'Batuhan' : 'Hüsna'} • ${draftChar.title}`; }
-    function selectRole(r) { myRole = r; draftChar.role = r; draftChar.color = r === 'batuhan' ? '#3498db' : '#ff6b9d'; draftChar.hat = r === 'batuhan' ? 'none' : 'flower'; document.getElementById('role-batuhan').classList.toggle('active', r === 'batuhan'); document.getElementById('role-husna').classList.toggle('active', r === 'husna'); rebuildPreview(); }
-    function setCharOpt(k, v) { draftChar[k] = v; rebuildPreview(); }
-    function triggerPreviewAnim() { ccDanceUntil = performance.now() + 2000; sfx('harvest'); }
-
-    const sceneCanvas = document.getElementById('sceneCanvas');
-    const renderer = new THREE.WebGLRenderer({ canvas: sceneCanvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06;
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x7fd4ff); scene.fog = new THREE.FogExp2(0x9be0ff, 0.0085);
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 320);
-    const hemiLight = new THREE.HemisphereLight(0xdff6ff, 0x3b6e35, 0.98); scene.add(hemiLight);
-    const dirLight = new THREE.DirectionalLight(0xfff5dc, 1.15); dirLight.position.set(22, 34, 24); dirLight.castShadow = true; scene.add(dirLight);
-
-    const cx = (COLS - 1) * TILE / 2, cz = (ROWS - 1) * TILE / 2;
-    const ground = new THREE.Mesh(new THREE.BoxGeometry(COLS * TILE + 6, 0.8, ROWS * TILE + 6), new THREE.MeshStandardMaterial({ color: 0x5da84b }));
-    ground.position.set(cx, -0.45, cz); ground.receiveShadow = true; scene.add(ground);
-
-    const tileMeshes = {}, farmMeshes = {}, pickTargets = [];
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-        const key = `${c}_${r}`, z = getZoneAt(c, r);
-        const isPath = c === 11 || c === 12 || r === 8 || r === 9;
-        const mat = new THREE.MeshStandardMaterial({ color: isPath ? 0xd7ccc8 : (isPlantableZone(c, r) ? 0x795548 : 0x66bb52), transparent: true, opacity: 1 });
-        const tile = new THREE.Mesh(new THREE.BoxGeometry(TILE * 0.92, 0.18, TILE * 0.92), mat);
-        tile.position.set(c * TILE, 0.06, r * TILE); tile.userData = { c, r, zoneId: z.id }; tile.receiveShadow = true; scene.add(tile); pickTargets.push(tile);
-        tileMeshes[key] = tile;
-        const holder = new THREE.Group(); holder.position.set(c * TILE, 0.14, r * TILE); scene.add(holder);
-        farmMeshes[key] = { holder, sig: '' };
-    }
-
-    const gateRigs = {};
-    ZONES.forEach(z => { if (!z.gate) return; const rig = createGateRig(z.gate.span); rig.root.position.set(z.gate.x * TILE, 0.12, z.gate.z * TILE); rig.root.rotation.y = z.gate.rotY; scene.add(rig.root); gateRigs[z.id] = rig; });
-
-    const propsGroup = new THREE.Group(); scene.add(propsGroup);
-    let playerRigs = { batuhan: createCharRig(state.players.batuhan), husna: createCharRig(state.players.husna) };
-    scene.add(playerRigs.batuhan.root, playerRigs.husna.root);
-
-    const kofiRig = createKofiCatRig(); kofiRig.root.position.set(5 * TILE, 0.14, 5 * TILE); scene.add(kofiRig.root);
-    let kofiPos = { x: 5, y: 5 }, kofiTarget = { x: 7, y: 5 }, kofiPauseUntil = 0;
-
-    const heartRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.09, 10, 24), new THREE.MeshStandardMaterial({ color: 0xff6b9d, emissive: 0xff2a7a, emissiveIntensity: 0.95 }));
-    heartRing.rotation.x = Math.PI / 2; heartRing.visible = false; scene.add(heartRing);
-
-    const raycaster = new THREE.Raycaster();
-    let camAngle = 0, camDist = 34, camDrag = false, camLastX = 0, dragMoved = false;
-    function rotateCam(d) { camAngle += d; }
-    function zoomCam(d) { camDist = Math.max(13, Math.min(54, camDist + d)); }
-
-    sceneCanvas.addEventListener('pointerdown', e => { if (e.target === sceneCanvas) { camDrag = true; dragMoved = false; camLastX = e.clientX; } });
-    window.addEventListener('pointerup', e => {
-        if (camDrag && !dragMoved && document.getElementById('gameRoot').style.display === 'block') {
-            const rect = sceneCanvas.getBoundingClientRect();
-            const ptr = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-            raycaster.setFromCamera(ptr, camera);
-            const hits = raycaster.intersectObjects(pickTargets);
-            if (hits.length) {
-                const { c, r, zoneId } = hits[0].object.userData, key = `${c}_${r}`;
-                if (!isZoneUnlocked(zoneId)) { showToast('🚪 Kapı kilitli!'); camDrag = false; return; }
-                if (pendingPlaceType) { if (!state.placed?.[key]) { roomRef().child(`inventory/items/${pendingPlaceType}`).transaction(v => Math.max(0, (v || 0) - 1)); roomRef().child(`placed/${key}`).set({ type: pendingPlaceType, job: null }); if (pendingPlaceType === 'chest') roomRef().child(`chests/${key}`).set({ items: {} }); sfx('plant'); pendingPlaceType = null; updateBuildBanner(); } camDrag = false; return; }
-                if (moveMode && state.placed?.[key]) { const prop = state.placed[key]; roomRef().child(`placed/${key}`).remove(); roomRef().child(`inventory/items/${prop.type}`).transaction(v => (v || 0) + 1); moveMode = false; updateBuildBanner(); camDrag = false; return; }
-                if (fertMode) { applyFertilizerToTile(key); camDrag = false; return; }
-                const p = state.players[myRole];
-                if (p && p.x === c && p.y === r) handleInteract(e);
-                else if (p) { p.x = c; p.y = r; sfx('step'); roomRef().child(`players/${myRole}`).update({ x: c, y: r, lastSeen: Date.now() }); }
+    function buildChunk(cx, cz) {
+        const key = chunkKey(cx, cz);
+        if (loadedChunks.has(key)) return;
+        const buckets = { grass: [], sand: [], rock: [], snow: [], water: [], wood: [], leaf: [], lamp: [] };
+        const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
+        for (let dx = 0; dx < CHUNK_SIZE; dx++) for (let dz = 0; dz < CHUNK_SIZE; dz++) {
+            const wx = x0 + dx, wz = z0 + dz;
+            if (Math.abs(wx) > WORLD_HALF || Math.abs(wz) > WORLD_HALF) continue;
+            const ov = getBlockOverride(wx, wz);
+            let wy = getTerrainY(wx, wz);
+            let kind = wy < WATER_Y + 3 ? 'sand' : wy > 78 ? 'snow' : wy > 62 ? 'rock' : 'grass';
+            if (ov) { wy = ov.y; kind = ov.type; }
+            buckets[kind].push([wx, wy, wz]);
+            if (wy < WATER_Y) {
+                for (let sy = wy + 1; sy <= WATER_Y; sy += 2) buckets.water.push([wx, sy, wz]);
+            } else if (!ov && kind === 'grass' && ((wx * 31 + wz * 17) % 43 === 0)) {
+                buckets.wood.push([wx, wy + 1, wz]); buckets.wood.push([wx, wy + 2, wz]);
+                buckets.leaf.push([wx, wy + 3, wz]); buckets.leaf.push([wx + 1, wy + 3, wz]); buckets.leaf.push([wx - 1, wy + 3, wz]);
             }
         }
-        camDrag = false;
+        const group = new THREE.Group();
+        Object.entries(buckets).forEach(([k, arr]) => {
+            if (!arr.length) return;
+            const im = new THREE.InstancedMesh(boxGeo, MATS[k], arr.length);
+            arr.forEach(([wx, wy, wz], i) => { dummy.position.set(wx * VOX, wy * VOX, wz * VOX); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
+            im.instanceMatrix.needsUpdate = true;
+            group.add(im);
+        });
+        scene.add(group);
+        loadedChunks.set(key, group);
+    }
+
+    function updateChunksAround(wx, wz) {
+        const cx = Math.floor(wx / CHUNK_SIZE), cz = Math.floor(wz / CHUNK_SIZE);
+        const keep = new Set();
+        for (let dx = -VIEW_CHUNKS; dx <= VIEW_CHUNKS; dx++) for (let dz = -VIEW_CHUNKS; dz <= VIEW_CHUNKS; dz++) {
+            const k = chunkKey(cx + dx, cz + dz); keep.add(k); buildChunk(cx + dx, cz + dz);
+        }
+        for (const [k, g] of loadedChunks.entries()) {
+            if (!keep.has(k)) { scene.remove(g); loadedChunks.delete(k); }
+        }
+    }
+
+    // İstasyonlar (yüzey kotuna göre yerleşir)
+    const STATIONS = [
+        { id: 'shop',  label: '🛒 Market',   modal: 'shopModal',  x: -9,  z: -8,  color: 0xf59e0b },
+        { id: 'truck', label: '🚚 Kamyonet', modal: 'truckModal', x: -3,  z: -11, color: 0xef4444 },
+        { id: 'gates', label: '🚪 Kapılar',  modal: 'gateModal',  x: 1,   z: -8,  color: 0x10b981 },
+        { id: 'notes', label: '📖 Defter',   modal: 'notesModal', x: -11, z: -4,  color: 0xec4899 }
+    ];
+    const stationGroup = new THREE.Group(); scene.add(stationGroup);
+    STATIONS.forEach(st => {
+        const sy = getTerrainY(st.x, st.z);
+        const m = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.6, 2.0), new THREE.MeshStandardMaterial({ color: st.color }));
+        m.position.set(st.x * VOX, (sy + 1.2) * VOX, st.z * VOX);
+        stationGroup.add(m);
     });
-    window.addEventListener('pointermove', e => { if (!camDrag) return; if (Math.abs(e.clientX - camLastX) > 4) dragMoved = true; camAngle -= (e.clientX - camLastX) * 0.008; camLastX = e.clientX; });
 
-    const roomRef = () => db.ref(`farmRooms/${roomCode}`);
+    const placedGroup = new THREE.Group(); scene.add(placedGroup);
+    function rebuildPlaced() {
+        placedGroup.clear();
+        Object.entries(state.placed || {}).forEach(([id, p]) => {
+            const sy = getTerrainY(p.x, p.z);
+            const m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.3, 1.4), new THREE.MeshStandardMaterial({ color: p.type === 'chest' ? 0xb45309 : 0xdc2626 }));
+            m.position.set(p.x * VOX, (sy + 1.1) * VOX, p.z * VOX);
+            placedGroup.add(m);
+        });
+    }
+
+    const pRig = { batuhan: makeVoxelChar(state.players.batuhan), husna: makeVoxelChar(state.players.husna) };
+    scene.add(pRig.batuhan.root, pRig.husna.root);
+    const kofi = makeKofi(); scene.add(kofi.root);
+    const cows = [makeCow(), makeCow()]; cows.forEach(c => scene.add(c.root));
+    const chickens = [makeChicken(), makeChicken()]; chickens.forEach(c => scene.add(c.root));
+
+    // Kamera & Joystick
+    let camYaw = 0, camPitch = 0.45, camDist = 10, dragCam = false, lx = 0, ly = 0;
+    let velY = 0, grounded = true;
+    const keys = new Set(); let joyVec = { x: 0, y: 0 };
+
+    sceneCanvas.addEventListener('pointerdown', e => {
+        if (e.target !== sceneCanvas) return;
+        if (buildMode !== 'walk') {
+            const me = state.players[myRole]; if (!me) return;
+            const bx = Math.round(me.x + Math.sin(camYaw) * 2), bz = Math.round(me.z + Math.cos(camYaw) * 2);
+            const ck = chunkKey(Math.floor(bx / CHUNK_SIZE), Math.floor(bz / CHUNK_SIZE));
+            if (buildMode === 'build') { buildAtPlayer(selectedBuild); return; }
+            if (buildMode === 'plant') {
+                if ((state.crops?.[selectedSeed] || 0) < 1) return toast('Bu tohumdan kalmadı!');
+                const plotId = `${bx}_${bz}`;
+                if (state.cropPlots?.[plotId]) return toast('Burada zaten ekili bir ürün var.');
+                roomRef().child(`crops/${selectedSeed}`).transaction(v => Math.max(0,(v||0)-1));
+                roomRef().child(`cropPlots/${plotId}`).set({ kind:selectedSeed, x:bx, z:bz, plantedAt:Date.now() });
+                toast('🌱 Tohum ekildi!');
+            } else if (buildMode === 'harvest') {
+                const plotId = `${bx}_${bz}`, plot = state.cropPlots?.[plotId];
+                if (!plot) return toast('Burada hasat edilecek ürün yok.');
+                const ready = Date.now() - (plot.plantedAt || Date.now()) > 45000;
+                if (!ready) return toast('Biraz daha büyümesini bekle 🌿');
+                roomRef().child(`cropPlots/${plotId}`).remove();
+                roomRef().child(`crops/${plot.kind}`).transaction(v => (v||0)+2);
+                roomRef().child('harvest').transaction(v => (v||0)+1);
+                toast('🧺 Hasat edildi! +2 ürün');
+            } else if (buildMode === 'break') {
+                // Gerçek kırma: override'ı sil, böylece prosedürel zemin geri gelir.
+                roomRef().child(`edits/${ck}/${bx}_${bz}`).remove();
+                loadedChunks.delete(ck); updateChunksAround(me.x, me.z);
+                toast('⛏️ Blok kaldırıldı');
+            } else {
+                const by = getTerrainY(bx, bz) + 1;
+                roomRef().child(`edits/${ck}/${bx}_${bz}`).set({ y: Math.max(1, Math.min(MAX_Y, by)), type:'wood' });
+                loadedChunks.delete(ck); updateChunksAround(me.x, me.z);
+                toast('🧱 Blok koyuldu');
+            }
+            return;
+        }
+        dragCam = true; lx = e.clientX; ly = e.clientY;
+    });
+    window.addEventListener('pointerup', () => dragCam = false);
+    window.addEventListener('pointermove', e => {
+        if (!dragCam) return;
+        camYaw -= (e.clientX - lx) * 0.007;
+        camPitch = Math.max(0.12, Math.min(1.15, camPitch + (e.clientY - ly) * 0.006));
+        lx = e.clientX; ly = e.clientY;
+    });
+
+    const joyWrap = document.getElementById('joyWrap'), joyKnob = document.getElementById('joyKnob');
+    let joyOn = false;
+    joyWrap.addEventListener('pointerdown', () => joyOn = true);
+    window.addEventListener('pointerup', () => { joyOn = false; joyVec = { x: 0, y: 0 }; joyKnob.style.transform = 'translate(0,0)'; });
+    window.addEventListener('pointermove', e => {
+        if (!joyOn) return;
+        const r = joyWrap.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        const len = Math.hypot(dx, dy), max = 34, nx = len > max ? dx / len * max : dx, ny = len > max ? dy / len * max : dy;
+        joyKnob.style.transform = `translate(${nx}px,${ny}px)`; joyVec = { x: nx / max, y: ny / max };
+    });
+
+    window.addEventListener('keydown', e => {
+        if (document.activeElement.tagName === 'INPUT') return;
+        const k = e.key.toLowerCase();
+        if (k === 'e') { interactNearby(); return; }
+        if (k === 'b') { cycleBuildMode(); return; }
+        if (k === 't') { toggleCropPanel(); return; }
+        if (k === 'h') { openHomePanel(); return; }
+        if (k === ' ') { e.preventDefault(); jumpPlayer(); return; }
+        keys.add(k);
+    });
+    window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+
+    function jumpPlayer() { if (grounded) { velY = 12; grounded = false; } }
+    function cycleBuildMode() {
+        const modes = ['walk','plant','harvest','place','break','build'];
+        buildMode = modes[(modes.indexOf(buildMode) + 1) % modes.length];
+        const labels = {walk:'🧱 Gez',plant:'🌱 Ek',harvest:'🧺 Hasat',place:'🧱 Koy',break:'⛏️ Kır',build:'🏡 İnşa'};
+        const btn = document.getElementById('buildToggle');
+        btn.textContent = labels[buildMode];
+        btn.classList.toggle('active', buildMode !== 'walk');
+        if (buildMode === 'plant') document.getElementById('cropPanel').style.display = 'block';
+        else if (buildMode !== 'plant') document.getElementById('cropPanel').style.display = 'none';
+    }
+    let selectedSeed = 'wheat';
+    function toggleCropPanel() {
+        const panel = document.getElementById('cropPanel');
+        panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+        if (panel.style.display === 'block') {
+            buildMode = 'plant';
+            document.getElementById('buildToggle').textContent = '🌱 Ek';
+            document.getElementById('buildToggle').classList.add('active');
+        }
+    }
+    function selectSeed(kind) {
+        selectedSeed = kind;
+        buildMode = 'plant';
+        document.getElementById('buildToggle').textContent = '🌱 Ek';
+        document.getElementById('cropPanel').style.display = 'none';
+        toast('Seçildi: ' + ({wheat:'🌾 Buğday',tomato:'🍅 Domates',carrot:'🥕 Havuç',strawberry:'🍓 Çilek'}[kind]));
+    }
+    function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+    function toggleModal(id) { const open = document.getElementById(id).style.display === 'block'; closeModals(); if (!open) document.getElementById(id).style.display = 'block'; }
+
     function signInGoogle() { auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => alert(e.message)); }
-    function signOutGoogle() { activeRefs.forEach(r => r.off()); activeRefs = []; auth.signOut().then(() => location.reload()); }
-    auth.onAuthStateChanged(u => { currentUser = u; document.getElementById('authStatus').textContent = u ? `Giriş yapıldı: ${u.displayName || u.email}` : 'Oturum bekleniyor...'; document.getElementById('googleLoginBtn').style.display = u ? 'none' : 'block'; document.getElementById('creatorPanel').style.display = u ? 'block' : 'none'; });
+    function signOutGoogle() { refs.forEach(r => r.off()); auth.signOut().then(() => location.reload()); }
+    auth.onAuthStateChanged(u => {
+        currentUser = u;
+        document.getElementById('authStatus').textContent = u ? `Giriş: ${u.displayName || u.email}` : 'Oturum bekleniyor...';
+        document.getElementById('googleLoginBtn').style.display = u ? 'none' : 'block';
+        document.getElementById('creatorPanel').style.display = u ? 'block' : 'none';
+    });
 
-    function recordMilestone(id, label) {
-        if (state.milestones?.[id]) return;
-        roomRef().child(`milestones/${id}`).set(`${label} (${new Date().toLocaleDateString('tr-TR')})`);
-    }
-
-    function enter3DFarm() {
-        draftChar.title = document.getElementById('titleSelect').value;
-        roomCode = (document.getElementById('roomCodeInput').value || 'BATU-HUSNA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'BATU-HUSNA';
-        const locked = !ALLOWED_UIDS.includes("BATU_UID") && !ALLOWED_UIDS.includes("HUSNA_UID");
-        if (roomCode === 'BATU-HUSNA' && locked && currentUser && !ALLOWED_UIDS.includes(currentUser.uid)) return alert("Bu oda yalnızca Batuhan ve Hüsna'ya açık.");
-        document.getElementById('loginScreen').style.display = 'none'; document.getElementById('gameRoot').style.display = 'block'; sfx('harvest');
-
-        const ref = roomRef();
-        activeRefs.forEach(r => r.off()); activeRefs = [];
-        ref.once('value', snap => {
-            if (!snap.exists()) ref.set(INITIAL_ROOM_STATE);
-            const pRef = ref.child(`players/${myRole}`);
-            pRef.update({ ...draftChar, online: true, lastSeen: Date.now() });
-            pRef.onDisconnect().update({ online: false });
-            recordMilestone('first_visit', '🌱 Çiftlik Açılışı');
+    function enterFarm() {
+        roomCode = (document.getElementById('roomCodeInput').value || 'BATU-HUSNA').trim().toUpperCase();
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('gameRoot').style.display = 'block';
+        const ref = roomRef(); refs.forEach(r => r.off()); refs = [];
+        ref.once('value', s => { if (!s.exists()) ref.set({ ...state, dayStartMs: Date.now() });
+            else { const v=s.val()||{}; if(!v.cropPlots) ref.child('cropPlots').set({});
+            if(!v.crops) ref.child('crops').set({wheat:3,tomato:2,carrot:0,strawberry:0,apple:0});
+            if(!v.builds) ref.child('builds').set({});
+            if(!v.houseDecor) ref.child('houseDecor').set({});
+            if(!v.houseRooms) ref.child('houseRooms').set({living:true,bedroom:true,kitchen:true});
+            if(!v.animals) ref.child('animals').set(state.animals); } });
+        ['dayStartMs','gold','harvest','zones','crops','cropPlots','crafted','builds','houseDecor','houseRooms','animals','items','placed','edits','players','romance','memories'].forEach(p => {
+            const sub = ref.child(p); refs.push(sub);
+            sub.on('value', s => { if (s.exists()) state[p] = s.val(); syncHUD(); });
         });
+        const me = state.players[myRole];
+        me.y = getTerrainY(me.x, me.z) + 1;
+        updateChunksAround(me.x, me.z);
+        ref.child(`players/${myRole}`).update({ ...draft, name: myRole === 'batuhan' ? 'Batuhan' : 'Hüsna' });
+    }
 
-        const paths = ['stats', 'zones', 'inventory', 'placed', 'players', 'romance', 'farm', 'machines', 'milestones', 'truckDone', 'quests', 'savedNotes', 'memories'];
-        paths.forEach(p => {
-            const sub = ref.child(p);
-            activeRefs.push(sub);
-            sub.on('value', snap => {
-                if (snap.exists()) state[p] = snap.val();
-                else if (p === 'memories' || p === 'savedNotes') state[p] = [];
-                updateHUD();
-            });
+    function syncHUD() {
+        ['wheat','tomato','carrot','strawberry','apple'].forEach(k => {
+            const el = document.getElementById('seed-' + k);
+            if (el) el.textContent = state.crops?.[k] || 0;
         });
-    }
-
-    function addGold(d) { roomRef().child('stats/gold').transaction(v => Math.max(0, (v || 0) + d)); }
-    function bumpQuest(id, n = 1) { const q = QUESTS.find(x => x.id === id); if (!q) return; roomRef().child(`quests/progress/${id}`).transaction(v => Math.min(q.target, (v || 0) + n)); }
-
-    function unlockZone(zId) {
-        const z = ZONES.find(x => x.id === zId); if (!z || isZoneUnlocked(zId)) return;
-        if ((state.stats?.gold || 0) < z.cost || (state.stats?.harvest || 0) < z.reqHarvest) return alert("Altın veya hasat şartı sağlanmadı.");
-        addGold(-z.cost); roomRef().child(`zones/${zId}`).set(true); bumpQuest('expand2', 1); recordMilestone(`gate_${zId}`, `🚪 ${z.name} Açıldı`); sfx('gate');
-        if (z.gate) { camFocus = { x: z.gate.x * TILE, z: z.gate.z * TILE }; camFocusUntil = Date.now() + 2800; }
-        toggleModal('expandModal'); showToast(`🚪 ${z.name} kapısı açılıyor!`);
-    }
-
-    function sendRomanceRequest(type) {
-        const partner = myRole === 'batuhan' ? 'husna' : 'batuhan';
-        const pMe = state.players?.[myRole], pOther = state.players?.[partner];
-        const dist = pMe && pOther ? Math.hypot(pMe.x - pOther.x, pMe.y - pOther.y) : 99;
-        if (dist > 3.2) { showToast('💕 Önce partnerinin yanına yaklaş!'); return; }
-        const reqId = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        roomRef().child('romance/request').set({ id: reqId, from: myRole, to: partner, type, status: 'pending', at: Date.now() });
-        toggleModal('romanceModal');
-        showToast(type === 'hug' ? '🤗 Sarılma isteği gönderildi!' : '💋 Öpücük isteği gönderildi!');
-    }
-
-    function respondRomance(accept) {
-        const req = state.romance?.request; if (!req || req.to !== myRole) return;
-        document.getElementById('romancePrompt').style.display = 'none';
-        if (!accept) { roomRef().child('romance/request').update({ status: 'declined' }); roomRef().child(`players/${req.from}`).update({ chat: '🙈 Şimdilik olmaz', chatAt: Date.now() }); return; }
-        const now = Date.now();
-        roomRef().child('romance/request').update({ status: 'accepted' });
-        roomRef().child('romance/activeAnim').set({ type: req.type, a: req.from, b: req.to, until: now + 4200 });
-        roomRef().child(`players/${req.from}`).update({ chat: req.type === 'hug' ? '🤗 Sarılalım!' : '💋 Öpücük!', chatAt: now });
-        roomRef().child(`players/${req.to}`).update({ chat: req.type === 'hug' ? '💖 Gel buraya!' : '😘 Mmm!', chatAt: now });
-        bumpQuest('romance3', 1); recordMilestone('first_love', '💖 İlk Sarılma/Öpücük'); sfx('love');
-    }
-
-    function completeTruckCombo(id) {
-        const combo = TRUCK_COMBOS.find(c => c.id === id); if (!combo) return;
-        const ok = combo.items.every(it => (state.inventory?.[it.type]?.[it.key] || 0) >= it.qty);
-        if (!ok) return showToast('Eksik ürün var!');
-        combo.items.forEach(it => roomRef().child(`inventory/${it.type}/${it.key}`).transaction(v => Math.max(0, (v || 0) - it.qty)));
-        addGold(combo.reward); roomRef().child('truckDone').transaction(v => (v || 0) + 1);
-        bumpQuest('truck2', 1); recordMilestone('first_truck', '🚚 İlk Kamyonet Kombo');
-        sfx('harvest'); showToast(`🚚 ${combo.title} teslim edildi! +${combo.reward}💰`);
-    }
-
-    function toggleFertMode() { fertMode = !fertMode; moveMode = false; pendingPlaceType = null; updateBuildBanner(); }
-    function toggleMoveMode() { moveMode = !moveMode; fertMode = false; pendingPlaceType = null; updateBuildBanner(); }
-    function selectPlotItem(k) { selectedPlotItem = k; fertMode = false; moveMode = false; pendingPlaceType = null; document.querySelectorAll('.pal-btn').forEach(b => b.classList.toggle('active', b.id === `pal-${k}`)); updateBuildBanner(); }
-    function toggleModal(id) { const el = document.getElementById(id), open = el.style.display === 'block'; document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); if (!open) el.style.display = 'block'; sfx('step'); }
-    function sendChat(q) { const inp = document.getElementById('chatInput'), txt = (q || inp.value).trim(); if (!txt) return; if (!q) inp.value = ''; roomRef().child(`players/${myRole}`).update({ chat: txt, chatAt: Date.now() }); }
-    function buyFertilizer(c) { if ((state.stats.gold || 0) < c) return alert("Yetersiz altın"); addGold(-c); roomRef().child('inventory/fertilizer').transaction(v => (v || 0) + 1); sfx('harvest'); }
-    function buyPropItem(t, c) { if ((state.stats.gold || 0) < c) return alert("Yetersiz altın"); addGold(-c); roomRef().child(`inventory/items/${t}`).transaction(v => (v || 0) + 1); sfx('harvest'); showToast(`📦 ${PROPS_META[t].name} eklendi`); }
-    function buyMachine(k, c) { if ((state.stats.gold || 0) < c) return alert("Yetersiz altın"); addGold(-c); roomRef().child(`machines/${k}`).set(true); sfx('harvest'); }
-    function addMemoryNote() { const inp = document.getElementById('memoryInput'), t = inp.value.trim(); if (!t) return; inp.value = ''; roomRef().child('memories').transaction(a => { const arr = Array.isArray(a) ? a : []; arr.unshift(`${state.players[myRole].name}: ${t}`); return arr.slice(0, 30); }); }
-    function resetRoom() { if (!confirm("Sıfırlansın mı?")) return; roomRef().set(INITIAL_ROOM_STATE); }
-
-    function openMachineModal(k) { activeMachineKey = k; const prop = state.placed?.[k]; if (!prop) return; const meta = PROPS_META[prop.type], rec = (MACHINE_RECIPES[prop.type] || [])[0]; document.getElementById('machineTitle').textContent = `${meta.emoji} ${meta.name}`; document.getElementById('machineContent').innerHTML = prop.job ? `<div class="row-item"><span>${escapeHtml(prop.job.name)}</span>${Date.now() >= prop.job.doneAt ? `<button onclick="collectMachineJob()" style="background:#2ecc71;color:#111;">Topla</button>` : `<strong>${fmtTime(prop.job.doneAt - Date.now())}</strong>`}</div>` : `<div class="row-item"><span>${rec?.emoji} ${rec?.name} (${fmtTime(rec?.durMs || 600000)})</span><button onclick="startMachineJob()" style="background:#f39c12;color:#111;">Üret</button></div>`; toggleModal('machineModal'); }
-    function startMachineJob() { const prop = state.placed?.[activeMachineKey], rec = (MACHINE_RECIPES[prop.type] || [])[0]; if (!rec) return; roomRef().child(`placed/${activeMachineKey}/job`).set({ id: rec.id, name: rec.name, emoji: rec.emoji, sell: rec.sell, doneAt: Date.now() + rec.durMs }); sfx('plant'); toggleModal('machineModal'); }
-    function collectMachineJob() { const job = state.placed?.[activeMachineKey]?.job; if (!job) return; roomRef().child(`placed/${activeMachineKey}/job`).set(null); roomRef().child(`inventory/crafted/${job.id}`).transaction(v => (v || 0) + 1); roomRef().child('stats/harvest').transaction(v => (v || 0) + 1); bumpQuest('harvest10', 1); sfx('harvest'); toggleModal('machineModal'); }
-
-    function openInventory() { const inv = state.inventory || {}; const itemsHtml = Object.entries(inv.items || {}).filter(([, c]) => c > 0).map(([k, c]) => `<div class="inv-card"><div>${PROPS_META[k]?.emoji || '📦'} ${escapeHtml(PROPS_META[k]?.name || k)} x${c}</div><button onclick="pendingPlaceType='${k}';toggleModal('inventoryModal');updateBuildBanner();" style="background:#2ecc71;color:#111;margin-top:4px;width:100%;">Yerleştir</button></div>`).join(''); document.getElementById('inventoryContent').innerHTML = `<div class="row-item"><span>🧪 Gübre</span><strong>${inv.fertilizer || 0}</strong></div><h4>📦 Eşya & Makine</h4><div class="inv-grid">${itemsHtml || '<small>Boş</small>'}</div>`; toggleModal('inventoryModal'); }
-    function openChestModal(key) { activeChestKey = key; toggleModal('chestModal'); document.getElementById('chestTitle').textContent = `📦 Depo Sandığı (${key})`; document.getElementById('chestContent').innerHTML = '<small>Hazır</small>'; }
-
-    function updateHUD() {
-        const st = state.stats || {};
-        document.getElementById('gold').textContent = st.gold || 0; document.getElementById('harvest').textContent = st.harvest || 0; document.getElementById('fertCount').textContent = state.inventory?.fertilizer || 0;
-        document.getElementById('zoneCount').textContent = `${ZONES.filter(z => isZoneUnlocked(z.id)).length}/${ZONES.length}`;
-
-        const partner = myRole === 'batuhan' ? 'husna' : 'batuhan';
-        const pMe = state.players?.[myRole], pOther = state.players?.[partner];
-        const dist = pMe && pOther ? Math.hypot(pMe.x - pOther.x, pMe.y - pOther.y) : 99;
-        document.getElementById('partnerDistInfo').textContent = dist <= 3.2 ? `💖 ${escapeHtml(pOther.name)} yanında! Sarılma veya öpücük isteği gönderebilirsin.` : `📍 ${escapeHtml(pOther?.name || 'Partner')} biraz uzakta (mesafe: ${dist.toFixed(1)}). Yaklaşmalısın.`;
-
-        const req = state.romance?.request;
+        rebuildCropPlots();
+        document.getElementById('goldTxt').textContent = state.gold || 0;
+        const invSum = Object.values(state.crops || {}).reduce((a,b)=>a+b,0) + Object.values(state.crafted || {}).reduce((a,b)=>a+b,0);
+        document.getElementById('invTxt').textContent = invSum;
+        document.getElementById('gateTxt').textContent = `${ZONES.filter(z => z.open || state.zones?.[z.id]).length}/4`;
+        rebuildPlaced();
+        if (typeof syncFeatureVisuals === 'function') syncFeatureVisuals();
+        const req = state.romance?.req;
         if (req && req.to === myRole && req.status === 'pending' && req.id !== lastPromptId) {
             lastPromptId = req.id;
-            document.getElementById('romancePromptText').textContent = req.type === 'hug' ? '🤗 Partnerin sana sarılmak istiyor!' : '💋 Partnerin seni öpmek istiyor!';
+            document.getElementById('romanceText').textContent = req.type === 'hug' ? '🤗 Sarılmak istiyor!' : '💋 Öpmek istiyor!';
             document.getElementById('romancePrompt').style.display = 'block';
-            sfx('love');
         }
-
-        document.getElementById('truckContent').innerHTML = TRUCK_COMBOS.map(c => {
-            const ok = c.items.every(it => (state.inventory?.[it.type]?.[it.key] || 0) >= it.qty);
-            const reqText = c.items.map(it => `${it.label} x${it.qty} (${state.inventory?.[it.type]?.[it.key] || 0})`).join(' + ');
-            return `<div class="row-item"><div><strong>${escapeHtml(c.title)}</strong><br><small>${reqText}</small></div><button ${!ok ? 'disabled' : ''} onclick="completeTruckCombo('${c.id}')" style="background:#2ecc71;color:#111;">+${c.reward}💰</button></div>`;
+        document.getElementById('gateBody').innerHTML = ZONES.filter(z => !z.open).map(z => {
+            const ok = !!(z.open || state.zones?.[z.id]);
+            return `<div class="mrow"><span>🚪 ${z.name} (${z.cost}💰)</span><button ${ok || (state.gold||0) < z.cost ? 'disabled' : ''} onclick="unlockGate('${z.id}',${z.cost})" style="background:#22c55e;color:#052e16;">${ok ? 'Açık' : 'Aç'}</button></div>`;
         }).join('');
+        document.getElementById('memList').innerHTML = (state.memories || []).map(m => `<div class="mrow">${esc(m)}</div>`).join('');
+    }
 
-        document.getElementById('expandList').innerHTML = ZONES.filter(z => z.id !== 'core').map(z => { const open = isZoneUnlocked(z.id), ok = (st.gold || 0) >= z.cost && (st.harvest || 0) >= z.reqHarvest; return `<div class="row-item"><div><strong>🚪 ${z.name}</strong><br><small>${z.reqHarvest} hasat • ${z.cost}💰</small></div><button ${open || !ok ? 'disabled' : ''} onclick="unlockZone('${z.id}')" style="background:#2ecc71;color:#111;">${open ? 'Açık' : 'Kapıyı Aç'}</button></div>`; }).join('');
-        document.getElementById('questsList').innerHTML = QUESTS.map(q => { const p = Math.min(q.target, state.quests?.progress?.[q.id] || 0), c = !!state.quests?.claimed?.[q.id]; return `<div class="row-item"><span>${q.title} (${p}/${q.target})</span><button ${c || p < q.target ? 'disabled' : ''} onclick="roomRef().child('quests/claimed/${q.id}').set(true);addGold(${q.reward});" style="background:#2ecc71;color:#111;">${c ? 'Alındı' : '+'+q.reward+'💰'}</button></div>`; }).join('');
+    function unlockGate(id, cost) { roomRef().child('gold').transaction(v => (v||0)-cost); roomRef().child(`zones/${id}`).set(true); toast('🚪 Kapı açıldı!'); closeModals(); }
+    function buyProp(type, cost) { if ((state.gold||0) < cost) return; roomRef().child('gold').transaction(v => (v||0)-cost); const p = state.players[myRole]; roomRef().child(`placed/${type}_${Date.now()}`).set({ type, x: Math.round(p.x + 1), z: Math.round(p.z) }); }
+    function placeSurfaceBlock(type, cost) { if ((state.gold||0) < cost) return; roomRef().child('gold').transaction(v => (v||0)-cost); const p = state.players[myRole], bx = Math.round(p.x), bz = Math.round(p.z + 1), ck = chunkKey(Math.floor(bx / CHUNK_SIZE), Math.floor(bz / CHUNK_SIZE)); roomRef().child(`edits/${ck}/${bx}_${bz}`).set({ y: getTerrainY(bx, bz) + 1, type }); loadedChunks.delete(ck); updateChunksAround(p.x, p.z); }
+    function deliverTruck() { if ((state.crops?.wheat||0) < 2 || (state.crops?.tomato||0) < 1) return toast('Eksik ürün!'); roomRef().child('crops/wheat').transaction(v=>v-2); roomRef().child('crops/tomato').transaction(v=>v-1); roomRef().child('gold').transaction(v=>(v||0)+260); toast('🚚 +260💰'); }
+    function sendChat() { const inp = document.getElementById('chatInput'), t = inp.value.trim(); if (!t) return; inp.value = ''; roomRef().child(`players/${myRole}`).update({ chat: t, chatAt: Date.now() }); }
+    function addMem() { const inp = document.getElementById('memInput'), t = inp.value.trim(); if (!t) return; inp.value = ''; roomRef().child('memories').transaction(a => [t, ...(a||[])].slice(0, 20)); }
+    function reqRomance(type) { const to = myRole === 'batuhan' ? 'husna' : 'batuhan'; roomRef().child('romance/req').set({ id: Date.now(), from: myRole, to, type, status: 'pending' }); closeModals(); toast('İstek gönderildi'); }
+    function respondRomance(ok) { document.getElementById('romancePrompt').style.display = 'none'; roomRef().child('romance/req/status').set(ok ? 'accepted' : 'declined'); if (ok) roomRef().child('romance/anim').set({ until: Date.now() + 4000 }); }
+    function resetRoom() { roomRef().set({ ...state, gold: 350, dayStartMs: Date.now() }); }
 
-        const badges = Object.values(state.milestones || {});
-        document.getElementById('milestoneBadges').innerHTML = badges.map(b => `<span class="badge-chip">${escapeHtml(b)}</span>`).join('') || '<small>Rozetler açıldıkça burada görünür.</small>';
-        const notes = [...(state.savedNotes || []), ...(state.memories || [])]; document.getElementById('notesCount').textContent = notes.length; document.getElementById('notesList').innerHTML = notes.map(n => `<div class="letter-box" style="font-size:13px;">${escapeHtml(n)}</div>`).join('') || '<p>Henüz not yok.</p>';
-
-        Object.entries(tileMeshes).forEach(([k, m]) => { const [c, r] = k.split('_').map(Number), z = getZoneAt(c, r), open = isZoneUnlocked(z.id), isPath = c === 11 || c === 12 || r === 8 || r === 9; m.material.opacity = open ? 1 : 0.26; m.material.color.set(!open ? 0x2c3e50 : (isPath ? 0xd7ccc8 : (isPlantableZone(c, r) ? 0x795548 : 0x66bb52))); });
-
-        const now = Date.now();
-        const nextPropsSig = JSON.stringify(Object.entries(state.placed || {}).map(([k, p]) => [k, p.type, !!(p.job && now >= p.job.doneAt)]));
-        if (nextPropsSig !== propsSig) {
-            propsSig = nextPropsSig;
-            propsGroup.clear();
-            Object.entries(state.placed || {}).forEach(([k, prop]) => {
-                const [c, r] = k.split('_').map(Number);
-                const mesh = createProp3D(prop.type, !!(prop.job && now >= prop.job.doneAt));
-                mesh.position.set(c * TILE, 0.12, r * TILE); mesh.castShadow = true; propsGroup.add(mesh);
-            });
+    function findNearby() {
+        const me = state.players[myRole]; if (!me) return null;
+        const other = state.players[myRole === 'batuhan' ? 'husna' : 'batuhan'];
+        if (other && Math.hypot(me.x - other.x, me.z - other.z) < 3.0) return { label: '💕 Sarıl / Öp', fn: () => toggleModal('romanceModal') };
+        for (const st of STATIONS) if (Math.hypot(me.x - st.x, me.z - st.z) < 3.0) return { label: st.label, fn: () => toggleModal(st.modal) };
+        for (const [id, p] of Object.entries(state.placed || {})) {
+            if (Math.hypot(me.x - p.x, me.z - p.z) < 2.8) {
+                if (p.type === 'chest') return { label: '📦 Depo', fn: () => { document.getElementById('chestBody').innerHTML = `<div class="mrow"><span>Buğday: ${state.crops?.wheat||0} • Domates: ${state.crops?.tomato||0}</span></div>`; toggleModal('chestModal'); } };
+                return { label: '⚙️ Makine', fn: () => { document.getElementById('machTitle').textContent = p.type; document.getElementById('machBody').innerHTML = `<div class="mrow"><span>Ekmek/Peynir Üret</span><button onclick="roomRef().child('crafted/bread').transaction(v=>(v||0)+1);closeModals();toast('Üretildi!');" style="background:#22c55e;color:#052e16;">Üret</button></div>`; toggleModal('machineModal'); } };
+            }
         }
+        if (Math.hypot(me.x - kofi.root.position.x / VOX, me.z - kofi.root.position.z / VOX) < 2.8) return { label: '🐱 Kofi’yi Sev', fn: () => toast('🐱 Kofi mırladı!') };
+        return null;
+    }
+    function interactNearby() { if (nearby) nearby.fn(); else toast('Yakında etkileşim nesnesi yok'); }
+
+
+    const cropGroup = new THREE.Group(); scene.add(cropGroup);
+    const cropMats = {
+        wheat: new THREE.MeshStandardMaterial({color:0xeab308}),
+        tomato: new THREE.MeshStandardMaterial({color:0xef4444}),
+        carrot: new THREE.MeshStandardMaterial({color:0xf97316}),
+        strawberry: new THREE.MeshStandardMaterial({color:0xfb7185}),
+        leaf: new THREE.MeshStandardMaterial({color:0x16a34a})
+    };
+    function rebuildCropPlots() {
+        if (!cropGroup) return;
+        cropGroup.clear();
+        Object.values(state.cropPlots || {}).forEach(plot => {
+            const age = Math.max(0, Date.now() - (plot.plantedAt || Date.now()));
+            const stage = Math.min(1, age / 45000);
+            const g = new THREE.Group();
+            const stem = new THREE.Mesh(new THREE.BoxGeometry(.12, .35 + stage*.65, .12), cropMats.leaf);
+            stem.position.y = .2 + stage*.32; g.add(stem);
+            const fruit = new THREE.Mesh(new THREE.BoxGeometry(.28 + stage*.18,.28 + stage*.18,.28 + stage*.18), cropMats[plot.kind] || cropMats.wheat);
+            fruit.position.set(.12,.48 + stage*.42,.04); g.add(fruit);
+            const leaf = new THREE.Mesh(new THREE.BoxGeometry(.34,.1,.18), cropMats.leaf);
+            leaf.position.set(-.18,.35 + stage*.25,0); g.add(leaf);
+            const y = getTerrainY(plot.x, plot.z);
+            g.position.set(plot.x*VOX,(y+1)*VOX,plot.z*VOX);
+            cropGroup.add(g);
+        });
     }
 
-    function move(dx, dy) {
-        const p = state.players[myRole], now = Date.now(); if (!p || now - lastMoveAt < 115) return;
-        const nx = Math.max(0, Math.min(COLS - 1, p.x + dx)), ny = Math.max(0, Math.min(ROWS - 1, p.y + dy));
-        if (nx === p.x && ny === p.y) return;
-        if (!isZoneUnlocked(getZoneAt(nx, ny).id)) { showToast('🚪 Kapı kilitli!'); return; }
-        lastMoveAt = now; p.x = nx; p.y = ny; sfx('step');
-        if (now - lastSyncAt > 95) { lastSyncAt = now; roomRef().child(`players/${myRole}`).update({ x: nx, y: ny, lastSeen: now }); }
+    function makeSheep() {
+        const g = new THREE.Group(), wool = new THREE.MeshStandardMaterial({color:0xf8fafc}), face = new THREE.MeshStandardMaterial({color:0x374151}), hoof = new THREE.MeshStandardMaterial({color:0x475569});
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.05,.95,1.5),wool); body.position.y=.95; g.add(body);
+        for(let i=0;i<4;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.22,.55,.22),hoof);l.position.set(i%2? .34:-.34,.28,i<2?.48:-.48);g.add(l);}
+        const head = new THREE.Mesh(new THREE.BoxGeometry(.55,.58,.55),face); head.position.set(0,1.25,.92);g.add(head);
+        for(let i=0;i<3;i++){const puff=new THREE.Mesh(new THREE.BoxGeometry(.42,.38,.42),wool);puff.position.set((i-1)*.34,1.35,.92);g.add(puff);}
+        return {root:g};
     }
-    function handleInteract(e) {
-        e.preventDefault();
-        const p = state.players[myRole]; if (!p) return;
-        if (Math.hypot(p.x - kofiPos.x, p.y - kofiPos.y) <= 2.1) { sfx('meow'); roomRef().child(`players/${myRole}`).update({ chat: '🐱 Mır mır Kofi!', chatAt: Date.now() }); showToast('🐱 Kofi mavi-yeşil gözleriyle sana baktı!'); return; }
-        const key = `${p.x}_${p.y}`, now = Date.now(), prop = state.placed?.[key];
-        if (prop) { if (prop.type === 'chest') { openChestModal(key); return; } if (PROPS_META[prop.type]?.isMachine) { openMachineModal(key); return; } }
-        if (isPlantableZone(p.x, p.y)) { const tile = state.farm?.[key] || { state: 0, crop: 'wheat', plantedAt: 0, fert: 0 }; if (tile.state === 0) { const info = PLOT_ITEMS[selectedPlotItem]; if ((state.stats.gold || 0) < info.cost) return showToast('Yetersiz altın!'); addGold(-info.cost); roomRef().child(`farm/${key}`).set({ state: 2, crop: selectedPlotItem, plantedAt: now, fert: 0 }); sfx('plant'); } else { const rem = getCropRemainingMs(tile, now); if (rem > 0) showToast(`🌱 ${fmtTime(rem)}`); else { const kCrop = tile.crop || 'wheat'; roomRef().child(`farm/${key}`).set({ state: 0, crop: 'wheat', plantedAt: 0, fert: 0 }); roomRef().child(`inventory/crops/${kCrop}`).transaction(v => (v || 0) + 1); roomRef().child('stats/harvest').transaction(v => (v || 0) + 1); recordMilestone('first_harvest', '🌾 İlk Hasat'); bumpQuest('harvest10', 1); sfx('harvest'); } } }
+    function makePig() {
+        const g=new THREE.Group(), pink=new THREE.MeshStandardMaterial({color:0xf9a8d4}), dark=new THREE.MeshStandardMaterial({color:0xbe185d});
+        const body=new THREE.Mesh(new THREE.BoxGeometry(1.05,.85,1.45),pink);body.position.y=.85;g.add(body);
+        const head=new THREE.Mesh(new THREE.BoxGeometry(.7,.65,.62),pink);head.position.set(0,1.05,.95);g.add(head);
+        const snout=new THREE.Mesh(new THREE.BoxGeometry(.4,.28,.16),dark);snout.position.set(0,.98,1.29);g.add(snout);
+        for(let i=0;i<4;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.22,.48,.22),pink);l.position.set(i%2?.34:-.34,.25,i<2?.48:-.48);g.add(l);}
+        return {root:g};
     }
+    function makeDuck() {
+        const g=new THREE.Group(), white=new THREE.MeshStandardMaterial({color:0xfff7ed}), orange=new THREE.MeshStandardMaterial({color:0xfb923c});
+        const body=new THREE.Mesh(new THREE.BoxGeometry(.62,.48,.8),white);body.position.y=.52;g.add(body);
+        const head=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.42),white);head.position.set(0,.92,.36);g.add(head);
+        const beak=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.2),orange);beak.position.set(0,.84,.66);g.add(beak);
+        const feet=[];
+        for(let i=0;i<2;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(.24,.1,.32),orange);f.position.set(i?.18:-.18,.12,0);g.add(f);feet.push(f);}
+        return {root:g,feet};
+    }
+    const extraAnimals = [
+        {model:makeSheep(),x:10,z:4,phase:0},
+        {model:makePig(),x:13,z:2,phase:1.8},
+        {model:makeDuck(),x:-13,z:5,phase:3.1}
+    ];
+    extraAnimals.forEach(a=>scene.add(a.model.root));
 
-    window.addEventListener('keydown', e => { if (document.activeElement.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if (k === ' ') { e.preventDefault(); handleInteract(e); return; } heldKeys.add(k); });
-    window.addEventListener('keyup', e => heldKeys.delete(e.key.toLowerCase()));
-    document.querySelectorAll('.dpad button').forEach(btn => { const [dx, dy] = btn.dataset.dir.split(',').map(Number); btn.addEventListener('pointerdown', e => { e.preventDefault(); heldDir = { dx, dy }; btn.classList.add('pressed'); move(dx, dy); }); const up = () => { heldDir = null; btn.classList.remove('pressed'); }; btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); });
-    function resize() { renderer.setSize(window.innerWidth, window.innerHeight); camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); const r = ccCanvas.getBoundingClientRect(); if (r.width && r.height) { ccRenderer.setSize(r.width, r.height, false); ccCam.aspect = r.width / r.height; ccCam.updateProjectionMatrix(); } }
+
+// --- Ev, dekorasyon, doğa, hayvan bakımı ve ortak makineler ---
+const buildGroup=new THREE.Group();scene.add(buildGroup);
+const houseGroup=new THREE.Group();scene.add(houseGroup);
+const natureGroup=new THREE.Group();scene.add(natureGroup);
+const houseOrigin={x:-18,z:-15};let insideHouse=false,selectedBuild='wall',selectedHouseRoom='living';
+const buildCosts={wall:25,floor:15,roof:35,window:20,door:30,fence:10,tree:20,flower:5,raise:12,lower:12};
+const decoCosts={bed:80,sofa:65,table:45,plant:20,lamp:30,rug:25};
+const machineCosts={mill:180,cheese:240,oven:300,juicer:220};
+const hm={wood:new THREE.MeshStandardMaterial({color:0x92552a}),dark:new THREE.MeshStandardMaterial({color:0x58351c}),cream:new THREE.MeshStandardMaterial({color:0xffe7b4}),roof:new THREE.MeshStandardMaterial({color:0xb91c1c}),glass:new THREE.MeshStandardMaterial({color:0x7dd3fc,transparent:true,opacity:.62}),green:new THREE.MeshStandardMaterial({color:0x15803d}),gold:new THREE.MeshStandardMaterial({color:0xfbbf24}),stone:new THREE.MeshStandardMaterial({color:0x64748b})};
+function hc(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o;}
+function makeTreeModel(){const g=new THREE.Group();hc(g,.5,2.1,.5,hm.dark,0,1,0);[[0,2.5,0,2.1],[.6,3,.1,1.5],[-.6,3,-.1,1.5],[0,3.6,0,1.2]].forEach((a,i)=>hc(g,a[3],a[3],a[3],new THREE.MeshStandardMaterial({color:[0x166534,0x16a34a,0x4ade80][i%3]}),a[0],a[1],a[2]));for(let i=0;i<5;i++)hc(g,.22,.22,.22,new THREE.MeshStandardMaterial({color:i%2?0xef4444:0xf97316}),Math.sin(i*1.3)*.8,2.7+(i%3)*.2,Math.cos(i*1.3)*.8);return g;}
+function makeFlowerModel(color=0xf472b6){const g=new THREE.Group(),f=new THREE.MeshStandardMaterial({color});hc(g,.08,.5,.08,hm.green,0,.25,0);for(let i=0;i<5;i++)hc(g,.18,.12,.18,f,Math.cos(i*1.256)*.18,.55,Math.sin(i*1.256)*.18);hc(g,.14,.14,.14,hm.gold,0,.58,0);return g;}
+function buildHouse(){houseGroup.clear();const x=houseOrigin.x*VOX,z=houseOrigin.z*VOX,y=(getTerrainY(houseOrigin.x,houseOrigin.z)+1)*VOX;
+hc(houseGroup,7.2,.22,6.2,hm.dark,x,y,z);hc(houseGroup,7.2,2.8,.25,hm.wood,x,y+1.5,z-3);hc(houseGroup,7.2,2.8,.25,hm.wood,x,y+1.5,z+3);hc(houseGroup,.25,2.8,6.2,hm.wood,x-3.5,y+1.5,z);hc(houseGroup,.25,2.8,6.2,hm.wood,x+3.5,y+1.5,z);
+const a=hc(houseGroup,4.2,.22,7,hm.roof,x-1.25,y+3.05,z);a.rotation.z=-.48;const b=hc(houseGroup,4.2,.22,7,hm.roof,x+1.25,y+3.05,z);b.rotation.z=.48;hc(houseGroup,.9,2.1,.18,hm.dark,x,y+1.1,z+3.15);
+for(const wx of [-2.25,2.25]){hc(houseGroup,1.05,1,.12,hm.glass,x+wx,y+1.8,z+3.17);hc(houseGroup,1.12,.12,.16,hm.cream,x+wx,y+1.8,z+3.1);hc(houseGroup,.12,1.08,.16,hm.cream,x+wx,y+1.8,z+3.1);}
+hc(houseGroup,.65,1.4,.65,hm.stone,x+2.4,y+3.2,z-1.8);hc(houseGroup,2.4,.18,1.2,hm.wood,x,y+.2,z+3.9);
+// Interior partition walls create three visually distinct rooms.
+hc(houseGroup,.16,2.45,5.7,hm.wood,x-0.25,y+1.25,z-0.05);
+hc(houseGroup,3.0,2.45,.16,hm.wood,x+1.95,y+1.25,z-0.05);
+Object.entries(state.houseDecor||{}).forEach(([id,d],i)=>{
+ const room=d.room||'living',pos=room==='bedroom'?{x:x-1.85,z:z-1.45}:room==='kitchen'?{x:x+1.85,z:z-1.45}:{x:x+1.65,z:z+1.45};
+ const offset=(i%3-1)*.42;
+ addHouseDecoration(d.kind||d,pos.x+offset,y+.3,pos.z+Math.floor(i/3)*.38);
+});}
+function addHouseDecoration(k,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);if(k==='bed'){hc(g,1.7,.35,2.2,new THREE.MeshStandardMaterial({color:0x7c3aed}),0,.35,0);hc(g,1.72,.2,.55,hm.cream,0,.62,-.7);}else if(k==='sofa'){hc(g,2,.55,.85,new THREE.MeshStandardMaterial({color:0x0f766e}),0,.55,0);hc(g,2,.7,.2,new THREE.MeshStandardMaterial({color:0x115e59}),0,.85,-.38);}else if(k==='table'){hc(g,1.5,.16,1.2,hm.dark,0,.85,0);for(let a of [-.55,.55])for(let b of [-.4,.4])hc(g,.12,.8,.12,hm.wood,a,.4,b);}else if(k==='plant'){hc(g,.45,.45,.45,hm.dark,0,.22,0);hc(g,.12,.85,.12,hm.green,0,.82,0);}else if(k==='lamp'){hc(g,.12,1.2,.12,hm.dark,0,.6,0);hc(g,.5,.5,.5,MATS.lamp,0,1.35,0);}else if(k==='rug')hc(g,2.3,.05,1.7,new THREE.MeshStandardMaterial({color:0xdc8a36}),0,.05,0);houseGroup.add(g);}
+function rebuildBuilds(){buildGroup.clear();Object.values(state.builds||{}).forEach(v=>{const g=new THREE.Group();if(v.kind==='tree')g.add(makeTreeModel());else if(v.kind==='flower')g.add(makeFlowerModel());else{const sz={wall:[1.35,1.5,.25],floor:[1.4,.18,1.4],roof:[1.5,.2,1.5],window:[.9,.9,.12],door:[.65,1.4,.16],fence:[1.35,.7,.12]}[v.kind]||[1,1,1];const material={wall:hm.wood,floor:hm.dark,roof:hm.roof,window:hm.glass,door:hm.dark,fence:hm.wood}[v.kind]||hm.wood;hc(g,...sz,material,0,sz[1]/2,0);}g.position.set(v.x*VOX,(getTerrainY(v.x,v.z)+1)*VOX,v.z*VOX);buildGroup.add(g);});buildHouse();}
+function chooseBuild(k){selectedBuild=k;buildMode='build';closeFeaturePanels();document.getElementById('buildToggle').textContent='🏡 İnşa';toast('Seçildi: '+k+' — dünyada yerleştir');}
+function closeFeaturePanels(){document.querySelectorAll('.feature-panel').forEach(x=>x.style.display='none');}
+function openBuildPanel(){closeFeaturePanels();document.getElementById('buildPanel').style.display='block';}
+function openAnimalPanel(){closeFeaturePanels();renderAnimalPanel();document.getElementById('animalPanel').style.display='block';}
+function openHomePanel(){closeFeaturePanels();renderDecorList();document.getElementById('homePanel').style.display='block';selectHouseRoom(selectedHouseRoom);}
+function openMachinePanel(){closeFeaturePanels();renderMachineList();document.getElementById('machinePanel').style.display='block';}
+function buildAtPlayer(k){const p=state.players[myRole],x=Math.round(p.x+Math.sin(camYaw)*2),z=Math.round(p.z+Math.cos(camYaw)*2),cost=buildCosts[k]||0;if((state.gold||0)<cost)return toast('Yeterli altın yok!');if(k==='raise'||k==='lower'){const ck=chunkKey(Math.floor(x/CHUNK_SIZE),Math.floor(z/CHUNK_SIZE)),old=getBlockOverride(x,z),y=Math.max(2,Math.min(MAX_Y,(old?.y||getTerrainY(x,z))+(k==='raise'?1:-1)));roomRef().child(`edits/${ck}/${x}_${z}`).set({y,type:'grass'});loadedChunks.delete(ck);updateChunksAround(p.x,p.z);}else roomRef().child('builds').push({kind:k,x,z,owner:myRole,createdAt:Date.now()});roomRef().child('gold').transaction(v=>(v||0)-cost);toast('🏗️ Yerleştirildi!');}
+function buyDecoration(k){const c=decoCosts[k];if((state.gold||0)<c)return toast('Yeterli altın yok!');roomRef().child('gold').transaction(v=>(v||0)-c);roomRef().child('houseDecor').push({kind:k,room:selectedHouseRoom,owner:myRole,createdAt:Date.now()});toast('🏡 '+({living:'Salona',bedroom:'Yatak odasına',kitchen:'Mutfağa'}[selectedHouseRoom]||'Eve')+' eklendi!');}
+function selectHouseRoom(room){
+ selectedHouseRoom=room;
+ document.querySelectorAll('.room-tabs button').forEach(b=>b.classList.toggle('active',b.textContent.includes(({living:'Salon',bedroom:'Yatak odası',kitchen:'Mutfak'}[room]))));
+ const hint=document.getElementById('roomHint');if(hint)hint.textContent='Seçili oda: '+({living:'Salon',bedroom:'Yatak odası',kitchen:'Mutfak'}[room])+'. Eklediğiniz eşyalar iki oyuncuda da görünür.';
+}
+function renderDecorList(){const e=document.getElementById('homeDecorList');if(e){const all=Object.values(state.houseDecor||{});e.textContent='Ortak ev eşyaları: '+all.length+' · Salon '+all.filter(d=>(d.room||'living')==='living').length+' · Yatak odası '+all.filter(d=>d.room==='bedroom').length+' · Mutfak '+all.filter(d=>d.room==='kitchen').length;}}
+function toggleHouseInterior(){insideHouse=!insideHouse;const p=state.players[myRole];if(insideHouse){p.x=houseOrigin.x;p.z=houseOrigin.z;p.y=getTerrainY(p.x,p.z)+1;camDist=5;toast('🏡 Evimize hoş geldiniz!');}else{p.x=houseOrigin.x+5;p.z=houseOrigin.z+5;p.y=getTerrainY(p.x,p.z)+1;camDist=10;toast('🌻 Bahçeye çıktınız!');}roomRef().child(`players/${myRole}`).update({x:p.x,z:p.z,y:p.y});}
+function feedAnimal(id){const a=state.animals?.[id];if(!a)return;const food=(a.kind==='cow'||a.kind==='sheep')?'wheat':'carrot';if((state.crops?.[food]||0)<1)return toast('Yem için '+food+' gerekli!');roomRef().child(`crops/${food}`).transaction(v=>Math.max(0,(v||0)-1));roomRef().child(`animals/${id}/fedAt`).set(Date.now());toast(a.name+' beslendi!');}
+function collectAnimalProduct(id){const a=state.animals?.[id];if(!a)return;if(!a.fedAt||Date.now()-a.fedAt>1200000)return toast('Önce hayvanı besleyin.');if(Date.now()-(a.lastProductAt||0)<60000)return toast('Ürün için biraz daha bekleyin.');const product={cow:'milk',sheep:'wool',chicken:'egg',duck:'egg'}[a.kind]||'egg';roomRef().child(`crafted/${product}`).transaction(v=>(v||0)+1);roomRef().child(`animals/${id}/lastProductAt`).set(Date.now());toast('Ürün toplandı: '+product);}
+function renderAnimalPanel(){const e=document.getElementById('animalList');if(!e)return;
+ e.innerHTML=Object.entries(state.animals||{}).map(([id,a])=>{
+ const age=Math.floor((Date.now()-(a.bornAt||Date.now()))/86400000),fed=a.fedAt&&Date.now()-a.fedAt<20*60*1000;
+ const adult=age>=1;
+ return `<div class="animal-row"><span>${({cow:'🐄',sheep:'🐑',chicken:'🐔',duck:'🦆'}[a.kind]||'🐾')} ${esc(a.name)} · ${age} gün ${fed?'🥕':''}</span><span><button onclick="feedAnimal('${id}')">Yemle</button><button onclick="collectAnimalProduct('${id}')">Ürün</button></span></div>`;
+ }).join('')||'Henüz hayvan yok.';
+ const kinds=['cow','sheep','chicken','duck'],icons={cow:'🐄',sheep:'🐑',chicken:'🐔',duck:'🦆'};
+ e.innerHTML += `<div class="tiny-note">Eş hayvan satın al: ${kinds.map(k=>`<button onclick="buyMateAnimal('${k}')">${icons[k]} ${k==='cow'?'İnek':k==='sheep'?'Koyun':k==='chicken'?'Tavuk':'Ördek'} · 120💰</button>`).join(' ')}</div>`;
+ e.innerHTML += `<div class="tiny-note">Yavru sahibi olmak için aynı türden iki yetişkin hayvanı besleyin. Üreme bekleme süresi: 5 dakika.</div>`;
+ kinds.forEach(k=>{const pair=Object.entries(state.animals||{}).filter(([id,a])=>a.kind===k);if(pair.length>=2)e.innerHTML+=`<div class="animal-row"><span>${icons[k]} ${k} çifti (${pair.length})</span><button onclick="breedAnimals('${pair[0][0]}','${pair[1][0]}')">🐣 Yavru yap</button></div>`;});
+}
+
+function buyMateAnimal(kind){
+ const cost=120;if((state.gold||0)<cost)return toast('Eş hayvan için 120 altın gerekli.');
+ const names={cow:'Papatya',sheep:'Bulut',chicken:'Civciv',duck:'Duru'};
+ const id='animal_'+Date.now();
+ roomRef().child('gold').transaction(v=>(v||0)-cost);
+ roomRef().child(`animals/${id}`).set({kind,name:names[kind]||'Yeni dost',fedAt:0,bornAt:Date.now()-86400000,lastProductAt:0,lastBreedAt:0,level:1});
+ toast('🐾 Yeni hayvan çiftliğe katıldı!');renderAnimalPanel();
+}
+function breedAnimals(id1,id2){
+ const animals=state.animals||{},a=animals[id1],b=animals[id2];if(!a||!b||a.kind!==b.kind)return toast('Aynı türden iki hayvan gerekli.');
+ const now=Date.now(),ageA=(now-(a.bornAt||now))/86400000,ageB=(now-(b.bornAt||now))/86400000;
+ if(ageA<1||ageB<1)return toast('Yavrulayabilmeleri için yetişkin olmaları gerekiyor.');
+ if(!a.fedAt||!b.fedAt||now-a.fedAt>1200000||now-b.fedAt>1200000)return toast('Önce iki hayvanı da besleyin.');
+ if(now-(a.lastBreedAt||0)<300000||now-(b.lastBreedAt||0)<300000)return toast('Bu çiftin yeniden yavrulaması için 5 dakika bekleyin.');
+ const babyNames={cow:'Buzağı',sheep:'Kuzu',chicken:'Civciv',duck:'Ördek yavrusu'};
+ const id='baby_'+now;
+ const updates={};updates[`animals/${id}`]={kind:a.kind,name:babyNames[a.kind]||'Yavru',bornAt:now,fedAt:0,lastProductAt:0,lastBreedAt:0,level:1,parent1:id1,parent2:id2};
+ updates[`animals/${id1}/lastBreedAt`]=now;updates[`animals/${id2}/lastBreedAt`]=now;
+ roomRef().update(updates).then(()=>toast('🎉 '+babyNames[a.kind]+' dünyaya geldi!')).catch(()=>toast('Yavru kaydedilemedi.'));
+}
+function buyMachine(k){const c=machineCosts[k];if((state.gold||0)<c)return toast('Yeterli altın yok!');roomRef().child('gold').transaction(v=>(v||0)-c);roomRef().child('placed').push({type:k,x:Math.round(state.players[myRole].x+2),z:Math.round(state.players[myRole].z+1)});toast('Makine kuruldu!');}
+function renderMachineList(){const n={mill:'Değirmen',cheese:'Peynir makinesi',oven:'Fırın',juicer:'Meyve sıkacağı'},e=document.getElementById('machineList');if(e)e.innerHTML=Object.values(state.placed||{}).filter(p=>n[p.type]).map(p=>`<div class="animal-row">${n[p.type]} <button onclick="runMachine('${p.type}')">Üret</button></div>`).join('')||'Henüz makine kurulmadı.';}
+function runMachine(k){const r={mill:{i:'wheat',n:2,o:'flour'},cheese:{i:'milk',n:1,o:'cheese'},oven:{i:'flour',n:1,o:'bread'},juicer:{i:'apple',n:2,o:'juice'}}[k];if(!r)return;const bucket=(state.crops?.[r.i]||0)>=r.n?'crops':'crafted';if((state[bucket]?.[r.i]||0)<r.n)return toast('Malzeme eksik!');roomRef().child(`${bucket}/${r.i}`).transaction(v=>Math.max(0,(v||0)-r.n));roomRef().child(`crafted/${r.o}`).transaction(v=>(v||0)+1);toast('Üretim tamamlandı!');}
+
+// Firebase'deki yavrular ve satın alınan hayvanlar için ek görsel modeller.
+const savedAnimalGroup=new THREE.Group();scene.add(savedAnimalGroup);
+function rebuildSavedAnimalModels(){
+ savedAnimalGroup.clear();
+ const anchors={cow:[6,-8],sheep:[10,4],chicken:[-9,-2],duck:[-13,5]};
+ Object.entries(state.animals||{}).forEach(([id,a],i)=>{
+  if(['cow1','sheep1','chicken1','duck1'].includes(id))return;
+  let model=a.kind==='cow'?makeCow():a.kind==='sheep'?makeSheep():a.kind==='chicken'?makeChicken():makeDuck();
+  const g=model.root||model;const base=anchors[a.kind]||[12,10];g.position.set((base[0]+(i%4)*1.3)*VOX,(getTerrainY(base[0],base[1])+0.5)*VOX,(base[1]+Math.floor(i/4)*1.3)*VOX);
+  const age=Math.max(0,(Date.now()-(a.bornAt||Date.now()))/86400000),scale=Math.min(1,Math.max(.38,.38+age*.12));g.scale.setScalar(scale);savedAnimalGroup.add(g);
+ });
+}
+
+function syncFeatureVisuals(){rebuildSavedAnimalModels();rebuildBuilds();renderDecorList();renderMachineList();if(document.getElementById('animalPanel').style.display==='block')renderAnimalPanel();}
+for(let i=0;i<16;i++){const x=18+(i%4)*2.6,z=-12+Math.floor(i/4)*2.6,t=makeTreeModel();t.position.set(x*VOX,(getTerrainY(x,z)+1)*VOX,z*VOX);natureGroup.add(t);}
+for(let i=0;i<24;i++){const x=-14+(i%6)*1.1,z=7+Math.floor(i/6)*1.1,f=makeFlowerModel([0xf472b6,0xfacc15,0xa78bfa,0xffffff][i%4]);f.position.set(x*VOX,(getTerrainY(x,z)+1)*VOX,z*VOX);natureGroup.add(f);}
+buildHouse();
+
+    function resize() {
+        renderer.setSize(window.innerWidth, window.innerHeight); camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+        const r = ccCanvas.getBoundingClientRect(); if (r.width && r.height) { ccRen.setSize(r.width, r.height, false); ccCam.aspect = r.width / r.height; ccCam.updateProjectionMatrix(); }
+    }
     window.addEventListener('resize', resize); resize();
 
-    function animate(t) {
-        requestAnimationFrame(animate);
-        const nowMs = t || performance.now();
-        const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameMs) * 0.001));
-        lastFrameMs = nowMs;
-        const sec = nowMs * 0.001, now = Date.now();
+    let prev = performance.now(), lastCropVisual = 0;
+    function loop(now) {
+        requestAnimationFrame(loop);
+        const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+        const sec = now * 0.001;
+        if (now-lastCropVisual>5000) { lastCropVisual=now; rebuildCropPlots(); }
 
-        ccRig.root.rotation.y = ccSpin + Math.sin(sec * 1.4) * 0.14;
-        ccRenderer.render(ccScene, ccCam);
+        ccChar.root.rotation.y = ccYaw;
+        ccRen.render(ccScene, ccCam);
 
         if (document.getElementById('gameRoot').style.display === 'block') {
-            let dx = 0, dy = 0;
-            if (heldDir) { dx = heldDir.dx; dy = heldDir.dy; }
-            else { if (heldKeys.has('w') || heldKeys.has('arrowup')) dy--; if (heldKeys.has('s') || heldKeys.has('arrowdown')) dy++; if (heldKeys.has('a') || heldKeys.has('arrowleft')) dx--; if (heldKeys.has('d') || heldKeys.has('arrowright')) dx++; }
-            if (dx || dy) move(dx, dy);
+            // 40 dk gün (30 dk gündüz + 10 dk gece)
+            const el = ((Date.now() - (state.dayStartMs || Date.now())) % DAY_CYCLE_MS + DAY_CYCLE_MS) % DAY_CYCLE_MS;
+            const isDay = el < DAY_MS, f = isDay ? 1 : 0.14;
+            scene.background = new THREE.Color().lerpColors(new THREE.Color(0x090d16), new THREE.Color(0x7dd3fc), f);
+            scene.fog.color.copy(scene.background);
+            hemi.intensity = 0.3 + f * 0.78; sun.intensity = 0.15 + f * 1.05;
+            MATS.lamp.emissiveIntensity = isDay ? 0.3 : 2.5;
+            const rem = Math.max(0, (isDay ? DAY_MS - el : DAY_CYCLE_MS - el));
+            document.getElementById('clockTxt').textContent = `${isDay ? '☀️' : '🌙'} ${String(Math.floor(rem/60000)).padStart(2,'0')}:${String(Math.floor((rem%60000)/1000)).padStart(2,'0')}`;
 
-            const dayPhase = (Math.sin(sec * 0.05) + 1) * 0.5;
-            const skyCol = new THREE.Color().lerpColors(new THREE.Color(0x1b2a4a), new THREE.Color(0x7fd4ff), dayPhase);
-            scene.background = skyCol; scene.fog.color.copy(skyCol);
-            hemiLight.intensity = 0.45 + dayPhase * 0.6;
-            dirLight.intensity = 0.35 + dayPhase * 0.85;
-            document.getElementById('worldBadge').textContent = `🏠 ${roomCode} • ${dayPhase > 0.65 ? '☀️ Gündüz' : dayPhase > 0.3 ? '🌅 Akşamüstü' : '🌙 Gece'}`;
-
-            Object.entries(gateRigs).forEach(([zId, rig]) => {
-                const pTarget = isZoneUnlocked(zId) ? 1 : 0;
-                gateAnims[zId] += (pTarget - gateAnims[zId]) * Math.min(1, dt * 5.2);
-                const p = gateAnims[zId];
-                rig.pivotL.rotation.y = -p * (Math.PI * 0.56); rig.pivotR.rotation.y = p * (Math.PI * 0.56);
-                rig.lockOrb.visible = p < 0.85; rig.lockOrb.position.y = 1.25 + Math.sin(sec * 4) * 0.14; rig.lockOrb.rotation.y = sec * 2.4;
-            });
-
-            if (now > kofiPauseUntil) {
-                const distK = Math.hypot(kofiTarget.x - kofiPos.x, kofiTarget.y - kofiPos.y);
-                if (distK < 0.25) {
-                    kofiPauseUntil = now + 2400;
-                    const openZones = ZONES.filter(z => isZoneUnlocked(z.id));
-                    const z = openZones[Math.floor(Math.random() * openZones.length)] || ZONES[0];
-                    kofiTarget = { x: z.x0 + 1 + Math.random() * Math.max(1, z.x1 - z.x0 - 2), y: z.y0 + 1 + Math.random() * Math.max(1, z.y1 - z.y0 - 2) };
-                } else {
-                    const ang = Math.atan2(kofiTarget.y - kofiPos.y, kofiTarget.x - kofiPos.x);
-                    kofiPos.x += Math.cos(ang) * dt * 1.1; kofiPos.y += Math.sin(ang) * dt * 1.1;
-                    kofiRig.root.rotation.y = Math.PI / 2 - ang;
+            const me = state.players[myRole];
+            if (me) {
+                let mx = joyVec.x, mz = joyVec.y;
+                if (keys.has('w') || keys.has('arrowup')) mz -= 1;
+                if (keys.has('s') || keys.has('arrowdown')) mz += 1;
+                if (keys.has('a') || keys.has('arrowleft')) mx -= 1;
+                if (keys.has('d') || keys.has('arrowright')) mx += 1;
+                const mag = Math.hypot(mx, mz);
+                if (mag > 0.05) {
+                    mx /= Math.max(1, mag); mz /= Math.max(1, mag);
+                    const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
+                    const wx = mx * cos + mz * sin, wz = -mx * sin + mz * cos;
+                    me.x = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, me.x + wx * dt * 10));
+                    me.z = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, me.z + wz * dt * 10));
+                    me.yaw = Math.atan2(wx, wz);
+                    updateChunksAround(me.x, me.z);
+                    if (Date.now() - lastSync > 140) { lastSync = Date.now(); roomRef().child(`players/${myRole}`).update({ x: me.x, y: me.y, z: me.z, yaw: me.yaw }); }
                 }
+                const groundY = getTerrainY(Math.round(me.x), Math.round(me.z)) + 0.6;
+                const inWater = me.y < WATER_Y;
+                velY -= (inWater ? 6 : 26) * dt;
+                me.y = (me.y ?? groundY) + velY * dt;
+                if (inWater && (keys.has(' ') || joyOn)) velY = Math.max(velY, 5.5);
+                if (me.y <= groundY) { me.y = groundY; velY = 0; grounded = true; }
+                document.getElementById('posTxt').textContent = `Y:${Math.round(me.y)}${inWater ? ' 🌊' : ''}`;
             }
-            kofiRig.root.position.set(kofiPos.x * TILE, 0.14 + Math.abs(Math.sin(sec * 6)) * 0.04, kofiPos.y * TILE);
-            kofiRig.tailPivot.rotation.z = Math.sin(sec * 4.5) * 0.35;
-
-            const pB = state.players?.batuhan, pH = state.players?.husna;
-            if (pB && pH && Math.hypot(pB.x - pH.x, pB.y - pH.y) <= 2.4) {
-                teaTogetherSec = Math.min(30, teaTogetherSec + dt);
-                if (teaTogetherSec >= 30 && now - lastTeaRewardAt > 60000) {
-                    lastTeaRewardAt = now; teaTogetherSec = 0; addGold(75); sfx('love'); showToast('☕ Ortak çay molası tamamlandı! +75💰');
-                }
-            }
-            document.getElementById('teaTimerText').textContent = `☕ Mola: ${Math.floor(teaTogetherSec)}/30sn`;
-
-            Object.entries(farmMeshes).forEach(([k, m]) => { const tile = state.farm?.[k]; if (!tile || tile.state === 0) { m.holder.clear(); m.sig = ''; return; } const ready = getCropRemainingMs(tile, now) <= 0, sig = `${tile.crop || 'wheat'}_${ready ? 1 : 0}_${tile.fert || 0}`; if (m.sig !== sig) { m.sig = sig; m.holder.clear(); m.holder.add(createPlot3D(tile.crop || 'wheat', ready, tile.fert || 0)); } });
-
-            const anim = state.romance?.activeAnim;
-            const romActive = !!(anim && now < anim.until);
-            heartRing.visible = romActive;
 
             ['batuhan', 'husna'].forEach(r => {
-                const p = state.players?.[r], rig = playerRigs[r]; if (!p || !rig) return;
-                let tx = p.x * TILE, tz = p.y * TILE;
-                if (romActive && (r === anim.a || r === anim.b)) {
-                    const other = state.players[r === anim.a ? anim.b : anim.a];
-                    const midX = ((p.x + (other?.x ?? p.x)) * 0.5) * TILE, midZ = ((p.y + (other?.y ?? p.y)) * 0.5) * TILE;
-                    const offset = anim.type === 'kiss' ? 0.52 : 0.72;
-                    const side = r === anim.a ? -1 : 1;
-                    tx = midX + side * offset; tz = midZ;
-                    rig.root.rotation.y = side * (Math.PI * 0.5);
-                    rig.armL.rotation.x = anim.type === 'hug' ? -1.25 : -0.45;
-                    rig.armR.rotation.x = anim.type === 'hug' ? -1.25 : -0.45;
-                    rig.headGroup.rotation.z = anim.type === 'kiss' ? side * 0.25 : 0;
-                    rig.root.position.y = Math.abs(Math.sin(sec * 7)) * 0.16;
-                    heartRing.position.set(midX, 2.3 + Math.sin(sec * 4) * 0.35, midZ);
-                    heartRing.rotation.z = sec * 2.2;
-                } else {
-                    rig.armL.rotation.x = 0; rig.armR.rotation.x = 0; rig.headGroup.rotation.z = 0; rig.root.position.y = 0;
-                }
-                const lerpK = Math.min(1, dt * 13);
-                rig.root.position.x += (tx - rig.root.position.x) * lerpK;
-                rig.root.position.z += (tz - rig.root.position.z) * lerpK;
-                const showChat = p.chat && (now - (p.chatAt || 0) < 5500); rig.chatSprite.visible = !!showChat;
-                if (showChat) updateLabelSprite(rig.chatSprite, p.chat);
+                const p = state.players[r], rig = pRig[r]; if (!p || !rig) return;
+                rig.root.position.set(p.x * VOX, (p.y || 36) * VOX, p.z * VOX);
+                rig.root.rotation.y = p.yaw || 0;
+                const moving = (r === myRole) ? Math.hypot(joyVec.x,joyVec.y) > .08 || keys.size > 0 : Math.abs((p.x||0)-(rig.root.position.x/VOX)) > .03 || Math.abs((p.z||0)-(rig.root.position.z/VOX)) > .03; const walk = moving ? Math.sin(sec * 10) * 0.55 : 0;
+                rig.legL.rotation.x = walk; rig.legR.rotation.x = -walk; rig.armL.rotation.x = -walk; rig.armR.rotation.x = walk;
             });
 
-            const focusActive = camFocus && now < camFocusUntil;
-            const targetX = focusActive ? camFocus.x : cx, targetZ = focusActive ? camFocus.z : cz;
-            const targetDist = focusActive ? 16 : camDist;
-            const camLerp = Math.min(1, dt * 5.2);
-            camera.position.x += (targetX + Math.sin(camAngle) * targetDist - camera.position.x) * camLerp;
-            camera.position.z += (targetZ + Math.cos(camAngle) * targetDist - camera.position.z) * camLerp;
-            camera.position.y += (targetDist * 0.78 - camera.position.y) * camLerp;
-            camera.lookAt(targetX, 0.5, targetZ);
+            const kx = -6 + Math.sin(sec * 0.5) * 4, kz = -6 + Math.cos(sec * 0.5) * 4;
+            kofi.root.position.set(kx * VOX, (getTerrainY(Math.round(kx), Math.round(kz)) + 0.6) * VOX, kz * VOX);
+            kofi.tail.rotation.z = Math.sin(sec * 6) * 0.4;
+
+            cows.forEach((c, i) => {
+                const cx = 6 + i * 4 + Math.sin(sec * 0.35 + i) * 3, cz = -8;
+                c.root.position.set(cx * VOX, (getTerrainY(Math.round(cx), Math.round(cz)) + 0.6) * VOX, cz * VOX);
+                c.legs.forEach((l, li) => l.rotation.x = Math.sin(sec * 5 + li) * 0.35);
+            });
+            chickens.forEach((c, i) => {
+                const cx = -9 + i * 2, cz = -2 + Math.cos(sec * 1.1 + i) * 2;
+                c.root.position.set(cx * VOX, (getTerrainY(Math.round(cx), Math.round(cz)) + 0.6) * VOX, cz * VOX);
+                c.wingL.rotation.z = Math.sin(sec * 14 + i) * 0.5; c.wingR.rotation.z = -c.wingL.rotation.z;
+            });
+            extraAnimals.forEach((a,i) => {
+                const x=a.x+Math.sin(sec*.28+a.phase)*1.8, z=a.z+Math.cos(sec*.32+a.phase)*1.4;
+                a.model.root.position.set(x*VOX,(getTerrainY(Math.round(x),Math.round(z))+.6)*VOX,z*VOX);
+                a.model.root.rotation.y=Math.sin(sec*.28+a.phase)*.25;
+                if(a.model.feet) a.model.feet.forEach((f,j)=>f.rotation.x=Math.sin(sec*4+j)*.12);
+            });
+
+            nearby = findNearby();
+            const pr = document.getElementById('prompt');
+            pr.style.display = nearby ? 'block' : 'none';
+            if (nearby) pr.textContent = `${nearby.label} — E`;
+
+            if (me) {
+                const tx = me.x * VOX, ty = (me.y || 36) * VOX + 2.2, tz = me.z * VOX;
+                camera.position.set(
+                    tx + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+                    ty + Math.sin(camPitch) * camDist,
+                    tz + Math.cos(camYaw) * Math.cos(camPitch) * camDist
+                );
+                camera.lookAt(tx, ty, tz);
+            }
             renderer.render(scene, camera);
         }
     }
-    requestAnimationFrame(animate);
-    if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
+    requestAnimationFrame(loop);
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA kaydı yapılamadı:', err)));
+}
 </script>
 </body>
 </html>
